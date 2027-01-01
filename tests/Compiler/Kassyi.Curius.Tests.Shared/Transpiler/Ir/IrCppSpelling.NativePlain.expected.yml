@@ -65944,6 +65944,34 @@
     "IrAssignment/Element": {unobservable: 1}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generators/GeneratedCopyWarningCases.cs":
+  "HolderBase.OfBase":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HolderDerived.OfDerived":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IHolderBase.OfBase":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IHolderDerived.OfDerived":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ParameterAttributes.Pick":
+    "IrAssignment/RefVariable": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ParameterAttributes.Read":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ParameterAttributes.ReadOmits":
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generators/GeneratedWarningPragmaBrokenCases.cs":
   "DisableBlockComment.After":
     "IrAssignment/Element": {unobservable: 1}

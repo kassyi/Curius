@@ -82,6 +82,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class TypeTestDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref int k)
 {
@@ -94,6 +96,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TypeTestDifferentialKernels.cs",
 new global::Kassyi.Curius.Core.ManagedRaceSite("TypeTestDifferentialKernels.cs", 35, 16, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step);
+}
 
 }
 }

@@ -137,8 +137,11 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class CallerInfoDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__LineWithSum(float[] data, int line = 0) => line + (int)(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.SumSequential(global::Kassyi.ZeroAlloc.Linq.StackLinqExtensions.AsStackEnumerable(data)) * 0f);
+}
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__LineAcrossBarrier {
@@ -180,11 +183,14 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__LineAcrossBarrier(int x, int line = 0)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("CallerInfoDifferentialKernels.cs(46,9)");
 return (x * 1000) + line;
+}
 }
 
 }
@@ -777,7 +783,7 @@ __curius_ctx.__curius_state = -1;
 return;
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, tid, global::Kassyi.Curius.Tests.Shared.Differential.CallerInfoDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__LineWithSum(data, line: 93), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__CallerLineManagedVersionKernel);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, tid, global::Kassyi.Curius.Tests.Shared.Differential.CallerInfoDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__LineWithSum(data, line: 93), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__CallerLineManagedVersionKernel);
 __curius_ctx.__curius_state = -1;
 return;
 }

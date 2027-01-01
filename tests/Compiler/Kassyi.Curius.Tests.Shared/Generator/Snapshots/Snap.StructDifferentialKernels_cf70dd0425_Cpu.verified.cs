@@ -169,6 +169,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class StructDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn(global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter byValue, ref global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter byRef, int delta)
 {
@@ -181,7 +183,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("StructDifferentialKernels.cs", 217, 9, "MutateLocalAndReturn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally(in global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter inCounter, int delta)
 {
@@ -196,7 +201,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("StructDifferentialKernels.cs", 2
 new global::Kassyi.Curius.Core.ManagedRaceSite("StructDifferentialKernels.cs", 226, 52, "ReadInCopyMutatedLocally", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder(in global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter inSnapshot, ref global::Kassyi.Curius.Tests.Shared.Differential.DiffStructPropHolder holder, int newValue)
 {
@@ -212,6 +220,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("StructDifferentialKernels.cs", 2
 new global::Kassyi.Curius.Core.ManagedRaceSite("StructDifferentialKernels.cs", 233, 16, "ReadInAfterMutatingPropHolder", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder);
+}
 
 }
 }
@@ -585,7 +594,7 @@ Value = v
 global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter assignedCopy = local;
 assignedCopy.Addend = d;
 local.Addend = 1;
-int byValResult = global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn(local, ref local, d);
+int byValResult = global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__MutateLocalAndReturn(local, ref local, d);
 // 2. Setter that assigns `this = ...`
 global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter resettable = new global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter
 {
@@ -598,10 +607,10 @@ global::Kassyi.Curius.Tests.Shared.Differential.DiffStructCounter callerStruct =
 {
 Value = v
 };
-int inHelperResult = global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally(in callerStruct, d);
+int inHelperResult = global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally(in callerStruct, d);
 // 4. `readonly` struct field vs mutable struct field of an enclosing struct:
 global::Kassyi.Curius.Tests.Shared.Differential.DiffStructReadonlyHolder roHolder = new global::Kassyi.Curius.Tests.Shared.Differential.DiffStructReadonlyHolder(v, v + 1);
-int roRead = global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally(in roHolder.ReadonlyInner, d);
+int roRead = global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInCopyMutatedLocally(in roHolder.ReadonlyInner, d);
 roHolder.MutableInner.Addend = d;
 // 5. Property getter returning a struct: reading computed getter on property return value,
 //    and mutating a copy of the property return value does not mutate the holder.
@@ -1890,7 +1899,7 @@ Value = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in initi
 }
 };
 int o = tid * 2;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 0, global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder(holder.AutoProp, ref holder, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in mutatedValues[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__AutoPropertyPassedToInParameterDefensiveCopy + 2)), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__AutoPropertyPassedToInParameterDefensiveCopy + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 0, global::Kassyi.Curius.Tests.Shared.Differential.StructDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__ReadInAfterMutatingPropHolder(holder.AutoProp, ref holder, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in mutatedValues[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__AutoPropertyPassedToInParameterDefensiveCopy + 2)), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__AutoPropertyPassedToInParameterDefensiveCopy + 1);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__StructDifferentialKernels__AutoPropertyPassedToInParameterDefensiveCopy + 3) = holder.AutoProp.Value;
 __curius_ctx.__curius_state = -1;
 return;

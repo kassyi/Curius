@@ -154,6 +154,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class AssignmentFormsDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static float __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve(ref float v)
 {
@@ -167,7 +169,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 211, 16, "Halve", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Halve);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count(ref int calls)
 {
@@ -179,7 +184,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 277, 9, "Count", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Count);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(ref int k)
 {
@@ -192,7 +200,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 353, 16, "Next", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static bool __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf(int value, out int half)
 {
@@ -204,7 +215,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 359, 9, "TryHalf", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__TryHalf);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffScaled s)
 {
@@ -216,6 +230,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("AssignmentFormsDifferentialKernels.cs", 401, 9, "Bump", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Bump);
+}
 
 }
 }

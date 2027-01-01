@@ -79,6 +79,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class BoundsAndMemoryDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided(int[]? input, int[] dst, int rows)
 {
@@ -101,8 +103,11 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("BoundsAndMemoryDifferentialKerne
 new global::Kassyi.Curius.Core.ManagedRaceSite("BoundsAndMemoryDifferentialKernels.cs", 647, 50, "DoubleStrided", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided);
+}
 #pragma warning restore CS8602
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt(int[] data, int index) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in data[index], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt) + 1;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -110,7 +115,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("BoundsAndMemoryDifferentialKernels.cs", 673, 56, "ReadAt", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder(global::Kassyi.Curius.Tests.Shared.Differential.DiffNonNullableHolder holder, int t) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in holder.Data[t % holder.Data.Length], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder) + holder.Offset;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -118,6 +126,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("BoundsAndMemoryDifferentialKernels.cs", 727, 9, "ReadNonNullableHolder", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder);
+}
 
 }
 }
@@ -8512,7 +8521,7 @@ case 0:
 {
 global::Kassyi.Curius.Tests.Shared.Differential.DiffNullArrayHolder nullHolder = default;
 int[]? input = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in flags[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__GridStrideNullParameterKernel) == 0 ? src : nullHolder.Data;
-global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided(input, dst, rows);
+global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__DoubleStrided(input, dst, rows);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -8843,7 +8852,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.DiffNullArrayHolder nullHolder =
 int[]? input = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in flags[0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__NonNullableParameterNullArgumentKernel) == 0 ? src : nullHolder.Data;
 #pragma warning disable CS8604 // Deliberate null passed where the parameter is not nullable (#1409)
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, t, global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt(input, t), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__NonNullableParameterNullArgumentKernel + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, t, global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadAt(input, t), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__NonNullableParameterNullArgumentKernel + 1);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -9837,7 +9846,7 @@ return;
 }
 }
 
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, t, global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder(holder, t), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__NonNullableFieldToFunctionKernel);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, t, global::Kassyi.Curius.Tests.Shared.Differential.BoundsAndMemoryDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__ReadNonNullableHolder(holder, t), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__BoundsAndMemoryDifferentialKernels__NonNullableFieldToFunctionKernel);
 __curius_ctx.__curius_state = -1;
 return;
 }

@@ -199,6 +199,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class CSharpFormsDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe bool __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half(int v, out int h)
 {
@@ -210,7 +212,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 85, 9, "Half", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__Half);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(char* source, int index) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in source[index], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -218,31 +223,40 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 97, 58, "ReadAt", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(char* source, int count)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("SumTo", "CSharpFormsDifferentialKernels.cs(100,23)");
-return count == 0 ? 0 : global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in source[count - 1], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
+return count == 0 ? 0 : global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in source[count - 1], __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo) + global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(source, count - 1);
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 100, 74, "SumTo", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringCallees(int t, bool recursive)
 {
 int r = 0;
 fixed (char* p = "abc")
 {
-r = recursive ? global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(p, 3) : global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(p + 1, t % 2);
+r = recursive ? global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__SumTo(p, 3) : global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__ReadAt(p + 1, t % 2);
 }
 
 return r;
 }
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads(int t)
 {
@@ -272,7 +286,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.c
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 130, 18, "FixedStringDerivedReads", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringDerivedReads);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe(string s)
 {
@@ -289,7 +306,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 143, 34, "FixedStringProbe", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringProbe);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd(string s)
 {
@@ -306,7 +326,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 156, 17, "FixedStringParameterEnd", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameterEnd);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral(int t)
 {
@@ -323,7 +346,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 168, 17, "FixedStringLiteral", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringLiteral);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant(int t)
 {
@@ -340,7 +366,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 180, 17, "FixedStringConstant", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringConstant);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter(string s, int t)
 {
@@ -357,7 +386,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 192, 17, "FixedStringParameter", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringParameter);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator()
 {
@@ -374,6 +406,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsDifferentialKernels.cs", 204, 17, "FixedStringTerminator", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsDifferentialKernels__FixedStringTerminator);
+}
 
 }
 }

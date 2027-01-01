@@ -112,6 +112,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class GridSyncAndSingleThreadDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__TryComputeOut(int value, out int result)
 {
@@ -122,6 +124,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("GridSyncAndSingleThreadDifferentialKernels.cs", 55, 9, "TryComputeOut", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__TryComputeOut = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__TryComputeOut);
+}
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep {
@@ -236,6 +239,8 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GridSyncAndSingleThreadDifferent
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep);
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep(int[] phaseBuf, int[] scratch, int gid, int total)
 {
@@ -250,11 +255,14 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GridSyncAndSingleThreadDifferent
 new global::Kassyi.Curius.Core.ManagedRaceSite("GridSyncAndSingleThreadDifferentialKernels.cs", 66, 41, "InnerGridStep", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep(int[] phaseBuf, int[] scratch, int[] output, int gid, int total)
 {
-global::Kassyi.Curius.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep(phaseBuf, scratch, gid, total);
+global::Kassyi.Curius.Tests.Shared.Differential.GridSyncAndSingleThreadDifferentialKernels.__curius_holder_public.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__InnerGridStep(phaseBuf, scratch, gid, total);
 int prev = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32((gid + total - 1), total);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, gid, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in scratch[gid], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep + 1) + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in scratch[prev], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep + 2), __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep);
 }
@@ -265,6 +273,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GridSyncAndSingleThreadDifferent
 new global::Kassyi.Curius.Core.ManagedRaceSite("GridSyncAndSingleThreadDifferentialKernels.cs", 75, 38, "OuterGridStep", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__GridSyncAndSingleThreadDifferentialKernels__OuterGridStep);
+}
 
 }
 }

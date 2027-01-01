@@ -7935,6 +7935,15 @@
 - {file: "TestCases/Generators/ExtensionBlockUsingStatic.cs", method: "Ext1.Twice", reason: "None", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockUsingStatic.cs", method: "Ext2.Twice", reason: "None", count: 1}
 - {file: "TestCases/Generators/FailedStructLibraryB.cs", method: "LibB.Hold", reason: "OpaqueNode", detail: "Invalid/ObjectCreationExpression", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderDerived.OfDerived", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderBase.OfBase", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderDerived.OfDerived", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", reason: "None", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "DisableCodeDevice.Twice", reason: "None", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "DisableCodeDeviceBarrier.Twice", reason: "UnsupportedForm", detail: "Cuda:IrFor/-", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "DisableCodeDeviceBarrier.Twice", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}

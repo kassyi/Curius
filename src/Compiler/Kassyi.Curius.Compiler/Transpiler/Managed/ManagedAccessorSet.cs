@@ -24,13 +24,17 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <c>[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "&lt;P&gt;k__BackingField")] private static extern ref F Target(ref S _); internal static ref F Invoke(in S p0) =&gt; ref Target(ref Unsafe.AsRef(in p0));</c>.
 /// </para>
 /// </remarks>
-internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compilation, bool isStackForm = false)
+internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compilation, bool isStackForm = false,
+    bool inHolder = false)
 {
     private const string AttributeNamespace = "global::System.Runtime.CompilerServices.";
 
     private readonly Dictionary<ISymbol, string> _holders = new(SymbolEqualityComparer.Default);
     private readonly ImmutableArray<(ISymbol Target, string TargetName, string Holder)>.Builder _stubs =
         ImmutableArray.CreateBuilder<(ISymbol, string, string)>();
+
+    /// <summary>The type whose code the body is: the declaring type of the method it is made from.</summary>
+    public INamedTypeSymbol? CallerType => caller.ContainingType;
 
     /// <summary>Whether the body may name <paramref name="callee"/> directly.</summary>
     public bool IsAccessible(IMethodSymbol callee) =>
@@ -94,6 +98,12 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
 
         using var writer = new SourceWriter();
         writer.AppendFullyQualifiedCsharpName(caller.ContainingType);
+        // The stubs of a copy in a holder are nested in the holder (ManagedHolder)
+        if (inHolder)
+        {
+            writer.Append($".{ManagedHolder.GetName(caller)}");
+        }
+
         writer.Append($".{holder}");
         var typeArguments = GetTypeArguments(declaringType);
         if (typeArguments.Length > 0)
@@ -160,7 +170,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     // [UnsafeAccessor(UnsafeAccessorKind.StaticMethod, Name = "<target>")]
     // private static extern <return> Target(<declaring type marker>, <parameters>);
     // internal static <return> Invoke(<parameters>) => Target(default, <arguments>);
-    private static void WriteMethodStub(SourceWriter writer, IMethodSymbol target, string targetName,
+    private void WriteMethodStub(SourceWriter writer, IMethodSymbol target, string targetName,
         int typeParameterCount)
     {
         writer.AppendLine(
@@ -170,7 +180,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
         writer.Append(" Target");
         using (writer.Parentheses())
         {
-            AppendDeclaringTypeMarker(writer, target.ContainingType, typeParameterCount);
+            AppendDeclaringTypeMarker(writer, target, typeParameterCount, GetPrefix(targetName), caller.ContainingType);
             AppendParameters(writer, target, withLeadingComma: true);
         }
 
@@ -220,20 +230,33 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
         writer.AppendLine($" p0) => ref Target(ref {AttributeNamespace}Unsafe.AsRef(in p0));");
     }
 
+    // The prefix of a stub's target name when it names a managed version or a stack form: the stub of a static one
+    // then calls a member of the nested class that holds it
+    private static string? GetPrefix(string targetName) =>
+        targetName.StartsWith(CuriusInternalNames.StackModel.MethodPrefix, StringComparison.Ordinal)
+            ? CuriusInternalNames.StackModel.MethodPrefix
+            : targetName.StartsWith(CuriusInternalNames.ManagedVersion.MethodPrefix, StringComparison.Ordinal)
+                ? CuriusInternalNames.ManagedVersion.MethodPrefix
+                : null;
+
     // The first parameter of a static accessor names the type to look the method up in; its value is not used. A class
     // (static ones and inaccessible ones too) by name: [UnsafeAccessorType("<declaring type>, <assembly>")] object? _.
     // A struct by its type, as UnsafeAccessorType does not take value types: <declaring type> _
-    private static void AppendDeclaringTypeMarker(SourceWriter writer, INamedTypeSymbol declaringType,
-        int typeParameterCount)
+    // The type that declares the stub's target: the declaring type of <target>, or the class that holds its copy
+    private static void AppendDeclaringTypeMarker(SourceWriter writer, IMethodSymbol target, int typeParameterCount,
+        string? prefix, INamedTypeSymbol? within)
     {
-        if (declaringType.IsValueType)
+        var declaringType = ExtensionBlocks.GetHostType(target);
+        var holder = ManagedHolder.Holds(target, prefix, within) ? ManagedHolder.GetName(target) : null;
+        // [WHY] The holder is a static class, which no parameter can have as its type: it is named by its runtime name
+        if (declaringType.IsValueType && holder is null)
         {
             writer.AppendCsharpTypeName(declaringType.OriginalDefinition);
             writer.Append(" _");
             return;
         }
 
-        var name = GetRuntimeTypeName(declaringType, typeParameterCount);
+        var name = GetRuntimeTypeName(declaringType, typeParameterCount, holder);
         writer.Append($"[{AttributeNamespace}UnsafeAccessorType(\"{name}\")] object? _");
     }
 
@@ -369,10 +392,12 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
 
     // N.Outer`1+Inner[[!0]], Assembly: the type name that UnsafeAccessorType resolves, with the type parameters of the
     // stub's class standing for those of the declaring types
-    private static string GetRuntimeTypeName(INamedTypeSymbol type, int typeParameterCount)
+    private static string GetRuntimeTypeName(INamedTypeSymbol type, int typeParameterCount, string? holder)
     {
         using var name = new SourceWriter();
         name.AppendMetadataTypeName(type);
+        // A nested class takes the type parameters of the types around it: Outer`1+__curius_holder_public[[!0]]
+        name.AppendIf(holder is not null, $"+{holder}");
         if (typeParameterCount > 0)
         {
             using (name.Brackets())
