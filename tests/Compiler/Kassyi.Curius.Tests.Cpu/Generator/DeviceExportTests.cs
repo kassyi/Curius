@@ -506,6 +506,9 @@ public class DeviceExportTests
     private static readonly SyntaxTree s_managedVersionsTree =
         RoslynTestUtility.GetTestCaseContext("Generators/DeviceExportManagedVersionLibrary.cs").Tree;
 
+    private static readonly SyntaxTree s_initializationCopiesTree =
+        RoslynTestUtility.GetTestCaseContext("Generators/GeneratedCopyWarningCases.cs").Tree;
+
     private static readonly SyntaxTree s_stackTraitsTree =
         RoslynTestUtility.GetTestCaseContext("Generators/DeviceExportStackTraitsLibrary.cs").Tree;
 
@@ -940,6 +943,24 @@ public class DeviceExportTests
             versions, StringComparison.Ordinal);
         Assert.DoesNotContain("__curius_managed_DeviceExportManagedVersionCase__Ops__Plain", versions,
             StringComparison.Ordinal);
+    }
+
+    // #2849: only the type that declares a function calls the copy that exists for the initialization of the type, so a
+    // consumer must not be told about it
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public void DeviceExport_InitializationCopy_IsNotRecordedAsManagedVersion(string dialect)
+    {
+        var records = Run(dialect, out var result, out _, s_initializationCopiesTree);
+
+        Assert.Null(result.Exception);
+        bool HasManagedVersion(string name) =>
+            records.Single(r => r.Id.StartsWith($"M:GeneratedCopyWarningCases.{name}(", StringComparison.Ordinal))
+                .GetBool("ManagedVersion");
+        Assert.False(HasManagedVersion("NotSilenced.First"));
+        Assert.True(HasManagedVersion("NotSilenced.Second"));
     }
 
     private static List<ExportedRecord> RunStructs(string dialect)

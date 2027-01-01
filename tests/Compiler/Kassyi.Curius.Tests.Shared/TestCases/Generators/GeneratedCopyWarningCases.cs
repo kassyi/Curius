@@ -57,6 +57,8 @@ public static partial class AroundParts
 #nullable restore
 #pragma warning restore
 #line default
+        // Only this use warns, in this file
+        x += Members.Old;
         return x;
     }
 }
@@ -76,6 +78,15 @@ public static partial class Attributes
 #pragma warning disable CS0612, CASE002, CASE003
         return New(x) + Old(x) + OldWithId(x);
 #pragma warning restore CS0612, CASE002, CASE003
+    }
+
+    // A copy for the race check keeps the directives, so the copies that it calls must be obsolete in the same way
+    [GpuDeviceFunction]
+    public static int ReadCalls(int[] a)
+    {
+#pragma warning disable CS0612, CASE003
+        return a[0] + Old(1) + OldWithId(1);
+#pragma warning restore CS0612, CASE003
     }
 }
 
@@ -98,8 +109,8 @@ public static partial class ParameterAttributes
 {
     static ParameterAttributes() { }
     [GpuDeviceFunction] public static int Add(int a, [Optional, DefaultParameterValue(7)] int b) => a + b;
-    [GpuDeviceFunction] public static ref int Pick([UnscopedRef] ref int a) => ref a;
-    [GpuDeviceFunction] public static int Omits(int x) => Add(x) + Pick(ref x);
+    [GpuDeviceFunction] public static ref int Pick([UnscopedRef] out int a) { a = 4; return ref a; }
+    [GpuDeviceFunction] public static int Omits(int x) => Add(x) + Pick(out x);
 
     // Copies for the race check: [Optional] is kept there as well
     [GpuDeviceFunction]
