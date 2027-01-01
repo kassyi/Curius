@@ -802,23 +802,13 @@ worktree:
     worktree, in one that a worker does not get or in `out=`; an argument or a value (`NAME=value`) that may name a path
     outside the worktree, or that names a file or folder which exists here and is not among the files that are sent
     (`tmp/x`, a `*.log`, a file that git ignores, a link, an empty folder, a folder that holds one of these, a file or
-    folder that an earlier run left in `out=`, a folder above `out=` unless `out=` is there and empty); a bash script
-    with CRLF line endings; a path spelled in another case than on the disk; an `out=` folder that holds anything but
-    untracked result files, or the script or project itself; a variable that is set in the caller's environment, that
-    the script names and that is not sent under that name (on Windows also one that `node` or `python` reads under
-    another case; write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
-    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`).
--   **`env`, `set`, `export`, `declare` and `typeset` in a bash script** print every variable when they have no operand.
-    `remote/bash-reader.ts` reads the whole script as bash does, and the script is sent only when each of these words is
-    in a comment or in one of these forms: `set -eu` or `set --`, and `export`, `declare` or `typeset` with a plain
-    `NAME` or `NAME=value`. Otherwise the message names the line:
-    -   `env` always keeps the script local: write `A=1 ./tool` instead of `env A=1 ./tool`.
-    -   So does such a word in a string, an argument, an array or a here-document (`trap env EXIT`, `bash -c 'set -e'`),
-        because the script may run it later.
-    -   So does a form that the reader does not know (backquotes, `alias`, `coproc`, extended globs), wherever it stands
-        in a script with one of these words.
-    -   A word that the script puts together from variables or escapes (`${a}v`, `$'\x65nv'`) is not found, and only the
-        script itself is read, not the scripts it calls.
+    folder that an earlier run left in `out=`, a folder above `out=` unless `out=` is there and empty); a bash script with CRLF
+    line endings; a path spelled in another case than on the disk; an `out=` folder that holds anything but untracked
+    result files, or the script or project itself; a variable that is set in the caller's environment, that the script
+    names and that is not sent under that name (on Windows also one that `node` or `python` reads under another case;
+    write it in the command: `NAME=value bash ...`); and a script that reads variables without naming them
+    (`Object.keys(process.env)`, `os.environ[name]`, `printenv`). Only the script itself is read, not the
+    scripts it calls.
 -   **Where it runs (`remote/clean-run.ts`):** in a folder of its own inside the workspace (`.job-queue-run/tree`), which
     holds the files that were sent for this run and what its `build=` built, and nothing else. The workspace itself keeps
     the `bin/`, `obj/`, `tmp/` and logs of other jobs, and no reading of a script can tell whether it finds them (`find`,
@@ -832,11 +822,12 @@ worktree:
     it, so a script that builds would never find the output again. It only has to be there and be empty.
 -   **What nothing here notices:** a script that reads a file which is not sent (`tmp/`, a `*.log`, a file that git
     ignores), asks git, or reads a variable whose name its text does not show, and that takes "not there" for an answer
-    instead of failing. Its author answers for that with the line.
--   **Arguments** reach the script on the worker as they are written. PowerShell and cmd change some of them on the way
-    to a program, and Git's `bash.exe` expands `*`, `?`, `[a]` and `{a,b}` itself when no other bash starts it. So a
-    command for one of these shells goes to a worker only with words that are known to stay as they are (letters, digits
-    and `_ . / : + = -`, in quotes also spaces); everything else stays local.
+    instead of failing. Nor a bash script whose result depends on the list of all variables (`env`, `set`, `export -p`):
+    a worker has others. Its author answers for that with the line.
+-   **Arguments** reach the script on the worker as they are written. PowerShell and cmd change some of them on the way to
+    a program, and Git's `bash.exe` expands `*`, `?`, `[a]` and `{a,b}` itself when no other bash starts it. So a command
+    for one of these shells goes to a worker only with words that are known to stay as they are (letters, digits and
+    `_ . / : + = -`, in quotes also spaces); everything else stays local.
 -   **Results that are not complete** (a stopped run, a cut connection, no file at all, a link, a dump, a file of another
     kind or over the limits of the quarantine) are named in one line and turn exit code 0 into 1. Files of earlier runs
     stay in the local folder, as they do when the script runs locally; the line at the end says how many there are.

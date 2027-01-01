@@ -13,7 +13,6 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import type { ShellName } from "../constants.ts";
 import { SafeTextExtension } from "./artifact-collector.ts";
-import { listingProblemOf } from "./bash-reader.ts";
 import { classifyEnvName } from "./env-policy.ts";
 import type { ResolvedRemoteRules } from "./rules.ts";
 import { parseSafePosixSegments } from "./spec.ts";
@@ -55,7 +54,8 @@ const NamedVariablePatterns = [
 ];
 /** Reads variables whose names the text does not show. */
 const AnyVariablePattern =
-  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bENVIRON\b|%ENV\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\bexport\s+-p\b|\b(?:declare|typeset)\s+-\w*[px]\w*\s*(?:$|[;|&)<>`])|\$\{!\w+(?![\w[])/m;
+  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bENVIRON\b|%ENV\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\$\{!\w+(?![\w[])/;
+
 export interface ScriptDeclaration {
   /** Project the worker builds before the script, relative to the worktree; null for `build=none`. */
   build?: string | null;
@@ -142,20 +142,14 @@ function isSpelledAsOnDisk(worktree: string, relPosix: string): boolean {
  */
 function environmentProblemOf(
   text: string,
-  program: string,
   callerEnv: Readonly<NodeJS.ProcessEnv>,
   commandEnv: Readonly<Record<string, string>>,
   rules: ResolvedRemoteRules,
   platform: NodeJS.Platform,
 ): string | undefined {
   const rest = NamedVariablePatterns.reduce((left, pattern) => left.replace(pattern, " "), text);
-  const unnamed = "it reads variables without naming them, and a worker has others: name each one that it reads";
   if (AnyVariablePattern.test(rest)) {
-    return unnamed;
-  }
-  const listing = program === "bash" ? listingProblemOf(text) : undefined;
-  if (listing !== undefined) {
-    return `${unnamed} (${listing})`;
+    return "it reads variables without naming them, and a worker has others: name each one that it reads";
   }
   const keyOf = (name: string): string => (platform === "win32" ? name.toLowerCase() : name);
   const words = new Set(text.match(/[A-Za-z_]\w*/g));
@@ -458,7 +452,7 @@ export function readDeclaredScript(params: {
   } catch {
     return local("git cannot list the files of the worktree");
   }
-  const problem = environmentProblemOf(text, program, callerEnv, commandEnv, rules, platform);
+  const problem = environmentProblemOf(text, callerEnv, commandEnv, rules, platform);
   if (problem !== undefined) {
     return local(problem);
   }

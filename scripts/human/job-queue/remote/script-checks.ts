@@ -147,7 +147,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       "probe/release.sh": `${Header} build=probe/App/App.csproj config=Release\ndotnet run -c Release --no-build\n`,
       "probe/other.sh": `${Header} build=probe/App/App.csproj\ndotnet run -c Release --no-build\n`,
       "probe/dll.sh": `#!/usr/bin/env bash\n${Header} build=none\ndotnet probe/App/bin/Debug/net10.0/App.dll\n`,
-      "probe/env.sh": `#!/bin/bash\n${Header} build=none\n/usr/bin/bash -c "echo $HOME"\n`,
+      "probe/env.sh": `#!/bin/bash\n${Header} build=none\n/usr/bin/env bash -c "echo $HOME"\n`,
       "probe/getenv.py": `${Header} build=none\nimport os\nprint(os.getenv("CASE"))\n`,
       "probe/app.sh": `${Header} build=probe/App/App.csproj out=probe/App\n`,
       "probe/new.sh": `${Header} build=none out=probe/new\n`,
@@ -348,7 +348,7 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       for (const body of [...bodies, "find probe -name app.txt | xargs cat", "cat probe/App/b*/Debug/app.txt"]) {
         assert.match(reasonOf("", body), /say build=/, body);
       }
-      for (const body of ["/bin/ls", "/usr/bin/bash -c true", "/usr/local/bin/x", "cabin=1; echo robin", "true"]) {
+      for (const body of ["/bin/ls", "/usr/bin/env bash -c true", "/usr/local/bin/x", "cabin=1; echo robin", "true"]) {
         assert.strictEqual(reasonOf(" build=none", body), "", body);
       }
     });
@@ -573,13 +573,8 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.py", "os.environ[name]"],
       ["a.py", "from os import environ as e"],
       ["a.py", "os.getenv(name)"],
-      // The forms of the listing commands are in bash-reader-checks.ts
-      ["a.sh", "env | sort"],
-      ["a.sh", "x='\nenv true\n'; set -- $x; $1"],
       ...["awk 'BEGIN { for (k in ENVIRON) print k }'", "perl -e 'print %ENV'"].map((body) => ["a.sh", body] as const),
       ["a.sh", "printenv"],
-      ["a.sh", "export -p"],
-      ["a.sh", "declare -x > a.txt"],
       ["a.sh", 'echo "${!name}"'],
       ["a.sh", "tr '\\0' '\\n' < /proc/self/environ"],
     ] as const) {
@@ -589,10 +584,16 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       ["a.js", "const { A, B: b = '1' } = process.env; process.env.C ?? process.env['D'];"],
       ["a.js", 'if ("A" in process.env) {}'],
       ["a.py", 'os.environ.get("A", "1") + os.environ["B"] + os.getenv("C")'],
-      ["a.sh", 'printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
-      ["a.sh", " # reads no env\nexport A=1; set -- a b; environment=1"],
-      ["a.sh", '# set a name\n(set -e; true); x=$(A=$y true); set -- $x; export A="$x" B'],
-      ["a.sh", "cat .env conf/env.txt env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
+      ["a.sh", 'env A=1 true; printenv A; set -euo pipefail; for i in "${!list[@]}"; do :; done; declare -x B=1'],
+      ["a.sh", "env -u A B=1 true; A=1 env -i true\n # reads no env\nexport A=1; set -- a b; environment=1"],
+      ["a.sh", "if true; then set -e; fi; env -- true; env A=1 \\\n true; env A='x y' ./run"],
+      [
+        "a.sh",
+        "# set a name\n(set -e; true); bash -c 'set -e'; x=$(env A=$y true); set -- $x; export A=\"$x\" B; ! env A=1 x",
+      ],
+      ["a.sh", "cat .env conf/env env.txt data-set; env=1; echo $env --env=2 ${set}; declare -a list; set +e"],
+      // A script that lists all variables is up to its author
+      ["a.sh", "env | sort; x=$(env -0); trap env EXIT; export -p; declare -x > a.txt; set"],
     ] as const) {
       assert.strictEqual(reasonOf(file, body, {}), "", body);
     }
