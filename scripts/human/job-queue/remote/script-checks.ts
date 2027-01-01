@@ -799,7 +799,20 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
       fs.mkdirSync(path.join(quarantineDir, "out"), { recursive: true });
       const names = ["out/a.txt", "out/b.txt"];
       names.forEach((name) => fs.writeFileSync(path.join(quarantineDir, name), name));
-      for (const gone of ["", "out/a.txt", "out"]) {
+      for (const [gone, older] of [
+        ["", 0],
+        ["", 1],
+        ["out/a.txt", 0],
+        ["out/a.txt", 1],
+        ["out/a.txt", 2],
+        ["out", 1],
+      ] as const) {
+        // Files of an earlier run, which must not stand in for a result that is gone
+        fs.rmSync(path.join(worktree, "out"), { recursive: true, force: true });
+        fs.mkdirSync(path.join(worktree, "out"));
+        for (let i = 0; i < older; i++) {
+          fs.writeFileSync(path.join(worktree, "out", `old${i}.txt`), "");
+        }
         const files = (function* (): Generator<string> {
           yield* names;
           if (gone !== "") {
@@ -817,8 +830,10 @@ export const RemoteScriptChecks: Record<string, (assert: AssertModule) => void |
         const said = await captureStderr(() => {
           all = copyResults(worktree, "out", pulled, "w", null);
         });
-        assert.strictEqual(all, gone === "", `${gone}: ${said}`);
+        assert.strictEqual(all, gone === "", `${gone}, ${older}: ${said}`);
         assert.strictEqual(said.includes("do not use them"), gone !== "", said);
+        assert.strictEqual(said.includes("out/a.txt: gone right after it was copied"), gone !== "", said);
+        assert.strictEqual(said.includes(`; ${older} other file(s)`), older > 0 && gone !== "out", said);
       }
     } finally {
       removeReadOnlyTree(top);
