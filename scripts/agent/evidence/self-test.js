@@ -620,6 +620,311 @@ function run(evidence) {
             () => t.call('trash', '--empty', id), /not emptied completely: the copy of gone\/sub\/two\.txt/));
         assert.ok(fs.existsSync(t.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`)));
     };
+    // Runs `change` once, right after the file that `pattern` matches was deleted
+    function afterDelete(pattern, change, work) {
+        const { unlinkSync } = fs;
+        let done = false;
+        fs.unlinkSync = file => {
+            unlinkSync(file);
+            if (done || !pattern.test(String(file))) return;
+            done = true;
+            change();
+        };
+        try {
+            work();
+        } finally {
+            fs.unlinkSync = unlinkSync;
+        }
+        assert.ok(done);
+    }
+    // An approved item with a subfolder, and a folder outside whose file has the same name, content, size and time
+    function linkable() {
+        const t = setup();
+        const outside = path.join(path.dirname(t.root), 'outside');
+        const time = new Date(2026, 0, 1);
+        t.write('only/zub/deep.txt', 'deep');
+        t.write('../outside/deep.txt', 'deep');
+        [t.at('only/zub/deep.txt'), path.join(outside, 'deep.txt')].forEach(file => fs.utimesSync(file, time, time));
+        const id = t.plan('only');
+        t.call('discard', 'apply', id, '--include-unique');
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        t.output.length = 0;
+        t.call('trash');
+        const folder = t.at(`.trash/2026-12-31/${id}/only/zub`);
+        // Puts a junction to the outside folder in the place of a folder of the item
+        const swap = (at = folder, to = outside) => {
+            fs.renameSync(at, path.join(path.dirname(t.root), 'moved'));
+            fs.symlinkSync(to, at, 'junction');
+        };
+        return { t, id, code: codeOf(t), outside, folder, swap, empty: () => t.call('trash', '--empty', id, '--include-unique', codeOf(t)) };
+    }
+    cases['a folder of an item that becomes a link never leads a delete out of the trash'] = () => {
+        const during = linkable();
+        afterDelete(/three\.txt$/, () => during.swap(), () => assert.throws(during.empty, /not emptied completely: .*only\/zub was replaced/));
+        assert.deepStrictEqual(fs.readdirSync(during.outside), ['deep.txt']);
+
+        // The folder above it, with a folder of the same name behind the link
+        const above = linkable();
+        fs.mkdirSync(path.join(above.outside, 'zub'));
+        fs.renameSync(path.join(above.outside, 'deep.txt'), path.join(above.outside, 'zub', 'deep.txt'));
+        afterDelete(/three\.txt$/, () => above.swap(path.dirname(above.folder)), () => assert.throws(above.empty, /only was replaced/));
+        assert.deepStrictEqual(fs.readdirSync(path.join(above.outside, 'zub')), ['deep.txt']);
+
+        // Between the list of the files and the read of their content
+        const listed = linkable();
+        afterRead(/three\.txt$/, () => listed.swap(), () => assert.throws(
+            listed.empty, new RegExp(`nothing was deleted: ${listed.id}: only/zub was replaced`)));
+        assert.deepStrictEqual(fs.readdirSync(listed.outside), ['deep.txt']);
+        assert.ok(fs.existsSync(path.join(path.dirname(listed.folder), 'three.txt')));
+
+        // Another real folder instead of a link
+        const real = linkable();
+        afterRead(/three\.txt$/, () => {
+            fs.renameSync(real.folder, path.join(path.dirname(real.t.root), 'moved'));
+            fs.renameSync(real.outside, real.folder);
+        }, () => assert.throws(real.empty, /nothing was deleted: .*only\/zub was replaced/));
+        assert.deepStrictEqual(fs.readdirSync(real.folder), ['deep.txt']);
+    };
+    cases['a folder above an item that becomes a link never leads a delete out of the trash'] = () => {
+        for (const name of ['.trash/2026-12-31', '.trash', 'item', 'evidence']) {
+            const t = setup();
+            const first = t.plan('gone');
+            t.call('discard', 'apply', first);
+            const second = t.plan('only');
+            t.call('discard', 'apply', second, '--include-unique');
+            t.context.now = () => new Date(2027, 1, 5, 12);
+            t.output.length = 0;
+            t.call('trash');
+            const code = codeOf(t);
+            const at = name === 'item' ? t.at(`.trash/2026-12-31/${second}`) : name === 'evidence' ? t.root : t.at(name);
+            const backup = path.join(path.dirname(t.root), 'backup');
+            // The same files outside: the folder is moved away and a junction leads to it
+            const swap = () => {
+                fs.cpSync(at, backup, { recursive: true, preserveTimestamps: true });
+                fs.renameSync(at, path.join(path.dirname(t.root), 'moved'));
+                fs.symlinkSync(backup, at, 'junction');
+            };
+            let before;
+            afterRead(/\.trash.*two\.txt$/, () => { swap(); before = snapshot(backup); }, () => assert.throws(
+                () => t.call('trash', '--empty', first, second, '--include-unique', code), /nothing was deleted: .* was replaced/, name));
+            assert.strictEqual(snapshot(backup), before, name);
+        }
+    };
+    cases['a folder that is replaced only while a file is read does not lend its content'] = () => {
+        const { t, id, outside, folder, empty } = linkable();
+        const hidden = path.join(path.dirname(t.root), 'hidden');
+        const { openSync } = fs;
+        let swapped = 0;
+        fs.openSync = (file, ...rest) => {
+            if (!/\.trash.*deep\.txt$/.test(String(file))) return openSync(file, ...rest);
+            swapped++;
+            fs.renameSync(folder, hidden);
+            fs.symlinkSync(outside, folder, 'junction');
+            const handle = openSync(file, ...rest);
+            fs.unlinkSync(folder);
+            fs.renameSync(hidden, folder);
+            return handle;
+        };
+        try {
+            assert.throws(empty, new RegExp(`nothing was deleted: ${id}: only/zub/deep.txt changed while it was read`));
+        } finally {
+            fs.openSync = openSync;
+        }
+        assert.strictEqual(swapped, 1);
+        assert.ok(fs.existsSync(path.join(folder, 'deep.txt')));
+    };
+    cases['files that are hard links of each other are deleted in one run'] = () => {
+        const t = setup();
+        fs.linkSync(t.at('only/three.txt'), t.at('only/again.txt'));
+        fs.linkSync(t.at('only/three.txt'), t.at('gone/three.txt'));
+        fs.rmSync(t.at('kept/one.txt'));
+        fs.linkSync(t.at('gone/one.txt'), t.at('kept/one.txt')); // a copy that is the same file
+        t.write('gone/same.txt', 'first');
+        const plans = ['only', 'gone'].map(folder => {
+            const id = t.plan(folder);
+            t.call('discard', 'apply', id, '--include-unique');
+            return id;
+        });
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        t.output.length = 0;
+        t.call('trash');
+        const codes = [...t.output.join('\n').matchAll(/--include-unique ([0-9a-f]{12})/g)].flatMap(match => ['--include-unique', match[1]]);
+        t.call('trash', '--empty', ...plans, ...codes);
+        assert.deepStrictEqual(fs.readdirSync(t.at('.trash/2026-12-31')), []);
+        assert.strictEqual(fs.readFileSync(t.at('kept/one.txt'), 'utf8'), 'first');
+    };
+    cases['a file never counts as its own copy, however its copy came to lead to it'] = () => {
+        // `kept` becomes a junction to the folder in the trash: while the trash is emptied, and just before the copy is read
+        const start = prepare => {
+            const t = setup();
+            fs.rmSync(t.at('kept/other.txt'));
+            prepare(t);
+            const id = t.plan('gone');
+            t.call('discard', 'apply', id);
+            t.context.now = () => new Date(2027, 1, 5, 12);
+            const last = t.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`);
+            const swap = () => {
+                fs.rmSync(t.at('kept'), { recursive: true });
+                fs.symlinkSync(path.dirname(last), t.at('kept'), 'junction');
+            };
+            return { last, swap, empty: () => t.call('trash', '--empty', id) };
+        };
+        const during = start(t => fs.linkSync(t.at('gone/sub/two.txt'), t.at('kept/two.txt')));
+        afterDelete(/one\.txt$/, during.swap, () => assert.throws(
+            during.empty, /not emptied completely: the copy of gone\/sub\/two\.txt /));
+        assert.strictEqual(fs.readFileSync(during.last, 'utf8'), 'second');
+
+        const reading = start(t => {
+            t.write('kept/two.txt', 'second');
+            fs.rmSync(t.at('gone/one.txt')); // it would stop first, since its copy goes away
+        });
+        const { openSync } = fs;
+        let done = false;
+        fs.openSync = (file, ...rest) => {
+            if (!done && /kept.two\.txt$/.test(String(file))) {
+                done = true;
+                reading.swap();
+            }
+            return openSync(file, ...rest);
+        };
+        try {
+            assert.throws(reading.empty, /not emptied completely: the copy of gone\/sub\/two\.txt is discarded too/);
+        } finally {
+            fs.openSync = openSync;
+        }
+        assert.ok(done);
+        assert.strictEqual(fs.readFileSync(reading.last, 'utf8'), 'second');
+    };
+    cases['a copy with more hard links that changes and keeps its size and time is no copy'] = () => {
+        const t = setup();
+        fs.utimesSync(t.at('kept/other.txt'), new Date(2026, 0, 1), new Date(2026, 0, 1));
+        fs.linkSync(t.at('kept/other.txt'), t.at('only/link.txt'));
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        afterDelete(/one\.txt$/, () => rewriteKeepingTime(t.at('kept/other.txt'), 'SECOND'), () => assert.throws(
+            () => t.call('trash', '--empty', id), /the copy of gone\/sub\/two\.txt changed after the check/));
+        assert.ok(fs.existsSync(t.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`)));
+    };
+    cases['an item that goes away while the trash is listed does not come back as a link'] = () => {
+        const { t, id, code, item } = approved();
+        const at = t.at(item);
+        const outside = path.join(path.dirname(t.root), 'outside');
+        fs.cpSync(at, outside, { recursive: true, preserveTimestamps: true });
+        const { lstatSync, readFileSync } = fs;
+        let moved = false;
+        fs.lstatSync = (file, ...rest) => {
+            if (!moved && path.resolve(String(file)) === path.resolve(at)) {
+                moved = true;
+                fs.renameSync(at, path.join(path.dirname(t.root), 'moved'));
+            }
+            return lstatSync(file, ...rest);
+        };
+        let linked = false;
+        fs.readFileSync = (file, ...rest) => {
+            if (moved && !linked && /plans/.test(String(file))) {
+                linked = true;
+                fs.symlinkSync(outside, at, 'junction');
+            }
+            return readFileSync(file, ...rest);
+        };
+        try {
+            assert.throws(() => t.call('trash', '--empty', id, '--include-unique', code), /is gone: nothing was changed/);
+        } finally {
+            Object.assign(fs, { lstatSync, readFileSync });
+        }
+        assert.ok(moved);
+        assert.ok(fs.existsSync(path.join(outside, 'only', 'three.txt')));
+    };
+    cases['the trash is empty without an evidence folder'] = () => {
+        const t = setup();
+        t.output.length = 0;
+        fs.rmSync(t.root, { recursive: true });
+        t.call('trash');
+        assert.deepStrictEqual(t.output, ['0 items in the trash']);
+    };
+    cases['a hard link whose content changes after the check stays'] = () => {
+        const t = setup();
+        fs.linkSync(t.at('only/three.txt'), t.at('only/zulu.txt'));
+        const id = t.plan('only');
+        t.call('discard', 'apply', id, '--include-unique');
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        t.output.length = 0;
+        t.call('trash');
+        const file = t.at(`.trash/2026-12-31/${id}/only/zulu.txt`);
+        afterDelete(/three\.txt$/, () => rewrite(file, 'thirD'), () => assert.throws(
+            () => t.call('trash', '--empty', id, '--include-unique', codeOf(t)), /zulu\.txt changed after the check/));
+        assert.strictEqual(fs.readFileSync(file, 'utf8'), 'thirD');
+    };
+    cases['a copy that changes after it was read for another file is no copy'] = () => {
+        const t = setup();
+        t.write('gone/second.txt', 'first');
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        const before = snapshot(t.at('.trash'));
+        afterRead(/\.trash.*second\.txt$/, () => rewrite(t.at('kept/one.txt'), 'fIrst'), () => assert.throws(
+            () => t.call('trash', '--empty', id), /the copy of gone\/one\.txt changed after the check/));
+        assert.strictEqual(snapshot(t.at('.trash')), before);
+    };
+    cases['a file that goes away between the list and the read ends the command'] = () => {
+        const { id, folder, empty } = linkable();
+        afterRead(/three\.txt$/, () => fs.rmSync(path.join(folder, 'deep.txt')), () => assert.throws(
+            empty, new RegExp(`nothing was deleted: ${id}: only/zub/deep.txt is gone`)));
+        assert.ok(fs.existsSync(path.join(path.dirname(folder), 'three.txt')));
+    };
+    cases['a link in the place of an emptied folder does not remove a folder outside'] = () => {
+        const { t, id, code, outside, folder, swap } = linkable();
+        fs.rmSync(path.join(outside, 'deep.txt'));
+        fs.mkdirSync(path.join(outside, 'empty'));
+        afterDelete(/deep\.txt$/, () => swap(), () => assert.throws(
+            () => t.call('trash', '--empty', id, '--include-unique', code), /only\/zub was replaced/));
+        assert.deepStrictEqual(fs.readdirSync(outside), ['empty']);
+        assert.ok(fs.lstatSync(folder).isSymbolicLink());
+    };
+    // Another content of the same size with the old time. The time of the change itself has a coarse clock, so it waits
+    function rewriteKeepingTime(file, text) {
+        const before = fs.statSync(file, { bigint: true });
+        do {
+            fs.writeFileSync(file, text);
+            fs.utimesSync(file, new Date(2026, 0, 1), new Date(2026, 0, 1));
+        } while (fs.statSync(file, { bigint: true }).ctimeNs === before.ctimeNs);
+        const after = fs.statSync(file, { bigint: true });
+        assert.deepStrictEqual([after.size, after.mtimeNs], [before.size, before.mtimeNs]);
+    }
+    cases['a change that keeps the size and the time is seen'] = () => {
+        const { empty, folder } = linkable();
+        duringDelete(() => rewriteKeepingTime(path.join(folder, 'deep.txt'), 'DEEP'), () => assert.throws(
+            empty, /only\/zub\/deep\.txt changed after the check/));
+        assert.strictEqual(fs.readFileSync(path.join(folder, 'deep.txt'), 'utf8'), 'DEEP');
+
+        const copied = setup();
+        fs.utimesSync(copied.at('kept/other.txt'), new Date(2026, 0, 1), new Date(2026, 0, 1));
+        const id = copied.plan('gone');
+        copied.call('discard', 'apply', id);
+        copied.context.now = () => new Date(2027, 1, 5, 12);
+        duringDelete(() => rewriteKeepingTime(copied.at('kept/other.txt'), 'SECOND'), () => assert.throws(
+            () => copied.call('trash', '--empty', id), /the copy of gone\/sub\/two\.txt changed after the check/));
+        assert.ok(fs.existsSync(copied.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`)));
+    };
+    cases['a copy that becomes a link to the file in the trash is no copy'] = () => {
+        const t = setup();
+        const time = new Date(2026, 0, 1);
+        ['gone/sub/two.txt', 'kept/other.txt'].forEach(name => fs.utimesSync(t.at(name), time, time));
+        const id = t.plan('gone');
+        t.call('discard', 'apply', id);
+        t.context.now = () => new Date(2027, 1, 5, 12);
+        const file = t.at(`.trash/2026-12-31/${id}/gone/sub/two.txt`);
+        duringDelete(() => {
+            // The copy is reached through a junction, since a link to a file needs a privilege on Windows
+            fs.rmSync(t.at('kept'), { recursive: true });
+            fs.renameSync(file, path.join(path.dirname(file), 'other.txt'));
+            fs.symlinkSync(path.dirname(file), t.at('kept'), 'junction');
+            fs.copyFileSync(t.at('kept/other.txt'), file);
+            fs.utimesSync(file, time, time);
+        }, () => assert.throws(() => t.call('trash', '--empty', id), /not emptied completely: the copy of gone\/sub\/two\.txt changed/));
+        assert.ok(fs.existsSync(file));
+    };
     cases['a file in the trash that cannot be read is named and can be deleted'] = () => {
         const t = setup();
         const id = t.plan('gone');
@@ -633,8 +938,14 @@ function run(evidence) {
             t.context.now = () => new Date(2027, 1, 5, 12);
             t.call('trash');
             const code = codeOf(t);
-            t.write(`.trash/2026-12-31/${id}/gone/one.txt`, 'rewritten');
-            assert.throws(() => t.call('trash', '--empty', id, '--include-unique', code), /holds the last copy/);
+            const file = t.at(`.trash/2026-12-31/${id}/gone/one.txt`);
+            fs.utimesSync(file, new Date(2026, 0, 1), new Date(2026, 0, 1));
+            t.output.length = 0;
+            t.call('trash');
+            const dated = codeOf(t);
+            assert.notStrictEqual(dated, code);
+            rewriteKeepingTime(file, 'FIRST');
+            assert.throws(() => t.call('trash', '--empty', id, '--include-unique', dated), /holds the last copy/);
             expectLost(t, id, ['cannot be read (EPERM): gone/one.txt']);
         } finally {
             fs.openSync = openSync;
