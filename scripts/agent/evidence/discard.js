@@ -12,29 +12,50 @@ const store = require('./store.js');
 const trashDays = 30;
 const { isInside, slashes } = store;
 
-function hashFile(file) {
+// Tells a file or folder from another one that takes its path later.
+const identityOf = stat => `${stat.dev}:${stat.ino}`;
+
+// What tells whether a file was changed or replaced after it was checked, or null when there is no file. A new content
+// changes ctime even when the time of the last write is set back. `stat` has bigint values.
+function stampOf(stat) {
+    return stat === undefined || !stat.isFile() ? null
+        : { file: `${identityOf(stat)}:${stat.size}:${stat.mtimeNs}`, ctime: String(stat.ctimeNs) };
+}
+
+// `deleted`: the files that this run deleted. That changes the ctime of their other hard links, which are then compared by
+// size and time of the last write only: a new content that keeps both is not seen.
+const sameStamp = (checked, now, deleted = new Set()) => checked !== null && now !== null && checked.file === now.file
+    && (checked.ctime === now.ctime || deleted.has(now.file));
+
+// The hash of a file, and the stamp of the very file that was read.
+function readFile(file) {
     const hash = crypto.createHash('sha256');
     const buffer = Buffer.allocUnsafe(1 << 22);
     const handle = fs.openSync(file, 'r');
     try {
+        const stamp = stampOf(fs.fstatSync(handle, { bigint: true }));
         for (let read; (read = fs.readSync(handle, buffer, 0, buffer.length, null)) > 0;) hash.update(buffer.subarray(0, read));
+        return { sha256: hash.digest('hex'), stamp };
     } finally {
         fs.closeSync(handle);
     }
-    return hash.digest('hex');
 }
 
-// Every file and folder below `full`. A link, a junction or a sealed folder throws, or is left out with `skip`: a move
-// would take the link and not what it names, and a copy behind it may be the file itself.
+const hashFile = file => readFile(file).sha256;
+
+// Every file and folder below `full`, and in `places` the identity of each of these folders. A link, a junction or a
+// sealed folder throws, or is left out with `skip`: a move would take the link and not what it names, and a copy behind it
+// may be the file itself.
 function walk(full, { skip = null } = {}) {
     const files = [];
     const folders = [];
+    const places = new Map();
     const visit = relative => {
         for (const name of fs.readdirSync(path.join(full, relative)).sort()) {
             const item = relative === '' ? name : `${relative}/${name}`;
             const at = path.join(full, item);
             if (skip !== null && skip(at)) continue;
-            const stat = fs.lstatSync(at);
+            const stat = fs.lstatSync(at, { bigint: true });
             const problem = store.isSealed(name) ? 'is sealed' : stat.isDirectory() || stat.isFile() ? null
                 : 'is a link, a junction or no regular file';
             if (problem !== null) {
@@ -43,14 +64,15 @@ function walk(full, { skip = null } = {}) {
             }
             if (stat.isDirectory()) {
                 folders.push(item);
+                places.set(item, identityOf(stat));
                 visit(item);
             } else {
-                files.push({ path: item, size: stat.size, mtimeMs: stat.mtimeMs });
+                files.push({ path: item, size: Number(stat.size), mtimeNs: String(stat.mtimeNs) });
             }
         }
     };
     visit('');
-    return { files, folders };
+    return { files, folders, places };
 }
 
 // The folders of a plan, refused when one is sealed, not covered by an entry, or holds another one or an entry that stays.
@@ -71,10 +93,7 @@ function checkFolders(context, index, folders) {
 // Whether a file is no lasting copy: it lies in a folder of the plan or in the trash, or it is the index, which apply
 // rewrites. Files and folders are compared by their identity, since a share or a junction gives one a second path.
 function isGoing(context, names, file) {
-    const identity = at => {
-        const stat = fs.statSync(at, { bigint: true });
-        return `${stat.dev}:${stat.ino}`;
-    };
+    const identity = at => identityOf(fs.statSync(at, { bigint: true }));
     const going = new Set([...names, store.trashName, ...store.rootFiles].map(name => path.join(context.root, name))
         .filter(at => fs.existsSync(at)).map(identity));
     for (let at = fs.realpathSync.native(file); ; at = path.dirname(at)) {
@@ -188,19 +207,21 @@ function readPlan(context, input) {
     return result;
 }
 
-// Returns what is wrong with the copy of a file, or null. `going`: the folders that are no place for a copy.
+// Returns what is wrong with the copy of a file, or null, and the stamp of the copy that was read. `going`: the folders that
+// are no place for a copy.
 function copyChecker(context, going) {
-    const hashes = new Map(); // one copy can stand for many files
+    const reads = new Map(); // one copy can stand for many files
     return file => {
         const copy = path.resolve(context.root, file.copy);
         try {
-            if (!fs.existsSync(copy)) return 'its copy is gone';
-            if (isGoing(context, going, copy)) return 'its copy is discarded too';
-            if (!hashes.has(copy)) hashes.set(copy, hashFile(copy));
+            if (!fs.existsSync(copy)) return { problem: 'its copy is gone' };
+            if (isGoing(context, going, copy)) return { problem: 'its copy is discarded too' };
+            if (!reads.has(copy)) reads.set(copy, readFile(copy));
         } catch (error) {
-            return `its copy cannot be read (${error.code || error.message})`;
+            return { problem: `its copy cannot be read (${error.code || error.message})` };
         }
-        return hashes.get(copy) === file.sha256 ? null : 'its copy differs';
+        const { sha256, stamp } = reads.get(copy);
+        return { problem: sha256 === file.sha256 ? null : 'its copy differs', stamp };
     };
 }
 
@@ -235,7 +256,7 @@ function verify(context, plan, index, names, includeUnique) {
                 if (!includeUnique) problems.push(`exists only here: ${item.folder}/${file.path}`);
                 continue;
             }
-            const problem = checkCopy(file);
+            const { problem } = checkCopy(file);
             if (problem !== null) problems.push(`${problem}: ${item.folder}/${file.path} = ${file.copy}`);
         }
         return now;
@@ -309,16 +330,20 @@ function apply(context, input, includeUnique) {
 const describe = condition => (condition.kind === 'closed' ? condition.refs.map(ref => `#${ref.number} (${ref.title})`).join(', ')
     : condition.kind === 'date' ? condition.date : condition.reason);
 
-// Throws when the trash or a folder of it is a link, which would lead a move or a delete out of the evidence folder.
+// Throws when the trash or a folder of it is a link, which would lead a move or a delete out of the evidence folder. Returns
+// the folders that exist with their identities.
 function checkTrashFolders(context, ...parts) {
     let at = path.join(context.root, store.trashName);
+    const found = [];
     for (const part of [null, ...parts]) {
         if (part !== null) at = path.join(at, part);
-        const stat = fs.lstatSync(at, { throwIfNoEntry: false });
-        if (stat !== undefined && !stat.isDirectory()) {
-            throw new Error(`${slashes(path.relative(context.root, at))} is a link or no folder: nothing was changed`);
-        }
+        const stat = fs.lstatSync(at, { bigint: true, throwIfNoEntry: false });
+        if (stat === undefined) continue;
+        const name = slashes(path.relative(context.root, at));
+        if (!stat.isDirectory()) throw new Error(`${name} is a link or no folder: nothing was changed`);
+        found.push({ at, name, identity: identityOf(stat) });
     }
+    return found;
 }
 
 // The items of the trash: <date>/<plan>, with the days since the move.
@@ -327,25 +352,42 @@ function trashItems(context) {
     checkTrashFolders(context);
     if (!fs.existsSync(root)) return [];
     const dates = fs.readdirSync(root).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date));
-    for (const date of dates) {
-        for (const id of fs.readdirSync(path.join(root, date))) checkTrashFolders(context, date, id);
-    }
     return dates.flatMap(date =>
-        fs.readdirSync(path.join(root, date)).map(id => ({
-            id, full: path.join(root, date, id),
-            days: Math.round((Date.parse(store.localDate(context.now())) - Date.parse(date)) / store.dayMs),
-        })));
+        fs.readdirSync(path.join(root, date)).map(id => {
+            const full = path.join(root, date, id);
+            const above = checkTrashFolders(context, date, id);
+            // Without its identity, a link that takes its place would not be noticed
+            if (above.length !== 3) throw new Error(`${store.trashName}/${date}/${id} is gone: nothing was changed`);
+            const days = Math.round((Date.parse(store.localDate(context.now())) - Date.parse(date)) / store.dayMs);
+            return { id, full, above, days };
+        }));
 }
 
-// Size and time of a file, or null when there is no file: tells whether it changed after it was checked.
-function stampOf(file) {
-    const stat = fs.statSync(file, { throwIfNoEntry: false });
-    return stat === undefined || !stat.isFile() ? null : `${stat.size}:${stat.mtimeMs}`;
+// Throws unless every folder from the trash down to `folder` of a walked item is the one that was checked first.
+// A junction in the place of one would lead a read or a delete out of the trash.
+function checkPlace({ full, above, places }, folder) {
+    const parts = folder === '' ? [] : folder.split('/');
+    const below = parts.map((_, i) => parts.slice(0, i + 1).join('/'))
+        .map(name => ({ at: path.join(full, name), name, identity: places.get(name) }));
+    for (const { at, name, identity } of [...above, ...below]) {
+        const stat = fs.lstatSync(at, { bigint: true, throwIfNoEntry: false });
+        if (stat === undefined || !stat.isDirectory() || identityOf(stat) !== identity) {
+            throw new Error(`${name} was replaced after the check`);
+        }
+    }
+}
+
+// The stamp of a file of a walked item. Throws when it is gone or became a link.
+function stampInside(item, name) {
+    checkPlace(item, name.split('/').slice(0, -1).join('/'));
+    const stamp = stampOf(fs.lstatSync(path.join(item.full, name), { bigint: true, throwIfNoEntry: false }));
+    if (stamp === null) throw new Error(`${name} is gone or no file any more`);
+    return stamp;
 }
 
 function walkItem(item) {
     try {
-        return walk(item.full);
+        return { ...item, ...walk(item.full) };
     } catch (error) {
         throw new Error(`${item.id}: ${error.message}`);
     }
@@ -365,37 +407,40 @@ function inspect(context, item) {
         unread = `the plan cannot be read (${error.code || error.message})`;
     }
     const checkCopy = copyChecker(context, []);
-    const files = walkItem(item).files.map(({ path: name }) => {
+    const walked = walkItem(item);
+    const files = walked.files.map(({ path: name }) => {
         const full = path.join(item.full, name);
-        const stamp = stampOf(full);
-        const file = planned.get(name);
-        let content = stamp;
-        const lose = reason => ({ name, full, stamp, content, lost: `${reason}: ${name}` });
+        let stamp;
         try {
-            content = hashFile(full);
+            stamp = stampInside(walked, name);
+        } catch (error) {
+            throw new Error(`${item.id}: ${error.message}`);
+        }
+        const file = planned.get(name);
+        let content = `${stamp.file}:${stamp.ctime}`; // for a file that cannot be read
+        const lose = reason => ({ name, full, stamp, content, lost: `${reason}: ${name}` });
+        let read;
+        try {
+            read = readFile(full);
         } catch (error) {
             return lose(`cannot be read (${error.code || error.message})`);
         }
+        // A folder that was replaced only during the read would show the content of another file
+        if (!sameStamp(stamp, read.stamp)) throw new Error(`${item.id}: ${name} changed while it was read`);
+        content = read.sha256;
         if (unread !== null) return lose(unread);
         if (file === undefined) return lose('not in the plan');
         if (content !== file.sha256) return lose('changed since the plan');
         if (file.copy === null) return lose('had no copy when it was discarded');
         const copy = path.resolve(context.root, file.copy);
-        let copyStamp = null;
-        let problem;
-        try {
-            copyStamp = stampOf(copy); // before the content is read, so that a later change shows
-            problem = checkCopy(file);
-        } catch (error) {
-            problem = `its copy cannot be read (${error.code || error.message})`;
-        }
+        const { problem, stamp: copyStamp } = checkCopy(file);
         return problem === null ? { name, full, stamp, content, copy, copyStamp, lost: null }
             : { ...lose(problem), lost: `${problem}: ${name} = ${file.copy}` };
     });
     const lost = files.filter(file => file.lost !== null);
     const code = lost.length === 0 ? null : crypto.createHash('sha256')
         .update(JSON.stringify([item.id, lost.map(file => [file.lost, file.content])])).digest('hex').slice(0, 12);
-    return { ...item, files, lost, code };
+    return { ...walked, files, lost, code };
 }
 
 const approvalHint = code => `after an approval of these files: --include-unique ${code}`;
@@ -421,9 +466,11 @@ function listTrash(context) {
     if (failed.length > 0) throw new Error(`cannot be listed:\n${failed.join('\n')}`);
 }
 
-// Deletes the files that `inspect` saw, one by one, and no other: what was written, changed or lost its copy since then
-// ends the delete, and it and the rest stay in the trash.
-function deleteItem(context, item) {
+// Deletes the files and folders that `inspect` saw, one by one, and no other: what was written, changed, replaced or lost
+// its copy since then ends the delete, and it and the rest stay in the trash. The place and the stamp of a file are
+// compared last, just before the delete: Node has no call that deletes a name in an open folder, so that gap stays. The
+// copy is compared just before that, so a copy that goes away between the two is not seen either.
+function deleteItem(context, item, deleted) {
     const stop = reason => new Error(`${item.id} was not emptied completely: ${reason}. The rest is still in the trash`);
     const attempt = (what, work) => {
         try {
@@ -433,17 +480,29 @@ function deleteItem(context, item) {
         }
     };
     for (const file of item.files) {
-        if (attempt(`${file.name} cannot be read`, () => stampOf(file.full)) !== file.stamp) {
+        if (file.lost === null) {
+            const copy = attempt(`the copy of ${file.name} cannot be read`,
+                () => stampOf(fs.statSync(file.copy, { bigint: true, throwIfNoEntry: false })));
+            if (!sameStamp(file.copyStamp, copy, deleted)) throw stop(`the copy of ${file.name} changed after the check`);
+            // The path of the copy may lead to this very file by now, which has the same stamp
+            if (attempt(`the copy of ${file.name} cannot be read`, () => isGoing(context, [], file.copy))) {
+                throw stop(`the copy of ${file.name} is discarded too`);
+            }
+        }
+        if (!sameStamp(file.stamp, attempt(`${file.name} cannot be checked`, () => stampInside(item, file.name)), deleted)) {
             throw stop(`${file.name} changed after the check`);
         }
-        if (file.lost === null && attempt(`the copy of ${file.name} cannot be read`, () => stampOf(file.copy)) !== file.copyStamp) {
-            throw stop(`the copy of ${file.name} changed after the check`);
-        }
         attempt(`${file.name} cannot be deleted`, () => fs.unlinkSync(file.full));
+        deleted.add(file.stamp.file);
         if (file.lost !== null) context.print(`lost for good: ${file.lost}`);
     }
-    attempt('an empty folder cannot be deleted', () => removeEmptyFolders(item.full));
-    if (fs.existsSync(item.full)) throw stop('a file was added after the check');
+    // The folders below come first. One that holds something new is not empty and stays
+    for (const folder of ['', ...item.folders].reverse()) {
+        attempt(`${folder || 'its folder'} cannot be deleted`, () => {
+            checkPlace(item, folder);
+            fs.rmdirSync(path.join(item.full, folder));
+        });
+    }
     context.print(`deleted for good: ${item.id}`);
 }
 
@@ -470,7 +529,8 @@ function emptyTrash(context, ids, codes) {
             }
             return found;
         });
-        chosen.forEach(item => deleteItem(context, item));
+        const deleted = new Set();
+        chosen.forEach(item => deleteItem(context, item, deleted));
     });
 }
 
