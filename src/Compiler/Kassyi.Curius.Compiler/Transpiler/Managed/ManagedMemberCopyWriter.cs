@@ -25,7 +25,7 @@ internal static class ManagedMemberCopyWriter
     // [WHY] The user's own #pragma or project setting silences a warning where the member is declared, and the copy
     // repeats what it warns about (an obsolete type, a member without XML comments). The line is written before each
     // member, because the #pragma warning restore of a copied body ends the one before it
-    private const string DisableWarnings = "#pragma warning disable";
+    private const string DisableWarnings = GeneratedWarningCodes.DisableAllDirective;
 
     private static readonly PerCompilationSymbolCache<ISymbol, ManagedMemberCopy> s_copies = new();
 

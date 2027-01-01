@@ -59,9 +59,11 @@ internal static class ManagedCSharpTranspiler
         var accessibility = KernelFrameAccessibility.Create(methodSymbol,
             GetFrameFieldTypes(frame),
             ManagedStateMachineAvailability.GetCallFrames(callFrames, compilation));
+        var warnings = ManagedCopyWarnings.Create(methodDecl, semanticModel, callees);
         using var writer = new SourceWriter();
+        warnings.Open(writer);
         ManagedStateMachineEmitter.EmitContextClass(
-            writer, contextName, frame, callFrames, accessibility.Context,
+            writer, methodSymbol, contextName, frame, callFrames, accessibility.Context,
             Accessibility.Public, isUnsafe: isUnsafe);
         ManagedStateMachineEmitter.EmitStateMachineMethod(
             writer, contextName, stateMachineName, methodSymbol, plan.HasAutoResult, frame,
@@ -69,6 +71,8 @@ internal static class ManagedCSharpTranspiler
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, kernelName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
+        warnings.Close(writer);
+        ManagedCopyWarnings.SilenceLauncher(writer, methodSymbol);
         return writer.ToString();
     }
 
@@ -189,9 +193,11 @@ internal static class ManagedCSharpTranspiler
         // As visible as the function, narrowed to the types its frame holds: the one answer that every caller uses
         // (ManagedStateMachineAvailability), so the frame, its entries and its callers cannot disagree
         var accessibility = ManagedStateMachineAvailability.GetFrameAccessibility(methodSymbol, compilation);
+        var warnings = ManagedCopyWarnings.Create(methodDecl, semanticModel, callees);
         using var writer = new SourceWriter();
+        warnings.Open(writer);
         ManagedStateMachineEmitter.EmitContextClass(
-            writer, frameName, frame, callFrames, accessibility, Accessibility.Internal,
+            writer, methodSymbol, frameName, frame, callFrames, accessibility, Accessibility.Internal,
             isUnsafe: isUnsafe);
         ManagedStateMachineEmitter.EmitDeviceStateMachineMethod(
             writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility,
@@ -206,6 +212,7 @@ internal static class ManagedCSharpTranspiler
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, functionName);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
+        warnings.Close(writer);
         return writer.ToString();
     }
 
@@ -278,13 +285,16 @@ internal static class ManagedCSharpTranspiler
                     ? WithAccessorModifiers(Rewrite(list), list, semanticModel)
                     : null)
             .WithoutTrivia();
+        var warnings = ManagedCopyWarnings.Create(declaration, semanticModel);
         using var writer = new SourceWriter();
-        writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+        warnings.Open(writer);
+        ManagedCopyWarnings.AppendAttributes(writer, accessor);
         writer.AppendLine(ManagedStateMachineEmitter.ToSource(copy));
         writer.AppendLine();
         ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, property.Name);
         accessors.WriteTo(writer);
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(declaration));
+        warnings.Close(writer);
         return writer.ToString();
 
         T Rewrite<T>(T node) where T : SyntaxNode =>
@@ -434,13 +444,17 @@ internal static class ManagedCSharpTranspiler
 
         method = method.WithoutTrivia();
 
+        var warnings = ManagedCopyWarnings.Create(declaration, semanticModel);
         using var writer = new SourceWriter();
+        warnings.Open(writer);
         // Each form declares its own part of the holder, with its race site table and its stubs
+        using (writer.WarningSuppressed("CS0108", "a base type may have a holder of its own",
+                   inHolder && methodSymbol.ContainingType.BaseType is { SpecialType: SpecialType.None }))
         using (writer.Scope(
                    inHolder ? ManagedHolder.GetDeclaration(methodSymbol) : string.Empty,
                    inHolder ? "}" : string.Empty))
         {
-            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
             writer.AppendLine(ManagedStateMachineEmitter.ToSource(method));
             writer.AppendLine();
             ManagedRaceSiteTable.Write(writer, raceNames, rewriter.RaceSites, declaration.Identifier.ValueText);
@@ -452,11 +466,17 @@ internal static class ManagedCSharpTranspiler
         // is a member of its own type
         if (!isKernel && ManagedHolder.HasForwarder(methodSymbol))
         {
-            writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+            ManagedCopyWarnings.AppendAttributes(writer, methodSymbol);
             writer.AppendLine(ManagedStateMachineEmitter.ToSource(CreateForwarder(method, declaration, methodSymbol)));
         }
 
         ManagedWarningRestore.Append(writer, ManagedWarningRestore.Create(plan.Declaration));
+        warnings.Close(writer);
+        if (isKernel)
+        {
+            ManagedCopyWarnings.SilenceLauncher(writer, methodSymbol);
+        }
+
         return writer.ToString();
     }
 

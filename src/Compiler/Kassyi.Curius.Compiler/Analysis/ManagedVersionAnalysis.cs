@@ -72,9 +72,10 @@ internal static class ManagedVersionAnalysis
             return IsImportedWithManagedVersion(definition, compilation);
         }
 
-        // An async device function has no copy (CURI0046)
+        // Nothing is emitted for an async device function (CURI0046) or a generic one (CURI0123)
         if (!ManagedStateMachineAvailability.AreContainingTypesPartial(definition) ||
-            AsyncDefinitions.IsLeftOut(definition, compilation))
+            AsyncDefinitions.IsLeftOut(definition, compilation) ||
+            GenericDefinitions.IsLeftOut(definition, compilation))
         {
             return false;
         }

@@ -17,6 +17,25 @@ internal static class GeneratedWarningCodes
     /// <summary>The line at the top of a generated file: <c>#pragma warning disable CS0162, CS0164, ...</c>.</summary>
     public static readonly string DisableDirective = "#pragma warning disable " + string.Join(", ", GetCodes());
 
+    /// <summary>The line that disables every warning: <c>#pragma warning disable</c>.</summary>
+    public const string DisableAllDirective = "#pragma warning disable";
+
+    /// <summary>
+    /// The warning that a code of a <c>#pragma warning</c> names, written in one way: 618 and CS0618 as <c>CS0618</c>, the
+    /// ID of an analyzer or of an attribute as it is. Null for a code that the parser had to invent.
+    /// </summary>
+    public static string? GetId(ExpressionSyntax code)
+    {
+        if (code.IsMissing)
+        {
+            return null;
+        }
+
+        return TryGetNumber(code, out var number)
+            ? "CS" + number.ToString("D4", CultureInfo.InvariantCulture)
+            : (code as IdentifierNameSyntax)?.Identifier.ValueText;
+    }
+
     /// <summary>
     /// Whether a code of a <c>#pragma warning</c> names one of the warnings above. C# reads CS0162, 162 and 0162 as the
     /// same warning, so the numbers are compared.
