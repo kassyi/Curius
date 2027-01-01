@@ -81,6 +81,9 @@ internal sealed record MatrixExpectation(
 /// <summary>Counts the outcomes of a run and decides its exit code.</summary>
 internal sealed class MatrixTally
 {
+    // The column that MatrixBatchProgram names for a path that threw
+    private const string ExceptionColumn = "exception";
+
     private readonly SortedDictionary<int, MatrixOutcome> _cells = [];
     private readonly IReadOnlyList<MatrixExpectation> _expectations;
 
@@ -200,7 +203,7 @@ internal sealed class MatrixTally
                 continue;
             }
 
-            isPast |= IsPast(result, expectation.Kind);
+            isPast |= IsPast(result, expectation);
             foreach (var other in _expectations)
             {
                 if (string.Equals(other.Reference, expectation.Reference, StringComparison.Ordinal) &&
@@ -216,11 +219,46 @@ internal sealed class MatrixTally
 
     // Whether the kernel got far enough to show that a failure of this kind is gone. An error in the generated C# hides
     // the diagnostics of the analyzers and a diagnostic hides that error, so neither says anything about the other
-    private static bool IsPast(MatrixResult result, MatrixOutcome kind) => kind switch
+    private static bool IsPast(MatrixResult result, MatrixExpectation expectation) => expectation.Kind switch
     {
-        MatrixOutcome.Mismatch => result.RanOnStack is not null,
+        MatrixOutcome.Mismatch => result.Outcome == MatrixOutcome.Match ||
+            (result.Outcome == MatrixOutcome.Mismatch && Disproves(result.Code, expectation.Code)),
         MatrixOutcome.NativeBuildFailure => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch,
         _ => result.Outcome is MatrixOutcome.Match or MatrixOutcome.Mismatch ||
             (result.Outcome == MatrixOutcome.NativeBuildFailure && result.Code != KernelBuildError.Unlocated),
     };
+
+    // Whether a mismatch of this code shows that the listed one is gone: each path gave its values, and not every path
+    // and column of the listed code is still wrong. A crash or a hang has no columns and hides what was compared
+    private static bool Disproves(string code, string listed)
+    {
+        if (!TryReadMismatch(code, out var paths, out var columns) || columns.Contains(ExceptionColumn))
+        {
+            return false;
+        }
+
+        return !TryReadMismatch(listed, out var listedPaths, out var listedColumns) ||
+            !listedPaths.IsSubsetOf(paths) || !listedColumns.IsSubsetOf(columns);
+    }
+
+    // Reads "managed+native log+value"
+    private static bool TryReadMismatch(string code, out HashSet<string> paths, out HashSet<string> columns)
+    {
+        int space = code.IndexOf(' ', StringComparison.Ordinal);
+        bool isMismatch = space > 0 && space == code.LastIndexOf(' ');
+        paths = isMismatch ? ReadNames(code.AsSpan(0, space)) : [];
+        columns = isMismatch ? ReadNames(code.AsSpan(space + 1)) : [];
+        return isMismatch;
+    }
+
+    private static HashSet<string> ReadNames(ReadOnlySpan<char> names)
+    {
+        var read = new HashSet<string>(StringComparer.Ordinal);
+        foreach (Range range in names.Split('+'))
+        {
+            read.Add(names[range].ToString());
+        }
+
+        return read;
+    }
 }
