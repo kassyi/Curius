@@ -69,6 +69,18 @@ public class StructMemberBarrierDifferentialTests
         static next => [next + 3],
         static thread => thread + 3);
 
+    internal static readonly DifferentialCase s_firstModel = Case(
+        StructMemberBarrierDifferentialKernels.LaunchFirstModelKernel,
+        ["neighbor"],
+        static next => [next + 3],
+        static thread => thread + 3);
+
+    internal static readonly DifferentialCase s_secondModel = Case(
+        StructMemberBarrierDifferentialKernels.LaunchSecondModelKernel,
+        ["neighbor"],
+        static next => [next + 3],
+        static thread => thread + 3);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -96,4 +108,14 @@ public class StructMemberBarrierDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void StructMemberBarrier_StructSharedWithAStateMachineKernel_LeavesThatKernelCorrect() =>
         DifferentialRunner.Run(s_sharedStruct);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void StructMemberBarrier_StructDefinedByAStateMachineKernel_WaitsInTheStackKernel()
+    {
+        DifferentialRunner.Run(s_firstModel);
+        DifferentialRunner.Run(s_secondModel);
+    }
 }

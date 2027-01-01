@@ -1,4 +1,5 @@
 using Kassyi.Curius.Compiler.Aot;
+using Kassyi.Curius.Compiler.Models;
 
 namespace Kassyi.Curius.Tests.Shared.Generator;
 
@@ -62,5 +63,22 @@ public class OnDemandPreludeTests
         Assert.NotEqual(
             NativeModuleAssembler.GetPreludeSource(dialect),
             NativeModuleAssembler.GetPreludeSource(dialect, Mark + " s;"));
+    }
+
+    // A struct member that waits names the wait of the stack model. A module without stacks defines it as a trap, so
+    // that the module builds and a call that the analysis missed does not run without its wait
+    [Theory]
+    [InlineData(false, "__curius_stack_barrier();", true)]
+    [InlineData(false, "__curius_stack_barrier_x();", false)]
+    [InlineData(true, "__curius_stack_barrier();", false)]
+    [Scenario(TestScenario.Boundary)]
+    public void GetPreludeSource_StructMemberWait_TrapsOnlyInAModuleWithoutStacks(
+        bool runsOnNativeStacks, string deviceSource, bool expected)
+    {
+        var config = new GeneratorConfig("Cpu", false, null);
+
+        var prelude = NativeModuleAssembler.GetPreludeSource(in config, runsOnNativeStacks, deviceSource);
+
+        Assert.Equal(expected, prelude.Contains("ran outside a native stack", StringComparison.Ordinal));
     }
 }

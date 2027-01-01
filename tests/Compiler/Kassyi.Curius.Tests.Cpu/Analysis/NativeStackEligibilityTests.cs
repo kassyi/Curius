@@ -8,7 +8,7 @@ namespace Kassyi.Curius.Tests.Shared.Analysis;
 public class NativeStackEligibilityTests
 {
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
-        ReadCase("NativeStackEligibilityCases.cs"));
+        ReadCase("NativeStackEligibilityCases.cs"), ReadCase("NativeStackGetterCases.cs"));
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -121,6 +121,20 @@ public class NativeStackEligibilityTests
         NativeStackObstacle expected)
     {
         var (symbol, declaration, model) = GetKernel(s_compilation, typeName, methodName);
+
+        Assert.Equal(expected, NativeStackEligibility.Classify(symbol, declaration, model));
+    }
+
+    // A getter that is a device function waits on the stack of its caller, but only at a block barrier
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("BlockBarrierGetterKernel", NativeStackObstacle.None)]
+    [InlineData("GridBarrierGetterKernel", NativeStackObstacle.StructMemberSplit)]
+    [InlineData("WarpShuffleGetterKernel", NativeStackObstacle.StructMemberSplit)]
+    [InlineData("ActiveMaskGetterKernel", NativeStackObstacle.StructMemberSplit)]
+    internal void Classify_WaitInStructGetter_AllowsBlockBarrierOnly(string methodName, NativeStackObstacle expected)
+    {
+        var (symbol, declaration, model) = GetKernel(s_compilation, "NativeStackGetterCases.Kernels", methodName);
 
         Assert.Equal(expected, NativeStackEligibility.Classify(symbol, declaration, model));
     }

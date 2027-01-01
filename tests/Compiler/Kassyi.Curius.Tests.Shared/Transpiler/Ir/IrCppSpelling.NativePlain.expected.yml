@@ -23979,6 +23979,17 @@
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 3}
 "Differential/StructMemberBarrierDifferentialKernels.cu.cs":
+  "StructMemberBarrierDifferentialKernels.FirstModelKernel":
+    "IrAssignment/Element": {matched: 1, unobservable: 1}
+    "IrAssignment/Field": {matched: 1, unobservable: 2}
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 3}
+    "IrConstant/Literal": {matched: 2}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrFieldReference/Field": {matched: 6}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 4}
   "StructMemberBarrierDifferentialKernels.MemberKindsKernel":
     "IrAssignment/Element": {matched: 1, unobservable: 5}
     "IrAssignment/Field": {matched: 1, unobservable: 2}
@@ -24019,6 +24030,17 @@
     "IrFieldReference/Field": {matched: 3}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
+  "StructMemberBarrierDifferentialKernels.SecondModelKernel":
+    "IrAssignment/Element": {unobservable: 2}
+    "IrAssignment/Field": {matched: 1, unobservable: 2}
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 3}
+    "IrConstant/Literal": {matched: 2}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 5}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
   "StructMemberBarrierDifferentialKernels.SharedStructKernel":
     "IrAssignment/Element": {matched: 2}
     "IrAssignment/Field": {matched: 1, unobservable: 2}
@@ -64264,6 +64286,15 @@
   "Kernels.SortValues":
     "IrVariableReference/Parameter": {matched: 1}
   "Kernels.WithString":
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generator/NativeStacksLine_KernelOnlyWaitingStruct.cu.cs":
+  "Kernels.Fill":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generator/NativeStacksLine_OneKernel.cu.cs":
   "Kernels.Fill":

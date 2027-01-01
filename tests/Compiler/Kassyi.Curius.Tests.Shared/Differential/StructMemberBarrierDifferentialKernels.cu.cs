@@ -71,9 +71,55 @@ public partial struct NeighborCells
     public static bool operator false(NeighborCells cells) => (cells[0] & 1) == 0;
 }
 
+/// <summary>
+/// The struct of two kernels on different CPU models and of no device function, so that the module takes its definition
+/// from the kernel that comes first. The state machine kernel comes first and does not call the getter that waits.
+/// </summary>
+public partial struct TwoModelCells
+{
+    public int[] Scratch;
+    public int Cell;
+    public int Next;
+
+    public readonly int Waiting
+    {
+        [GpuDeviceFunction]
+        get
+        {
+            Gpu.SyncThreads();
+            return Scratch[Next];
+        }
+    }
+}
+
 [SkipSnapshotConsistency("Verified by StructMemberBarrierDifferentialTests on the managed, native and CUDA paths")]
 public static partial class StructMemberBarrierDifferentialKernels
 {
+    [GpuKernel(CpuExecutionModel.StateMachine)]
+    public static void FirstModelKernel(int[] scratch, int[] dst)
+    {
+        int start = BlockIndex.X * NeighborCells.Threads;
+        TwoModelCells cells = default;
+        cells.Scratch = scratch;
+        cells.Cell = start + ThreadIndex.X;
+        cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
+        scratch[cells.Cell] = ThreadIndex.X + 3;
+        Gpu.SyncThreads();
+        dst[cells.Cell] = scratch[cells.Next];
+    }
+
+    [GpuKernel]
+    public static void SecondModelKernel(int[] scratch, int[] dst)
+    {
+        int start = BlockIndex.X * NeighborCells.Threads;
+        TwoModelCells cells = default;
+        cells.Scratch = scratch;
+        cells.Cell = start + ThreadIndex.X;
+        cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
+        scratch[cells.Cell] = ThreadIndex.X + 3;
+        dst[cells.Cell] = cells.Waiting;
+    }
+
     [GpuDeviceFunction]
     private static int ReadNeighbor(int[] scratch)
     {
