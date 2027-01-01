@@ -12,7 +12,10 @@ namespace Kassyi.Curius.Compiler.Lowering;
 ///   <item><description>an expression statement becomes the empty statement <c>;</c></description></item>
 ///   <item><description>an initializer or incrementor of a <c>for</c> is left out of the list</description></item>
 ///   <item><description>
-///     the expression body of a lambda or a local function becomes the empty block <c>{ }</c>
+///     the expression body of a lambda, a local function, a method or an accessor becomes the empty block <c>{ }</c>
+///   </description></item>
+///   <item><description>
+///     a variable that its arguments declare and later code uses stays declared (<see cref="RemovedCallVariables"/>)
 ///   </description></item>
 /// </list>
 /// </para>
@@ -65,6 +68,17 @@ internal sealed class RemovedCallEraser : CSharpSyntaxRewriter
             ? ToEmptyStatement(node)
             : base.VisitExpressionStatement(node);
 
+    // The variables that a removed call declares stay declared for the statements after it
+    public override SyntaxNode? VisitBlock(BlockSyntax node) =>
+        RemovedCallVariables.TryVisit(node.Statements, this, _semanticModel) is { } statements
+            ? node.WithStatements(statements)
+            : base.VisitBlock(node);
+
+    public override SyntaxNode? VisitSwitchSection(SwitchSectionSyntax node) =>
+        RemovedCallVariables.TryVisit(node.Statements, this, _semanticModel) is { } statements
+            ? node.WithLabels(VisitList(node.Labels)).WithStatements(statements)
+            : base.VisitSwitchSection(node);
+
     public override SyntaxNode? VisitForStatement(ForStatementSyntax node) =>
         base.VisitForStatement(node) is ForStatementSyntax visited
             ? WithoutRemovedCalls(node, visited, _semanticModel)
@@ -98,18 +112,26 @@ internal sealed class RemovedCallEraser : CSharpSyntaxRewriter
 
     /// <summary>
     /// <paramref name="visited"/>, the rewritten <paramref name="original"/>, without the initializers and incrementors
-    /// that are removed calls; the elements of both lists correspond one to one.
+    /// that are removed calls; the elements of both lists correspond one to one. The variables that they leave to the
+    /// loop are declared in a block around it: <c>{ int z; for (...) ... }</c>.
     /// </summary>
-    public static ForStatementSyntax WithoutRemovedCalls(ForStatementSyntax original, ForStatementSyntax visited,
-        SemanticModel semanticModel) =>
-        visited
+    public static StatementSyntax WithoutRemovedCalls(ForStatementSyntax original, ForStatementSyntax visited,
+        SemanticModel semanticModel)
+    {
+        var loop = visited
             .WithInitializers(WithoutRemovedCalls(original.Initializers, visited.Initializers, semanticModel))
             .WithIncrementors(WithoutRemovedCalls(original.Incrementors, visited.Incrementors, semanticModel));
+        var variables = RemovedCallVariables.FindInLoopLists(original, semanticModel);
+        return variables.IsEmpty
+            ? loop
+            : SyntaxFactory.Block(RemovedCallVariables.Declare(variables, original, semanticModel).Add(loop))
+                .WithOriginalSpanFrom(original);
+    }
 
     /// <summary>
-    /// <paramref name="visited"/>, the rewritten <paramref name="original"/> (a lambda or a local function), with
-    /// the empty block <c>{ }</c> as its body when its expression body is a removed call; otherwise
-    /// <paramref name="visited"/>.
+    /// <paramref name="visited"/>, the rewritten <paramref name="original"/> (a lambda, a local function, a method or
+    /// an accessor), with the empty block <c>{ }</c> as its body when its expression body is a removed call;
+    /// otherwise <paramref name="visited"/>.
     /// </summary>
     public static SyntaxNode? WithEmptyBodyIfRemoved(SyntaxNode original, SyntaxNode? visited,
         SemanticModel semanticModel)
@@ -124,6 +146,18 @@ internal sealed class RemovedCallEraser : CSharpSyntaxRewriter
             case (LocalFunctionStatementSyntax { ExpressionBody.Expression: var call },
                 LocalFunctionStatementSyntax function) when RemovedCalls.IsRemovedCall(call, semanticModel):
                 return function
+                    .WithExpressionBody(null)
+                    .WithSemicolonToken(default)
+                    .WithBody(CreateEmptyBody(call));
+            case (BaseMethodDeclarationSyntax { ExpressionBody.Expression: var call },
+                BaseMethodDeclarationSyntax method) when RemovedCalls.IsRemovedCall(call, semanticModel):
+                return method
+                    .WithExpressionBody(null)
+                    .WithSemicolonToken(default)
+                    .WithBody(CreateEmptyBody(call));
+            case (AccessorDeclarationSyntax { ExpressionBody.Expression: var call },
+                AccessorDeclarationSyntax accessor) when RemovedCalls.IsRemovedCall(call, semanticModel):
+                return accessor
                     .WithExpressionBody(null)
                     .WithSemicolonToken(default)
                     .WithBody(CreateEmptyBody(call));

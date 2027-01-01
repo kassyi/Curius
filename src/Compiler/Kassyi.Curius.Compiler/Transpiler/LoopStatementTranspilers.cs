@@ -31,6 +31,7 @@ internal static class LoopStatementTranspilers
             StatementPrelude.Emit(incrementor, ref context);
         }
 
+        StatementPrelude.EmitVariablesOfRemovedCalls(node, ref context);
         UnrollPragma.EmitFor(node, ref context);
         context.Emitter.Writer.Append("for");
         using (context.Emitter.Writer.Parentheses())

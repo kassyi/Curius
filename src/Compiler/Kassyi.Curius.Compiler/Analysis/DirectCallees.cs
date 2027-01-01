@@ -96,8 +96,7 @@ internal static class DirectCallees
             return;
         }
 
-        if (operation is IInvocationOperation invocation &&
-            RemovedCalls.IsRemoved(invocation.TargetMethod, invocation.Syntax.SyntaxTree))
+        if (RemovedCalls.IsRemovedCall(operation))
         {
             return;
         }

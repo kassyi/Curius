@@ -112,4 +112,79 @@ public static partial class RemovedCallOps
 
         Local(i);
     }
+
+    [GpuDeviceFunction]
+    public static int Assign(out int target, int value)
+    {
+        target = value;
+        return value;
+    }
+
+    public static void CallsNeverThroughAccess(RemovedCallTarget? target) => target?.Never(1);
+
+    public static void CallsOptionOnThroughAccess(RemovedCallTarget? target) => target?.OptionOn(1);
+
+    public static void CallsNeverThroughNestedAccess(RemovedCallHolder? holder) => holder?.Target?.Never(1);
+
+    public static void CallsOptionOnThroughNestedAccess(RemovedCallHolder? holder) => holder?.Target?.OptionOn(1);
+
+    [GpuDeviceFunction]
+    public static void CallsOnlyRemovedBarrierThroughAccess(RemovedCallTarget? target, int[] data, int i) =>
+        target?.Never(BumpAfterBarrier(data, i));
+
+    [GpuDeviceFunction]
+    public static void CallsKeptBarrierThroughAccess(RemovedCallTarget? target, int[] data, int i) =>
+        target?.OptionOn(BumpAfterBarrier(data, i));
+
+    // The variable stays declared where code that runs uses it, and only there
+    [GpuDeviceFunction]
+    public static void DeclaresVariables(int[] data, RemovedCallTarget? target)
+    {
+        Trace(Assign(out int used, 1));
+        used = 2;
+        target?.Never(Assign(out var conditional, 1));
+        conditional = 3;
+        Trace(Assign(out int unused, 1));
+        Trace(Assign(out int onlyRemoved, 1));
+        Trace(onlyRemoved);
+        int i;
+        for (Trace(Assign(out int loop, 1)), i = 0; i < 2; i++)
+        {
+            loop = i;
+            data[i] = loop + used + conditional;
+        }
+
+        switch (i)
+        {
+            case 0:
+                Trace(Assign(out int shared, 1));
+                break;
+            default:
+                shared = 4;
+                data[i] = shared;
+                break;
+        }
+    }
+}
+
+public partial struct RemovedCallTarget
+{
+    public int Value;
+
+    [GpuDeviceFunction]
+    [Conditional("NEVER_DEFINED")]
+    public readonly void Never(int value)
+    {
+    }
+
+    [GpuDeviceFunction]
+    [Conditional("OPTION_ON")]
+    public readonly void OptionOn(int value)
+    {
+    }
+}
+
+public struct RemovedCallHolder
+{
+    public RemovedCallTarget? Target;
 }
