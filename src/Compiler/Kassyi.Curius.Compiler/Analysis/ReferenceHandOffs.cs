@@ -113,11 +113,11 @@ internal static class ReferenceHandOffs
 
     /// <summary>
     /// Whether a call of <paramref name="method"/> may run a body other than its own: an override, the member of the type
-    /// argument, or what a delegate holds.
+    /// argument, or what a delegate or a function pointer holds.
     /// </summary>
     public static bool MayRunAnotherBody(IMethodSymbol method) =>
         method.IsVirtual || method.IsAbstract || (method.IsOverride && !method.ContainingType.IsValueType) ||
-        method.MethodKind == MethodKind.DelegateInvoke;
+        method.MethodKind is MethodKind.DelegateInvoke or MethodKind.FunctionPointerSignature;
 
     // The Deconstruct that the compiler writes for a record reads each property, also one with a body
     private static bool RunsUserGetter(IMethodSymbol method) =>
