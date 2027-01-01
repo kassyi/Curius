@@ -90,21 +90,22 @@ public static partial class StackPropertyInitializerKernels
 }
 
 /// <summary>
-/// A stack-model kernel that calls a private device function of its own class after the barrier, launched from the
-/// explicit static constructor of the class.
+/// A stack-model kernel that reads its array through a private device function of its own class after the barrier,
+/// launched from the explicit static constructor of the class.
 /// </summary>
 [SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
 public static partial class OwnFunctionConstructorKernels
 {
     [GpuDeviceFunction]
-    private static int Next(int value) => value + 1;
+    private static int Load(int[] values, int index) => values[index] + 1;
 
     [GpuKernel(CpuExecutionModel.Stack)]
     public static void CountKernel(int[] values)
     {
         int tid = ThreadIndex.X;
+        values[tid] = tid;
         Gpu.SyncThreads();
-        values[tid] = Next(tid);
+        values[tid] = Load(values, tid);
     }
 }
 

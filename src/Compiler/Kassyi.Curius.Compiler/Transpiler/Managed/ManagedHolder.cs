@@ -13,12 +13,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// the user's type (CURI0065), so running a copy and reading its race site table do not start the initialization of the
 /// user's type. The code of the type calls the copies in the holder. When the type has an explicit static constructor,
 /// the code of other types calls them through forwarding methods of the type, which start its initialization where the
-/// user's methods would (ECMA-335 II.10.5.3.1), so the copies do not move it. An initialization copy
-/// (<see cref="ManagedVersionAnalysis.HasInitializationCopy"/>) has no forwarding method: the code of other types calls
-/// the user's method. What a copy calls still may start an
-/// initialization: a method of another type with a static constructor, and an instance method of a struct, which waits
-/// for the struct's initialization as well. A static class cannot have a protected member (CS1057), so the
-/// accessibility of the method goes to the class: the copy stays exactly as accessible as the method.
+/// user's methods would (ECMA-335 II.10.5.3.1), so the copies do not move it. What a copy calls still may start an
+/// initialization: a function without a copy of a type with a static constructor, the user's type included, and an
+/// instance method of a struct. A static class cannot have a protected member (CS1057), so the accessibility of the
+/// method goes to the class: the copy stays exactly as accessible as the method.
 /// </remarks>
 internal static class ManagedHolder
 {
@@ -28,7 +26,27 @@ internal static class ManagedHolder
     /// member). Not for a type that is, or is nested in, an interface with an <c>in</c> or <c>out</c> type parameter,
     /// which cannot declare a class (CS8427).
     /// </summary>
-    public static bool IsHeld(IMethodSymbol method) => ManagedVersionAnalysis.IsCopyHeld(method);
+    public static bool IsHeld(IMethodSymbol method)
+    {
+        // Roslyn gives a type of source a static constructor for its initializers as well, an implicitly declared one
+        if (!method.IsStatic || method.ContainingType.StaticConstructors.IsEmpty)
+        {
+            return false;
+        }
+
+        for (var type = method.ContainingType; type is not null; type = type.ContainingType)
+        {
+            if (type.TypeKind == TypeKind.Interface &&
+                type.TypeParameters
+                    .AsStackEnumerable()
+                    .Any(static parameter => parameter.Variance != VarianceKind.None))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /// <summary>
     /// Whether code of <paramref name="within"/> calls the target of <paramref name="method"/> for
@@ -61,7 +79,7 @@ internal static class ManagedHolder
             ? type.GetMembers(ManagedRouting.GetMemberName(method, prefix)).IsEmpty
             : IsHeld(method) &&
               (SymbolEqualityComparer.Default.Equals(type, within) ||
-               !ManagedVersionAnalysis.HasStaticConstructor(type));
+               !HasStaticConstructor(type));
     }
 
     /// <summary>
@@ -70,7 +88,14 @@ internal static class ManagedHolder
     /// from another type must start as a call of the user's method does (ECMA-335 II.10.5.3.1).
     /// </summary>
     public static bool HasForwarder(IMethodSymbol method) =>
-        IsHeld(method) && ManagedVersionAnalysis.HasStaticConstructor(method.ContainingType);
+        IsHeld(method) && HasStaticConstructor(method.ContainingType);
+
+    // Whether the type declares a static constructor, so that the runtime initializes it before the first call of one of
+    // its static methods (it is not beforefieldinit)
+    private static bool HasStaticConstructor(INamedTypeSymbol type) =>
+        type.StaticConstructors
+            .AsStackEnumerable()
+            .Any(static constructor => !constructor.IsImplicitlyDeclared);
 
     /// <summary>
     /// Whether the declaring type of <paramref name="method"/> may inherit a holder that its own one hides (CS0108): a

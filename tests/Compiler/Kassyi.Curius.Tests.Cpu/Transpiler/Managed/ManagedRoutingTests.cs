@@ -5,7 +5,6 @@ using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Kassyi.Curius.Compiler;
-using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Tests.Shared;
@@ -24,7 +23,7 @@ public class ManagedRoutingTests
     public void IsRoutedReference_DeviceFunctionWithAManagedVersion_IsTrue()
     {
         var method = GetMethod("Functions", "Direct");
-        Assert.True(ManagedRouting.IsRoutedReference(method, s_compilation, within: null));
+        Assert.True(ManagedRouting.IsRoutedReference(method, s_compilation));
     }
 
     [Fact]
@@ -32,7 +31,7 @@ public class ManagedRoutingTests
     public void IsRoutedReference_DeviceFunctionWithoutOne_IsFalse()
     {
         var method = GetMethod("Functions", "Plain");
-        Assert.False(ManagedRouting.IsRoutedReference(method, s_compilation, within: null));
+        Assert.False(ManagedRouting.IsRoutedReference(method, s_compilation));
     }
 
     [Fact]
@@ -47,7 +46,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The call binds to no method.");
 
         Assert.NotNull(symbol.ReducedFrom);
-        Assert.False(ManagedRouting.IsRoutedReference(symbol, s_compilation, within: null));
+        Assert.False(ManagedRouting.IsRoutedReference(symbol, s_compilation));
     }
 
     [Fact]
@@ -63,7 +62,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The member access binds to no method.");
 
         var expected = GetMethod("Extensions", "AddToIndex");
-        var bound = ManagedRouting.GetBoundExtension(symbol, s_compilation, within: null);
+        var bound = ManagedRouting.GetBoundExtension(symbol, s_compilation);
 
         Assert.NotNull(bound);
         Assert.True(SymbolEqualityComparer.Default.Equals(expected, bound));
@@ -74,7 +73,7 @@ public class ManagedRoutingTests
     public void GetBoundExtension_NotReduced_ReturnsNull()
     {
         var method = GetMethod("Functions", "Direct");
-        Assert.Null(ManagedRouting.GetBoundExtension(method, s_compilation, within: null));
+        Assert.Null(ManagedRouting.GetBoundExtension(method, s_compilation));
     }
 
     [Fact]
@@ -107,7 +106,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The member access binds to no method.");
 
         Assert.NotNull(symbol.ReducedFrom);
-        Assert.Null(ManagedRouting.GetBoundExtension(symbol, compilation, within: null));
+        Assert.Null(ManagedRouting.GetBoundExtension(symbol, compilation));
     }
 
     [Fact]
@@ -122,7 +121,7 @@ public class ManagedRoutingTests
             throw new InvalidOperationException("The call binds to no method.");
 
         var expected = GetMethod("Extensions", "Doubled");
-        var routed = ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation, within: null);
+        var routed = ManagedRouting.GetRoutedExtensionCall(symbol, s_compilation);
 
         Assert.NotNull(routed);
         Assert.True(SymbolEqualityComparer.Default.Equals(expected, routed));
@@ -289,11 +288,6 @@ public class ManagedRoutingTests
             constructorFromItself);
         var constructorFromOtherType =
             ManagedExecutionRewriter.SpellCallee(constructorStat, null, prefix, type, receiver: null);
-        // A function that has the copy only for the initialization of its type is routed in the code of that type only
-        Assert.True(ManagedRouting.IsRoutedReference(constructorStat, compilation, withConstructor));
-        Assert.False(ManagedRouting.IsRoutedReference(constructorStat, compilation, type));
-        Assert.False(ManagedVersionAnalysis.HasManagedVersion(constructorStat, compilation));
-        Assert.False(ManagedRouting.IsRoutedReference(initializerStat, compilation, withInitializer));
         SyntaxAssert.Equivalent($"global::SpellCalleeCases.C.{expectedConstructorStatName}", constructorFromOtherType);
     }
 
@@ -420,8 +414,7 @@ public class ManagedRoutingTests
         Assert.Equal(expected, ManagedHolder.IsHeld(method));
     }
 
-    // An interface with a variant type parameter cannot declare a class (CS8427), so it has no holder, and no copy is
-    // made of a function that would need one only for the holder
+    // An interface with a variant type parameter cannot declare a class (CS8427), so it has no holder
     [Theory]
     [InlineData("IProducer`1", false)]
     [InlineData("IPlain`1", true)]
@@ -456,7 +449,6 @@ public class ManagedRoutingTests
         var method = declaring.GetMembers("Next").OfType<IMethodSymbol>().Single();
 
         Assert.Equal(expected, ManagedHolder.IsHeld(method));
-        Assert.Equal(expected, ManagedVersionAnalysis.NeedsInitializationCopy(method, compilation));
     }
 
     private static IMethodSymbol GetMethod(string type, string name) =>

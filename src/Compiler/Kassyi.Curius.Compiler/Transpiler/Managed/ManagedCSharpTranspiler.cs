@@ -226,17 +226,16 @@ internal static class ManagedCSharpTranspiler
     /// parameters, type parameters and accessibility (in a nested class of a type with static
     /// initialization, <see cref="ManagedHolder"/>), named <c>__curius_managed_&lt;function path&gt;</c>, whose body is
     /// the user's body after the managed rewrites (<see cref="ManagedExecutionRewriter"/>). The body is not lowered: it
-    /// runs as one call, as the user's method does. The initialization copy of a function without a managed version is
-    /// written in the same way (<see cref="MethodEmissionPlan.HasInitializationCopy"/>).
+    /// runs as one call, as the user's method does.
     /// </summary>
     /// <exception cref="ArgumentException">
-    /// Thrown when <paramref name="plan"/> has neither copy.
+    /// Thrown when <paramref name="plan"/> has no managed version (<see cref="MethodEmissionPlan.HasManagedVersion"/>).
     /// </exception>
     public static string GenerateManagedVersion(in MethodEmissionPlan plan)
     {
-        if (!(plan.HasManagedVersion || plan.HasInitializationCopy) || plan.Symbol is not { } methodSymbol)
+        if (!plan.HasManagedVersion || plan.Symbol is not { } methodSymbol)
         {
-            throw new ArgumentException("Only a device function that needs a managed copy has one.", nameof(plan));
+            throw new ArgumentException("Only a device function that needs a managed version has one.", nameof(plan));
         }
 
         return GenerateCopy(in plan, methodSymbol, CuriusInternalNames.ManagedVersion.MethodPrefix,
@@ -391,7 +390,6 @@ internal static class ManagedCSharpTranspiler
         // The copy of a static method of a type with static initialization goes into the nested class that holds the
         // copies of the type with the method's accessibility (ManagedHolder), and is public there
         var inHolder = ManagedHolder.IsHeld(methodSymbol);
-        var isInitializationCopy = bodyKind == ManagedBodyKind.ManagedVersion && plan.HasInitializationCopy;
         var accessors = new ManagedAccessorSet(methodSymbol, semanticModel.Compilation,
             isStackForm: bodyKind == ManagedBodyKind.StackBody, inHolder: inHolder);
         var isKernel = methodSymbol.HasAttribute(KnownAttributes.GpuKernel);
@@ -433,8 +431,7 @@ internal static class ManagedCSharpTranspiler
         {
             method = WriteStackBody(method, stackBody, rewriter, isKernel);
         }
-        else if (bodyKind == ManagedBodyKind.ManagedVersion && !isInitializationCopy &&
-                 IrManagedMethodBodies.TryWrite(in plan) is { } irBody)
+        else if (bodyKind == ManagedBodyKind.ManagedVersion && IrManagedMethodBodies.TryWrite(in plan) is { } irBody)
         {
             method = method.WithExpressionBody(null).WithSemicolonToken(default).WithBody(irBody);
         }
@@ -460,12 +457,6 @@ internal static class ManagedCSharpTranspiler
         method = method.WithoutTrivia();
 
         using var writer = new SourceWriter();
-        if (isInitializationCopy)
-        {
-            ManagedInitializationCopy.Write(writer, method, methodSymbol, accessors);
-            return writer.ToString();
-        }
-
         // The holder of a derived type hides the one of its base on purpose
         using var hiding = writer.WarningSuppressed("CS0108",
             condition: inHolder && ManagedHolder.MayHideInherited(methodSymbol));

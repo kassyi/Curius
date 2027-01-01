@@ -33,7 +33,6 @@ public class ManagedRewriteConsistencyTests
         var compilation = RoslynTestUtility.SharedCompilation;
         var checkedBodies = 0;
         var versions = 0;
-        var initializationCopies = new List<string>();
         var violations = new List<string>();
         foreach (var (method, declaration, model) in EnumerateDeviceFunctions(compilation))
         {
@@ -48,16 +47,6 @@ public class ManagedRewriteConsistencyTests
                 .Visit(body);
             var qualifiedNode = ManagedNameQualifier.Qualify(body, model);
             var isEquivalent = SyntaxFactory.AreEquivalent(rewrittenNode, qualifiedNode);
-            if (ManagedVersionAnalysis.NeedsInitializationCopy(method, compilation) &&
-                !ManagedVersionAnalysis.Needs(method, compilation) &&
-                !ManagedVersionAnalysis.NeedsRaceReports(method, compilation))
-            {
-                // A copy made only so that a GPU thread does not start the initialization of a type (#2849) may be the
-                // user's body as it is; the list below pins which functions have one
-                initializationCopies.Add(method.ToDisplayString());
-                continue;
-            }
-
             if (ManagedVersionAnalysis.Needs(method, compilation) ||
                 ManagedVersionAnalysis.NeedsRaceReports(method, compilation))
             {
@@ -85,7 +74,6 @@ public class ManagedRewriteConsistencyTests
         }
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
-        Assert.Equal(Array.Empty<string>(), initializationCopies);
 
         // The corpus holds both kinds: the operator macro / sequential sum functions and hundreds of plain functions
         Assert.True(versions >= 5, $"Only {versions} functions with a managed version in the corpus");
