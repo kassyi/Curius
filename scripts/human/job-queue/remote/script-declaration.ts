@@ -33,9 +33,11 @@ const SystemBinPattern = /(?<=^|[\s=(:!`]|[\s=(]["'])(?:\/usr(?:\/local)?)?\/s?b
 
 /**
  * An argument that may name a path outside the worktree: a slash that follows no name (`/x`, `C:/x`, `a=/x`), one in an
- * option without `=` (`-o/x`), a `..` segment, a home folder or a backslash.
+ * option without `=` (`-o/x`), a `..` segment, a home folder or a backslash. Git Bash rewrites most of these for a
+ * Windows program, and also `_/x`, `a=-b/`, `a/:.` and `.:.a/`, which therefore count as well.
  */
-const OutsidePathPattern = /(?:^|[^\w.-])\/|^-[^=]*\/|(?:^|[^\w.])\.\.(?![\w.])|^~|\\/;
+const OutsidePathPattern =
+  /(?:^|[^A-Za-z0-9.-])\/|^-[^=]*\/|[^A-Za-z0-9.-]-[^=]*\/|(?:^\.|\/.*):\.|(?:^|[^\w.])\.\.(?![\w.])|^~|\\/;
 
 /** Variables that the shell and the system set on every machine; the worker has its own. */
 const SystemVariables = new Set(
@@ -52,9 +54,56 @@ const NamedVariablePatterns = [
 ];
 /** Reads variables whose names the text does not show. */
 const AnyVariablePattern =
-  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\bexport\s+-p\b|\b(?:declare|typeset)\s+-\w*[px]\w*\s*(?:$|[;|&)<>`])|\$\{!\w+(?![\w[])/m;
-/** The commands `env` and `set` without an operand, which list every variable. */
-const ListVariablesPattern = /(?:^|[;|&(`])[ \t]*(?:\/usr\/bin\/)?(?:env|set)[ \t]*(?:$|[;|&)<>`])/m;
+  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bENVIRON\b|%ENV\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\bexport\s+-p\b|\b(?:declare|typeset)\s+-\w*[px]\w*\s*(?:$|[;|&)<>`])|\$\{!\w+(?![\w[])/m;
+/** A word that lists every variable when it runs without an operand; not a part of a name, another path or `$env`. */
+const ListingWord =
+  /(?:(?<![\w.$/-]|\$\{)|(?<=(?<![\w.-])(?:[\w./~-]*\/)?bin\/))(env|set|export|declare|typeset)(?![\w.=/:-])/g;
+/** The end of a word in the text of a script; `\x60` is a backquote. */
+const WordEnd = String.raw`(?=[\s;|&)<>"'\x60]|$)`;
+/** `NAME=value` with a value that holds no command and no quote of its own. */
+const Assignment =
+  String.raw`[A-Za-z_]\w*=(?:"(?:[^"\n\\$\x60]|\$\w|\$\{\w+\})*"|'[^'\n]*'|(?:[\w./:,+@%=-]|\$\w|\$\{\w+\})*)` +
+  WordEnd;
+/**
+ * What stands before a word that the shell runs: the start of a line, of a command or of a string, then words that run
+ * the next one. Not `(` of an array, and a quote only right before the word, since another one may close a string.
+ */
+const CommandStart = new RegExp(
+  String.raw`(?:(?:^|(?<!\\)[;&|]|\$\(|(?<![^\s(])\(|(?<!\S)\{(?=\s))[ \t]*` +
+    String.raw`(?:(?:if|then|elif|else|while|until|do|!|time|exec|command)[ \t]+)*(?:${Assignment}[ \t]+)*` +
+    String.raw`(?:[\w./~-]*\/)?|(?<![^\s=(])["'])$`,
+);
+/** Options, then an operand that is there whatever the variables of the script hold; for `env` the command to run. */
+const EnvOperands = new RegExp(
+  String.raw`^(?:[ \t]+(?:-[0iv]+|--|--null|--ignore-environment|--debug|(?:-u[ \t]*|--unset[= \t])\w+|${Assignment})` +
+    String.raw`${WordEnd})*[ \t]+(?!${Assignment})["']?[A-Za-z_./][\w./+:@%-]*["']?${WordEnd}`,
+);
+const SetOperands = new RegExp(String.raw`^[ \t]+(?:--|[-+][A-Za-z]+|[A-Za-z_./][\w./-]*)${WordEnd}`);
+const NameOperands = new RegExp(String.raw`^(?:[ \t]+(?:--|[-+][A-Za-z]+)${WordEnd})*[ \t]+["']?[A-Za-z_]`);
+/** A comment of a whole line, unless it may be a part of a string or of the line before. */
+const CommentLine = /(?<!\\\n)^[ \t]*#[^\n'"`$]*$/gm;
+
+/**
+ * The first word with which a bash script may list every variable. A shell runs a word in many ways (`trap env EXIT`,
+ * `xargs`, `bash -c`, a variable), so each such word counts wherever it stands. It is harmless only when the text shows
+ * that the shell runs it there and that an operand follows, which no value of a variable takes away. A backslash at the
+ * end of a line joins the next one, but not in a comment or a quoted text, so the word must be harmless either way.
+ */
+function listingWordOf(text: string): string | undefined {
+  const code = text.replace(CommentLine, "");
+  for (const joint of ["", " "]) {
+    const lines = code.replace(/\\\n/g, joint);
+    for (const match of lines.matchAll(ListingWord)) {
+      const word = match[1] as string;
+      const before = lines.slice(lines.lastIndexOf("\n", match.index) + 1, match.index);
+      const operands = word === "env" ? EnvOperands : word === "set" ? SetOperands : NameOperands;
+      if (!CommandStart.test(before) || !operands.test(lines.slice(match.index + word.length))) {
+        return word;
+      }
+    }
+  }
+  return undefined;
+}
 
 export interface ScriptDeclaration {
   /** Project the worker builds before the script, relative to the worktree; null for `build=none`. */
@@ -149,8 +198,13 @@ function environmentProblemOf(
   platform: NodeJS.Platform,
 ): string | undefined {
   const rest = NamedVariablePatterns.reduce((left, pattern) => left.replace(pattern, " "), text);
-  if (AnyVariablePattern.test(rest) || (program === "bash" && ListVariablesPattern.test(rest))) {
-    return "it reads variables without naming them, and a worker has others: name each one that it reads";
+  const unnamed = "it reads variables without naming them, and a worker has others: name each one that it reads";
+  if (AnyVariablePattern.test(rest)) {
+    return unnamed;
+  }
+  const listing = program === "bash" ? listingWordOf(text) : undefined;
+  if (listing !== undefined) {
+    return `${unnamed} ("${listing}" may list them all: start a command with it and write a plain operand after it)`;
   }
   const keyOf = (name: string): string => (platform === "win32" ? name.toLowerCase() : name);
   const words = new Set(text.match(/[A-Za-z_]\w*/g));
@@ -209,19 +263,18 @@ class SentFiles {
     return isExcludedSyncPath(file, this.rules) || isExcludedSyncPath(`${file}/`, this.rules);
   }
 
-  /** Whether `file`, which exists here, is there on the worker with everything in it. */
-  hasAll(file: string, except: (file: string) => boolean): boolean {
-    if (except(file)) {
-      return true;
-    }
+  /** Whether `file`, which exists here, is there on the worker with everything in it; `out` is an empty folder there. */
+  hasAll(file: string, out: string | undefined): boolean {
     if (!fs.lstatSync(path.join(this.worktree, file)).isDirectory()) {
       return this.has(file);
     }
+    const names = fs.readdirSync(path.join(this.worktree, file));
+    if (file === out) {
+      return names.length === 0;
+    }
     return (
       this.hasFolder(file) &&
-      fs
-        .readdirSync(path.join(this.worktree, file))
-        .every((name) => (file === "" && name === ".git") || this.hasAll(path.posix.join(file, name), except))
+      names.every((name) => (file === "" && name === ".git") || this.hasAll(path.posix.join(file, name), out))
     );
   }
 }
@@ -264,7 +317,7 @@ const PlainPwshWord = /^'[\w./:+=-][\w ./:+=-]*'$/;
 /** The whole of such a command: no space, quote or dash of another alphabet, which PowerShell reads as its own. */
 const PlainCommand = /^(?:[\w ./\\:+='";&>-]|\*(?=>)|\$(?=env:))*$/;
 /** PowerShell reads a value without quotes as an expression (`0x10` is 16), and an empty one unsets the variable. */
-const OtherPwshValue = /\$env:\w+\s*=\s*(?!(?:'[\w ./:+=-]+'|"[\w ./:+=-]+")\s*;)/i;
+const OtherPwshValue = /\$env:\w+\s*=(?!\s*(?:'[\w ./:+=-]+'|"[\w ./:+=-]+")\s*;)/i;
 
 /** Why `words` may reach the script in another form than on the worker, when `shell` runs `command` here. */
 export function changedWordOf(shell: ShellName, command: string, words: readonly string[]): string | undefined {
@@ -285,12 +338,13 @@ export function changedWordOf(shell: ShellName, command: string, words: readonly
     : undefined;
 }
 
-/** The first word that names something a worker does not have as it is here. */
+/** The first word that names something a worker does not have as it is here; `belowOut` ignores case. */
 function unsentPathOf(
   words: readonly string[],
   worktree: string,
   cwdRel: string,
   sent: SentFiles,
+  out: string | undefined,
   belowOut: (relPosix: string) => boolean,
 ): string | undefined {
   return words.find((word) => {
@@ -302,6 +356,15 @@ function unsentPathOf(
     return names.some((name) => {
       const joined = path.posix.join(cwdRel, name).replace(/\/+$/, "");
       const file = joined === "." ? "" : joined;
+      if (file === out) {
+        return false; // where the results go; the worker empties it by the declaration
+      }
+      if (belowOut(file) && !file.startsWith(`${out}/`)) {
+        return true; // out= in another case, which is another folder there
+      }
+      if (out?.startsWith(file === "" ? "" : `${file}/`) && !fs.existsSync(path.join(worktree, out))) {
+        return true; // the worker makes out= before the script starts, so only there this folder holds it
+      }
       try {
         fs.lstatSync(path.join(worktree, file));
       } catch {
@@ -311,8 +374,8 @@ function unsentPathOf(
         // Nothing here and nothing there; but a script would write there what never comes back
         return whole.has(name) && !name.startsWith("-") && sent.isExcluded(file);
       }
-      // A result of an earlier run, which the worker does not have; the folder itself is empty there by its declaration
-      return belowOut(path.posix.dirname(file)) || !sent.hasAll(file, belowOut);
+      // The worker has no result of an earlier run, neither this one nor one in a folder that holds out=
+      return belowOut(file) || !sent.hasAll(file, out);
     });
   });
 }
@@ -437,7 +500,7 @@ export function readDeclaredScript(params: {
     if (noResult !== undefined) {
       return local(`out=${out} holds ${noResult}, which is no result file and would not reach the worker`);
     }
-    const unsent = unsentPathOf(given, worktree, cwdRel, sent, below);
+    const unsent = unsentPathOf(given, worktree, cwdRel, sent, out, below);
     if (unsent !== undefined) {
       return local(`${unsent} names a file or folder that a worker does not get as it is here`);
     }

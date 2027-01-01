@@ -47,6 +47,7 @@
   <Folder Name="/tests/Tools/">
     <Project Path="tests/Tools/Kassyi.Curius.Tools.CollectEnv.Tests/Kassyi.Curius.Tools.CollectEnv.Tests.csproj" />
     <Project Path="tests/Tools/Kassyi.Curius.Tools.FuzzDiff.Tests/Kassyi.Curius.Tools.FuzzDiff.Tests.csproj" />
+    <Project Path="tests/Tools/Kassyi.Curius.Tools.Probe.Tests/Kassyi.Curius.Tools.Probe.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/ZeroAlloc/">
     <Project Path="tests/ZeroAlloc/Kassyi.ZeroAlloc.Linq.Tests/Kassyi.ZeroAlloc.Linq.Tests.csproj" />

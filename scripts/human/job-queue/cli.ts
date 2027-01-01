@@ -42,6 +42,7 @@ import {
 } from "./client-commands.ts";
 import { isGrantModeName, type GrantModeName } from "./grant-mode.ts";
 import { BudgetForm, parseBudget } from "./job-tuner.ts";
+import { localReasonProblem, noteLocalRun } from "./local-reason.ts";
 import { gpuSlotsProblem, loadConfig } from "./config.ts";
 import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
@@ -53,7 +54,8 @@ import { machineAvailableMb, serve, type ServeOptions } from "./server.ts";
 
 const Usage = [
   "Usage:",
-  "  node scripts/human/job-queue.js run [--weight <n>] [--gpu | --gpu-exclusive] [--local | --remote]",
+  "  node scripts/human/job-queue.js run [--weight <n>] [--gpu | --gpu-exclusive]",
+  "           [--local=<reason> | --remote]",
   "                                       [--after <id> [--keep-if-failed]] [--shell <name>] [--timeout-minutes <n>]",
   '                                       [--exclusive --reason "<why>"] -- "<command>"',
   "  node scripts/human/job-queue.js status [<id>] [--here] [--json | --watch | --accuracy]",
@@ -94,7 +96,10 @@ const Usage = [
   "                                   queued; it runs once the running jobs have ended, and the queue goes on by",
   "                                   itself after it, whatever its outcome. Several run one after the other.",
   "            --reason <text>        With --exclusive: why, on one short line; everybody who waits sees it.",
-  "            --local                Run on this machine; disable transparent remote CPU offload.",
+  "            --local=<reason>       Run on this machine, never on a remote worker, because the command needs",
+  "                                   windows (Windows or a program of this machine), msvc (the MSVC compiler),",
+  "                                   timing (the speed of this machine), files (files a worker does not get) or",
+  "                                   compare (its result is compared with an earlier run on this machine).",
   "            --remote               Require execution on a configured remote CPU worker (fails if ineligible).",
   "            --after <id>           Start only after job <id> has ended. When it failed, was cancelled or its",
   "                                   client was lost, this job is cancelled too (exit 4), unless --keep-if-failed.",
@@ -294,7 +299,7 @@ export function withMemoryHeadroom(
   return { ...options, availableMb: machineAvailableMb };
 }
 
-export function parseArgs(argv: string[]): Options {
+export function parseArgs(argv: string[], now = Date.now()): Options {
   const separator = argv.indexOf("--");
   const own = separator < 0 ? argv : argv.slice(0, separator);
   const command = separator < 0 ? [] : argv.slice(separator + 1);
@@ -351,6 +356,11 @@ export function parseArgs(argv: string[]): Options {
   };
   for (let i = 0; i < own.length; i++) {
     const arg = own[i] as string;
+    if (arg.startsWith("--local=")) {
+      options.local = true;
+      options.localReason = arg.slice("--local=".length);
+      continue;
+    }
     // Before the modes: a chat may be named like one
     if (options.mode === "priority" && !arg.startsWith("-")) {
       options.priorityArgs.push(arg);
@@ -600,6 +610,12 @@ export function parseArgs(argv: string[]): Options {
   if (options.local && options.remote) {
     usageError("--local and --remote cannot be used together.");
   }
+  if (options.localReason !== undefined || (options.local && !options.alone)) {
+    const problem = localReasonProblem(options.localReason, now);
+    if (problem !== undefined) {
+      usageError(problem);
+    }
+  }
   if (options.exclusiveReason !== undefined && !options.gpuExclusive) {
     usageError("--exclusive-reason goes with --gpu-exclusive alone.");
   }
@@ -715,6 +731,7 @@ export async function main(argv: string[]): Promise<void> {
         if (plugins === undefined) {
           throw new Error("run: the plugins were not loaded");
         }
+        noteLocalRun(options, Date.now());
         await run(options, plugins);
         break;
       case "status":

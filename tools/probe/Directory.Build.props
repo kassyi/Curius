@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="..\kernel-batch\Directory.Build.props" />
+</Project>

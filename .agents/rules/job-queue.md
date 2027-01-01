@@ -49,8 +49,10 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
   falling back to local when busy or offline. Remote run times are tracked separately (`history-remote-<name>.json`).
   A job runs locally, and its `--remote` is refused, when the worktree it builds lacks what `remoteRequires` of
   `job-queue.config.json` names (a fix every worker build needs): merge `main` into the branch.
-  Pass `--local` (or `CURIUS_JOB_QUEUE_OFFLOAD=0`) to stay local, `--remote` to require remote execution, or
-  `remote-reset [<name>] [--clean]` to recover a stuck worker.
+  Pass `--local=<reason>` to stay local, `--remote` to require remote execution, or `remote-reset [<name>] [--clean]` to
+  recover a stuck worker. The reason is what the command needs here: `windows`, `msvc`, `timing`, `files` (that a
+  worker does not get) or `compare` (with an earlier run here). Without one the queue warns, and refuses the run from
+  2027-01-16 on.
 - A wait can be long: run `run` or `wait <id>` in the background, and the tool calls you when it ends.
 - A PreToolUse hook (`check-queued-command.js`) denies a build or test command that does not go through the queue; in
   Claude Code it rewrites a plain one (`dotnet ...` joined by `&&`) into a queued one instead. It lets a `just` recipe

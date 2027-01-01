@@ -39,6 +39,7 @@ export interface ResolvedRemoteRules {
   readonly crashSummaries: readonly RemoteCrashSummaryRule[];
   readonly resetProcessNames: readonly string[];
   readonly resetCleanDirs: readonly string[];
+  readonly buildUseMarks: readonly string[];
   isOptionValuePath(program: string, subcommand: string, option: string): boolean | undefined;
   rewriteStatement(stmt: RemoteStatementContext): RemoteStatementRewrite;
   prepareRemoteCommand(
@@ -70,6 +71,7 @@ export const EmptyRemoteRules: ResolvedRemoteRules = {
   crashSummaries: [],
   resetProcessNames: [],
   resetCleanDirs: [],
+  buildUseMarks: [],
   isOptionValuePath: () => undefined,
   rewriteStatement: (stmt) => ({ args: [...stmt.args], collectPaths: [] }),
   prepareRemoteCommand: (command) => ({ command, env: Object.create(null) as Record<string, string> }),
@@ -84,6 +86,8 @@ export interface RemoteContributionEntry {
 const SafeRelPosixPattern = /^[A-Za-z0-9_./-]+$/;
 const SafeProgramPattern = /^[A-Za-z0-9._-]+$/;
 const SafeFindNamePattern = /^[A-Za-z0-9_.*?-]+$/;
+// A folder that is written out, then one name that may hold `*`
+const UseMarkPattern = /^((?:[A-Za-z0-9_.-]+\/)+)[A-Za-z0-9_.*-]+$/;
 const SafeProcessNamePattern = /^[A-Za-z0-9_.+-]{1,32}$/;
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -222,6 +226,10 @@ const asPrefix = (s: string): string | null => {
 const asFindName = (s: string): string | null => (isSafeFindName(s) ? s : null);
 const asProcessName = (s: string): string | null => (SafeProcessNamePattern.test(s) ? s : null);
 const asCleanDir = (s: string): string | null => normalizeSafeDir(s);
+const asUseMark = (s: string): string | null => {
+  const folder = UseMarkPattern.exec(s)?.[1];
+  return folder !== undefined && normalizeSafeDir(folder) === folder.slice(0, -1) ? s : null;
+};
 const asEnvKey = (s: string): string | null => (isSafeEnvKey(s) ? s : null);
 const asEnvPrefix = (s: string): string | null => (isSafeEnvKey(s) ? s.toLowerCase() : null);
 
@@ -318,6 +326,7 @@ export function resolveRemoteRules(entries: readonly RemoteContributionEntry[]):
   const crashSummaries: RemoteCrashSummaryRule[] = [];
   const resetProcessNames = new Set<string>();
   const resetCleanDirs = new Set<string>();
+  const buildUseMarks = new Set<string>();
   const optionChecks: { entry: RemoteContributionEntry; fn: OptionPathFn }[] = [];
   const statementRewriters: { entry: RemoteContributionEntry; fn: StatementRewriteFn }[] = [];
   const commandPreparers: { entry: RemoteContributionEntry; fn: CommandPrepareFn }[] = [];
@@ -342,6 +351,7 @@ export function resolveRemoteRules(entries: readonly RemoteContributionEntry[]):
     collectCrashSummaries(crashSummaries, c.crashSummaries, entry);
     collectStrings(resetProcessNames, c.resetProcessNames, asProcessName);
     collectStrings(resetCleanDirs, c.resetCleanDirs, asCleanDir);
+    collectStrings(buildUseMarks, c.buildUseMarks, asUseMark);
     if (typeof c.isOptionValuePath === "function") {
       optionChecks.push({ entry, fn: c.isOptionValuePath as OptionPathFn });
     }
@@ -395,6 +405,7 @@ export function resolveRemoteRules(entries: readonly RemoteContributionEntry[]):
     crashSummaries,
     resetProcessNames: [...resetProcessNames],
     resetCleanDirs: [...resetCleanDirs],
+    buildUseMarks: [...buildUseMarks],
     isOptionValuePath: composeOptionPathChecks(optionChecks),
     rewriteStatement: composeStatementRewriters(statementRewriters),
     prepareRemoteCommand: composeCommandPreparers(commandPreparers),

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Builds and runs hand-written probe kernels on the CPU paths and prints one line for each. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Kassyi.Curius.Tools.Probe</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\kernel-batch\Kassyi.Curius.Tools.KernelBatch.csproj" />
+    <Using Include="Kassyi.Curius.Tools.KernelBatch" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Tools.Probe.Tests" />
+    <!-- Compiled into each probe project, not into this tool -->
+    <Compile Remove="Harness\*.cs" />
+    <EmbeddedResource Include="Harness\*.cs" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

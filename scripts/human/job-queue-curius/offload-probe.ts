@@ -38,7 +38,7 @@ export interface OffloadListLimits {
   readonly signal?: AbortSignal;
 }
 
-/** Runs a `--list-tests` command argv through `job-queue.js run --local`; replaceable in self-tests. */
+/** Runs a `--list-tests` command argv through `job-queue.js run --local=files`; replaceable in self-tests. */
 export type OffloadListRunner = (
   listArgs: readonly string[],
   context: ClientContext,
@@ -655,9 +655,9 @@ export function combineFilterWithWindowsPlatform(filters: readonly string[], unr
   return `(${trimmed})&Platform=Windows`;
 }
 
-/** Builds the `job-queue.js run --local` argv for `--list-tests` (`--local` prevents recursive `checkOffload`). */
+/** Builds the `job-queue.js run` argv for `--list-tests`, which reads the build output here. */
 export function buildOffloadListJobArgs(listArgs: readonly string[], shell: ShellName): string[] {
-  return [EntryScript, "run", "--local", "--shell", shell, "--", ...listArgs];
+  return [EntryScript, "run", "--local=files", "--shell", shell, "--", ...listArgs];
 }
 
 /**
@@ -697,7 +697,7 @@ export function runStoppableNode(
   });
 }
 
-/** Runs `dotnet test --no-build --list-tests` via `job-queue.js run --local --shell <shell> -- ...`. */
+/** Runs `dotnet test --no-build --list-tests` via `job-queue.js run --local=files --shell <shell> -- ...`. */
 export const runOffloadListJob: OffloadListRunner = (listArgs, context, limits) =>
   runStoppableNode(
     buildOffloadListJobArgs(listArgs, context.shell),
@@ -754,7 +754,7 @@ function hasCustomSanitizedArgs(args: readonly string[]): boolean {
  * Async `checkOffload` implementation for Curius:
  * - Resolves `just test-sanitized` (Option A): local on `auto`, allowed on `--remote` (unless custom `--filter` / `--no-build` is passed).
  * - For eligible `dotnet test` commands, probes `dotnet test <csproj> --no-build --list-tests --filter "(<expr>)&Platform=Windows"`
- *   via `job-queue.js run --local` and fails closed on any matching Windows test, unreadable filter, unbuilt assembly, or error.
+ *   via `job-queue.js run --local=files` and fails closed on any matching Windows test, unreadable filter, unbuilt assembly, or error.
  */
 export async function checkCuriusOffload(
   command: string,

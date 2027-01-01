@@ -630,6 +630,7 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
           ignoredEnvPrefixes: ["Queue_", "a b"],
           syncExcludePrefixes: ["-rf", "tests/-rf", "./-rf", "../escape", "/abs", "valid/dir/"],
           resetCleanDirs: ["-rf", "a/-rf", "./-rf", "tmp/clean"],
+          buildUseMarks: ["*", "*/a", "../obj/a", "/obj/a", "obj/../a", "obj/a b", "obj/'a", "obj/", "obj/m/*.used"],
           failureArtifacts: [
             { searchDirs: ["-exec"], findName: "*.txt", allowPattern: /^.*\.txt$/ },
             { searchDirs: ["tests/-rf"], findName: "*.txt", allowPattern: /^.*\.txt$/ },
@@ -656,6 +657,7 @@ export const RemoteTranslatorChecks: Record<string, (assert: AssertModule) => vo
     assert.strictEqual(commandEnvLocalReason("DOTNET_ROOT", "1", resolved, "win32"), null);
     assert.deepStrictEqual(resolved.syncExcludePrefixes, ["valid/dir/"]);
     assert.deepStrictEqual(resolved.resetCleanDirs, ["tmp/clean"]);
+    assert.deepStrictEqual(resolved.buildUseMarks, ["obj/m/*.used"]);
     assert.strictEqual(resolved.failureArtifacts.length, 1);
     assert.strictEqual(resolved.crashSummaries.length, 0);
   },

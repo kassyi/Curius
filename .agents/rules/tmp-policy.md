@@ -48,7 +48,7 @@ only what may vanish there.
 - Discard only with `discard plan <folder>...` and then `discard apply <plan>`, which checks every file and its copy
   again before it moves the folder to `tmp/evidence/.trash/`. Get the user's approval on the list that `plan` prints, never on
   your own description of it. `--include-unique` and `trash --empty <id>` need an approval of their own, and
-  `trash --empty <id> --include-unique` needs one more, on the files that `trash` names.
+  `trash --empty <id> --include-unique <code>` needs one more, on the files that `trash` names with that code.
 - A PreToolUse hook (`check-evidence-delete.js`) denies `rm` and moves in the evidence folder and edits of `index.json`
   and `INDEX.md`. It cannot see into a script file: never delete evidence from a script of your own.
 

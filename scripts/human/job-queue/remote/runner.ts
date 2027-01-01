@@ -152,7 +152,9 @@ export function buildExecScript(options: ExecScriptOptions): string {
     integrityCheck,
     ...buildCleanupLines(options.remoteRules),
     options.plan.resultsOut !== undefined ? `rm -rf -- ${bashQuote(options.plan.resultsOut)}` : "",
-    ...(cleanRun !== undefined ? enterCleanRun(cleanRun, options.plan.collectPaths) : []),
+    ...(cleanRun !== undefined
+      ? enterCleanRun(cleanRun, options.plan.collectPaths, options.remoteRules.buildUseMarks)
+      : []),
     mkdirDirs,
     removeOldLogs,
     cdSubdir,
@@ -205,7 +207,7 @@ function countFiles(folder: string): number {
 }
 
 /** Copies the results of a declared script into its worktree; false when some are missing there. */
-function copyResults(
+export function copyResults(
   worktree: string,
   out: string,
   pulled: PullArtifactsResult,
@@ -232,7 +234,15 @@ function copyResults(
   if (copied === 0 && problems.length === 0) {
     problems.push("the script wrote no result file there");
   }
-  const older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+  let older = 0;
+  try {
+    older = countFiles(path.join(worktree, ...out.split("/"))) - copied;
+  } catch (error) {
+    problems.push(`${out}: ${errorMessage(error)}`); // no folder
+  }
+  if (older < 0) {
+    problems.push("something deleted files there right after they were copied");
+  }
   prefix(
     `remote ${remoteName}: copied ${copied} result file(s) to ${out}` +
       (older > 0 ? `; ${older} other file(s) there are from earlier runs` : ""),

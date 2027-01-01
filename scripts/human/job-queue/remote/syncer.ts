@@ -399,7 +399,14 @@ export class WorkspaceSyncer {
       `find . ${this.pruneExpr} | xargs -0 -r sha256sum`,
     ].join("\n");
     const res = await this.transport.exec(script, signal);
-    return res.code === 0 ? parseRemoteSha256Output(res.stdout, this.syncRules) : null;
+    if (res.code === 0) {
+      return parseRemoteSha256Output(res.stdout, this.syncRules);
+    }
+    if (!signal?.aborted) {
+      const reason = sanitizeRemoteLogText(res.stderr.trim() || `ssh exit ${res.code}`);
+      prefix(`remote ${this.transport.spec.name}: cannot list the files of the workspace: ${reason}`);
+    }
+    return null;
   }
 
   /** Applies a delta upload/delete + `.job-queue-manifest.sha256` atomically under the remote flock. */

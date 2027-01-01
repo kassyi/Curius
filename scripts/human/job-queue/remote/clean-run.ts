@@ -14,9 +14,18 @@ import { bashQuote, RemoteManifestSha256File, RemoteRunFolder } from "./spec.ts"
 /**
  * Prints the state of each file of the build output. Whatever a script does to a file (writes it, touches it, moves
  * another one or a link to its place) gives it another change time or inode, neither of which a script can set back.
+ * Of an empty file that matches one of `useMarks`, only that it is there: each build touches it, also one that the
+ * script runs and that has nothing to do. The `*` of `find -path` also matches a slash, so a file in a deeper folder is
+ * left out by name.
  */
-const PrintBuildOutput =
-  "find . ! -type d \\( -path '*/bin/*' -o -path '*/obj/*' \\) -printf '%i %C@ %y%m %s %p\\0' | LC_ALL=C sort -z";
+function printBuildOutput(useMarks: readonly string[]): string {
+  const marks = useMarks
+    .map((mark) => `-path ${bashQuote(`./${mark}`)} ! -path ${bashQuote(`./${path.posix.dirname(mark)}/*/*`)}`)
+    .join(" -o ");
+  const printMarks = marks === "" ? "" : `-empty \\( ${marks} \\) -printf '- - - - %p\\0' -o `;
+  const output = "\\( -path '*/bin/*' -o -path '*/obj/*' \\)";
+  return `find . ! -type d ${output} \\( ${printMarks}-printf '%i %C@ %y%m %s %p\\0' \\) | LC_ALL=C sort -z`;
+}
 const NameOfState = "sed -z 's/^[^ ]* [^ ]* [^ ]* [^ ]* //'";
 
 /** Names the build output that a script may reuse; "" for `build=none`, which reuses none. */
@@ -36,16 +45,16 @@ export function cleanRunKey(worktree: string, build: string | null, config: stri
 }
 
 /** Bash words for after the build, run in `cwdRel` of the folder: remembers the files that the build left. */
-export function rememberBuildOutput(cwdRel: string): string {
+export function rememberBuildOutput(cwdRel: string, useMarks: readonly string[]): string {
   const root = path.posix.relative(cwdRel, "") || ".";
-  return `( cd ${bashQuote(root)} && ${PrintBuildOutput} > ../built )`;
+  return `( cd ${bashQuote(root)} && ${printBuildOutput(useMarks)} > ../built )`;
 }
 
 /**
  * Bash lines that make the folder and go into it. They run under the lock of `$WS`, after its files were compared with
  * the manifest. Exit code 254 asks for another sync and a new attempt, which begins with an empty folder.
  */
-export function enterCleanRun(key: string, results: readonly CollectPathSpec[]): string[] {
+export function enterCleanRun(key: string, results: readonly CollectPathSpec[], useMarks: readonly string[]): string[] {
   const manifest = `"$WS/${RemoteManifestSha256File}"`;
   const names = `awk '{print substr($0, 67)}' ${manifest} | tr '\\n' '\\0'`;
   return [
@@ -54,7 +63,8 @@ export function enterCleanRun(key: string, results: readonly CollectPathSpec[]):
     ...results.map(({ path: file }) => `rm -rf -- "$WS"/${bashQuote(file)}`),
     key === "" ? 'rm -rf -- "$RUN"' : `[ "$(cat -- "$RUN/key" 2>/dev/null)" = ${key} ] || rm -rf -- "$RUN"`,
     // An up-to-date check of the build would keep what a script changed in its output, so then all of it goes
-    `if [ -s "$RUN/built" ] && ! ( cd "$RUN/tree" && ${PrintBuildOutput} | LC_ALL=C comm -z -23 "$RUN/built" - |`,
+    `if [ -s "$RUN/built" ] && ! ( cd "$RUN/tree" && ${printBuildOutput(useMarks)} |`,
+    '  LC_ALL=C comm -z -23 "$RUN/built" - |',
     "  { ! LC_ALL=C grep -qz ''; } ); then rm -rf -- \"$RUN\"; fi",
     'mkdir -p -- "$RUN/tree"',
     `printf '%s\\n' ${bashQuote(key)} > "$RUN/key"`,

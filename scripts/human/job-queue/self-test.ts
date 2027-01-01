@@ -13,6 +13,8 @@ import { request } from "./client-connect.ts";
 import { RunHistory } from "./history.ts";
 import { type StatusJob, type StatusReply } from "./protocol.ts";
 import { JobIdChecks } from "./job-id-checks.ts";
+import { LocalReasonChecks } from "./local-reason-checks.ts";
+import { LocalReasonRequiredFrom } from "./local-reason.ts";
 import { MemoryChecks } from "./memory-checks.ts";
 import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
@@ -292,6 +294,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       for (const [name, check] of Object.entries({
         ...JobServerChecks,
         ...MemoryChecks,
+        ...LocalReasonChecks,
         ...QueueHintChecks,
         ...SharedServerChecks,
         ...StartTurnServerChecks,
@@ -538,6 +541,14 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       fixture.part = "part 6 (the chosen shell and its exit code)";
       const exitOf = async (shell: string, command: string): Promise<number | null> =>
         client(port, command, ["--shell", shell]).done;
+      // The client says that --local has no reason, and counts the run
+      const [bare, given] = [client(port, "exit 0", ["--local"]), client(port, "exit 0", ["--local=files"])];
+      assert.deepStrictEqual((await exitsOf([bare, given])).codes, [LocalReasonRequiredFrom > Date.now() ? 0 : 2, 0]);
+      assert.match(bare?.said?.() ?? "", /--local (?:without|needs) a reason/);
+      assert.doesNotMatch(given?.said?.() ?? "a reason", /a reason/);
+      const logs = fs.readdirSync(fixture.dir).filter((name) => /^local-runs-\d{4}-\d\d\.jsonl$/.test(name));
+      const counted = logs.map((name) => fs.readFileSync(path.join(fixture.dir, name), "utf8")).join("");
+      assert.match(counted, /"reason":"files"/);
       const node = `"${process.execPath.replace(/\\/g, "/")}"`;
       const hasGitBash = spawnSync(gitBashPath(), ["-c", "exit 0"], { windowsHide: true }).status === 0;
       if (process.platform === "win32") {
