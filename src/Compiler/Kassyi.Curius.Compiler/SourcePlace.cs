@@ -23,7 +23,7 @@ internal static class SourcePlace
             return Unknown;
         }
 
-        var span = location.GetLineSpan();
+        var span = OpenedOrigins.ToUser(location).GetLineSpan();
         var fileName = Path.GetFileName(span.Path);
         if (string.IsNullOrEmpty(fileName))
         {

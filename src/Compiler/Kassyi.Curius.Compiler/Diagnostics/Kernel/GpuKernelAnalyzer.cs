@@ -59,6 +59,11 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeDestructor(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
         in TargetLimits targetLimits, CpuBarrierModels models)
     {
+        if (OpenedAnalysis.TryMove(context, out var moved))
+        {
+            context = moved;
+        }
+
         var destructor = (DestructorDeclarationSyntax)context.Node;
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(destructor) is not { } symbol ||
             !GpuExecutionSpace.IsGpuFunction(symbol))
@@ -89,6 +94,12 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         {
             ReportNonPartialTypes(context, context.Node, symbol, reportedTypes);
             ReportInstanceAccessorOfExtensionBlock(context, symbol);
+            if (OpenedAnalysis.TryMove(context, out var moved) && moved.ContainingSymbol is IMethodSymbol openedSymbol)
+            {
+                context = moved;
+                symbol = openedSymbol;
+            }
+
             var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic,
                 dialect, exports, targetLimits, models);
             CapturedVariableOutlivesScopeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
@@ -192,19 +203,23 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         var diagnostics = ImmutableArray.CreateBuilder<Diagnostic>();
 
         // Single-pass traversal of the AST to minimize time complexity and zero allocations
-        var validationContext = new ValidationContext(context.SemanticModel, methodSymbol, diagnostics.Add, dialect,
-            exports, targetLimits, models);
+        var (openedDeclaration, openedModel) = OpenedSources.Map(methodDeclaration, context.SemanticModel);
+        var openedMethod = openedModel.GetDeclaredSymbol<IMethodSymbol>(openedDeclaration) ?? methodSymbol;
+        var validationContext = new ValidationContext(openedModel, openedMethod, diagnostics.Add, dialect, exports,
+            targetLimits, models);
         using (var walker = GpuKernelValidationWalker.Rent(validationContext))
         {
-            walker.Visit(methodDeclaration);
+            walker.Visit(openedDeclaration);
         }
 
+        // It opens the method itself, and compares the places of the failures, which are the user's, with the declaration
         AddDeclarationFailures(methodDeclaration, methodSymbol, context.SemanticModel, dialect.IsCuda, diagnostics);
 
         // A rule and the transpiler, or the signature and the body, find the same construct: one diagnostic per ID and location
         var reported = new HashSet<(string Id, Location Location)>();
         diagnostics
             .AsStackEnumerable()
+            .Select(OpenedAnalysis.ToUser)
             .Where(reported, static (diagnostic, seen) => seen.Add((diagnostic.Id, diagnostic.Location)))
             .Where(
                 (methodDeclaration, reportedOutside),

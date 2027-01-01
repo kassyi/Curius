@@ -101,6 +101,8 @@ internal static class TranspilerFailureCheck
     private static void Transpile(MethodDeclarationSyntax declaration, IMethodSymbol method, SemanticModel semanticModel,
         bool isCuda, FailureSink sink)
     {
+        (declaration, semanticModel) = OpenedSources.Map(declaration, semanticModel);
+        method = semanticModel.GetDeclaredSymbol(declaration) ?? method;
         if (method.HasAttribute(KnownAttributes.GpuKernel))
         {
             var plan = MethodEmissionPlan.Create(declaration, semanticModel, isKernel: true);

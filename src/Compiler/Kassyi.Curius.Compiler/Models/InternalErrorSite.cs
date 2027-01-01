@@ -54,6 +54,7 @@ internal readonly record struct InternalErrorSite(string Member, string Message,
         Compilation compilation)
     {
         var message = Describe(exception);
+        location = OpenedOrigins.ToUser(location);
         if (location.SourceTree is not { } tree)
         {
             return new InternalErrorSite(member, message, "", -1, default, default);

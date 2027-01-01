@@ -99,7 +99,8 @@ internal sealed class ErrorSiteTable
         var kind = string.IsNullOrEmpty(trapKind) ? defaultMessage : trapKind;
         if (location != Location.None)
         {
-            var span = location.GetLineSpan();
+            // The IR keeps the places of the opened compilation
+            var span = OpenedOrigins.ToUser(location).GetLineSpan();
             var fileName = Path.GetFileName(span.Path);
             if (!string.IsNullOrEmpty(fileName))
             {
