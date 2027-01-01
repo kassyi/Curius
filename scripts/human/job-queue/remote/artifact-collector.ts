@@ -1319,7 +1319,12 @@ export class ArtifactCollector {
     if (script === null) {
       return emptyPull(resolvedQuarantineDir, true);
     }
-    const payload = await this.transport.execBinary(script, MaxTotalArtifactBytes + 1024 * 1024, signal);
+    const payload = await this.transport.execBinary(
+      script,
+      MaxTotalArtifactBytes + 1024 * 1024,
+      signal,
+      (reason) => warn(`remote ${this.transport.spec.name}: cannot fetch the results: ${sanitizeRemoteLogText(reason)}`),
+    );
     if (signal?.aborted || payload === null || payload.length === 0) {
       return emptyPull(resolvedQuarantineDir, false);
     }
