@@ -57,7 +57,7 @@ public class DeconstructionScopeTests
                 form.Identifier.ValueText));
     }
 
-    // Code that is being written, and a directive that also holds for what follows
+    // Code that is being written, and a directive: C# reads the text and the lines around it from the source
     [Theory]
     [InlineData("(x, y, z) = (p, 1);")]
     [InlineData("(x, y) = (p, 1, 2);")]
@@ -66,8 +66,11 @@ public class DeconstructionScopeTests
     [InlineData("(x, y) = (p,\n#line 100\n1);")]
     [InlineData("(x, y) = (p,\n#pragma warning disable CURI5001\n1);")]
     [InlineData("(x, y) = (p,\n#nullable disable\n1);")]
+    [InlineData("(x, y) = (p,\n#region value\n1\n#endregion\n);")]
+    [InlineData("(x, y) = (p,\n#if true\n1\n#else\n2\n#endif\n);")]
+    [InlineData("(x, y) = (p\n#if true\n+ 1\n#endif\n+ 3, 5);")]
     [Scenario(TestScenario.Boundary)]
-    public void Open_OtherCountOrLastingDirective_KeepsItsText(string statement)
+    public void Open_OtherCountOrDirective_KeepsItsText(string statement)
     {
         var compilation = OpenedCompilations.Create($$"""
             using Kassyi.Curius.Core;

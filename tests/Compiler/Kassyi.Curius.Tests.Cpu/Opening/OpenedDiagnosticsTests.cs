@@ -81,19 +81,21 @@ public class OpenedDiagnosticsTests
             }
             """, dialect, isOpened);
 
-    // The statement could not be written: the build stops there, and the other methods keep their code
+    // The statement could not be written: the build stops there, in a kernel and in a device function
     [Theory]
-    [InlineData("Cpu")]
-    [InlineData("Cuda")]
+    [InlineData("Cpu", "GpuKernel")]
+    [InlineData("Cpu", "GpuDeviceFunction")]
+    [InlineData("Cuda", "GpuKernel")]
+    [InlineData("Cuda", "GpuDeviceFunction")]
     [Scenario(TestScenario.SadPath)]
-    public async Task Run_StatementThatFailedToOpen_IsAnInternalErrorAtTheStatement(string dialect)
+    public async Task Run_StatementThatFailedToOpen_IsAnInternalErrorAtTheStatement(string dialect, string attribute)
     {
-        const string source = """
+        var source = $$"""
             using Kassyi.Curius.Core;
             public static partial class Kernels
             {
-                [GpuKernel]
-                public static void FailingKernel(int[] r, int x, int y)
+                [{{attribute}}]
+                public static void Failing(int[] r, int x, int y)
                 {
                     (x, y) = (y, x);
                     r[1] = y;
@@ -106,7 +108,8 @@ public class OpenedDiagnosticsTests
         var compilation = OpenedCompilations.Create(source);
         var tree = compilation.SyntaxTrees.Last();
         var statement = tree.GetRoot().DescendantNodes().OfType<ExpressionStatementSyntax>().Last();
-        var failed = OpeningFailure.Mark(statement, new InvalidOperationException("the test failed it"));
+        var failed = Assert.Single(OpeningFailure.OpenOrMark(statement,
+            static () => throw new InvalidOperationException("the test failed it")));
         compilation = compilation.ReplaceSyntaxTree(tree,
             tree.WithRootAndOptions(tree.GetRoot().ReplaceNode(statement, failed), tree.Options));
 

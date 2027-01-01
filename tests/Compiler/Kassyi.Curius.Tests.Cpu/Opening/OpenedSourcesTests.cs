@@ -111,8 +111,6 @@ public class OpenedSourcesTests
     [InlineData("(a[1 +\n2], x) = (F(1), 2);")]
     [InlineData("(x, y) = (1 +\n2, F(1));")]
     [InlineData("(pair.\nItem1, x) = (F(1),\nF(2));")]
-    [InlineData("(x, y) = (F(1),\n#if true\nF(2)\n#else\nF(3)\n#endif\n);")]
-    [InlineData("(x, y) = (F(\n#if true\n1 +\n#endif\nF(2)), 1);")]
     [InlineData("(x, y) = (F(1), /* two\nlines */ F(2));")]
     [InlineData("(_, _) = (1,\n2);")]
     [InlineData("(x, y) = (@\"a\nb\" == \"q\" ? 1 : 2, F(1));")]

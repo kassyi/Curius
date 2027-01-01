@@ -141,23 +141,10 @@ internal static class OpenedSources
     }
 
     private static ImmutableArray<StatementSyntax> Open(AssignmentExpressionSyntax node,
-        ExpressionStatementSyntax statement, SemanticModel model, OpenedNames names, int edit)
-    {
-        try
-        {
-            return new DeconstructionOpener(model, names, edit).Open(node);
-        }
-        catch (Exception exception) when (exception is not OperationCanceledException)
-        {
-            // [WHY] Not swallowed: the statement carries the failure, which the generator reports as CURI0048 at it.
-            // Letting it escape would lose the code and the diagnostics of every method (CS8785, AD0001: warnings)
-            return
-            [
-                OpeningFailure.Mark(statement, exception)
-                    .WithAdditionalAnnotations(OpenedOrigins.CreateEdit(edit, statement.Span))
-            ];
-        }
-    }
+        ExpressionStatementSyntax statement, SemanticModel model, OpenedNames names, int edit) =>
+        OpeningFailure.OpenOrMark(
+            statement.WithAdditionalAnnotations(OpenedOrigins.CreateEdit(edit, statement.Span)),
+            () => new DeconstructionOpener(model, names, edit).Open(node));
 
     // Puts the opened statements of a block in the place of the old ones
     private sealed class Replacer(Dictionary<StatementSyntax, ImmutableArray<StatementSyntax>> replacements) : CSharpSyntaxRewriter

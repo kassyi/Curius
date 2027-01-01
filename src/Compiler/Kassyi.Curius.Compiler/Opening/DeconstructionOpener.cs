@@ -260,7 +260,7 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
         foreach (var step in steps)
         {
             // The locations and then the values are in the order of the source, so a line is never one further up
-            var statement = WithoutDirectives(step.Written);
+            var statement = step.Written;
             var skipped = step.At is { } at ? lines.IndexOf(at.SpanStart) - line : 0;
             line += skipped + CountLineBreaks(statement.GetText());
             opened.Add(statement.WithLeadingTrivia(BreakLines(skipped)).WithTrailingTrivia(Space));
@@ -289,25 +289,4 @@ internal sealed class DeconstructionOpener(SemanticModel model, OpenedNames name
 
     // Counted in the text: a comment or a string can hold line breaks too
     private static int CountLineBreaks(SourceText text) => text.Lines.Count - 1;
-
-    // A directive inside the old statement is one of #if (DeconstructionScope), which has done its work: the parser has
-    // read it, and left out what it leaves out. Its lines stay
-    private static StatementSyntax WithoutDirectives(StatementSyntax statement)
-    {
-        var dropped = ImmutableArray.CreateBuilder<SyntaxTrivia>();
-        foreach (var trivia in statement.DescendantTrivia())
-        {
-            if (trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia))
-            {
-                dropped.Add(trivia);
-            }
-        }
-
-        return dropped.Count == 0
-            ? statement
-            : statement.ReplaceTrivia(dropped, static (trivia, _) =>
-                CountLineBreaks(SourceText.From(trivia.ToFullString())) is > 0 and var count
-                    ? EndOfLine(new string('\n', count))
-                    : default);
-    }
 }

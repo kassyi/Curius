@@ -18,7 +18,7 @@ namespace Kassyi.Curius.Compiler.Opening;
 /// <item><term>Type</term><description>an unmanaged type that is no pointer</description></item>
 /// <item><term>Conversion</term><description>none, numeric, or of a constant</description></item>
 /// <item><term>Writes inside</term><description><c>=</c>, <c>++</c> and <c>--</c> on what can be a target; no reference
-/// is bound, no pattern, no function; no directive but <c>#if</c> and its branches</description></item>
+/// is bound, no pattern, no function, no directive</description></item>
 /// </list>
 /// </remarks>
 internal static class DeconstructionScope
@@ -47,7 +47,7 @@ internal static class DeconstructionScope
     public static MethodDeclarationSyntax? FindMethod(AssignmentExpressionSyntax node, SemanticModel model) =>
         node.Parent is ExpressionStatementSyntax { Parent: BlockSyntax } statement &&
         GetEnclosingFunction(statement) is MethodDeclarationSyntax method &&
-        IsPlainGpuMethod(method, model) && !HasLastingDirective(statement) && HasOnlyPlainParts(node, model) &&
+        IsPlainGpuMethod(method, model) && !HasDirective(statement) && HasOnlyPlainParts(node, model) &&
         HasListedTargets(node.Left, model) && HasListedValues(node, model)
             ? method
             : null;
@@ -70,15 +70,14 @@ internal static class DeconstructionScope
         model.GetDeclaredSymbol(method) is { IsStatic: true, IsGenericMethod: false } symbol &&
         !symbol.ContainingType.IsGenericType && GpuExecutionSpace.IsGpuFunction(symbol);
 
-    // The opened statements drop the directives inside the statement. Any but those of #if hold for what follows as
-    // well: #line changes what [CallerLineNumber] gives, and #pragma warning and #nullable what is reported
-    private static bool HasLastingDirective(StatementSyntax statement)
+    // A directive has lines of its own, which an opened statement cannot keep. Dropping it changes what C# reads from the
+    // source: #line what [CallerLineNumber] gives, #pragma warning and #nullable what is reported, and any of them, #if
+    // too, the text that [CallerArgumentExpression] gives
+    private static bool HasDirective(StatementSyntax statement)
     {
         foreach (var trivia in statement.DescendantTrivia())
         {
-            if (trivia.IsDirective && statement.Span.Contains(trivia.Span) &&
-                trivia.Kind() is not (SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia
-                    or SyntaxKind.ElseDirectiveTrivia or SyntaxKind.EndIfDirectiveTrivia))
+            if (trivia.IsDirective && statement.Span.Contains(trivia.Span))
             {
                 return true;
             }
