@@ -32,7 +32,7 @@ These rules govern agent behavior and tool execution:
 
 ## 3. Rules Index (`.agents/rules/`)
 
-Only the rules marked *always loaded* are in your context from the start. Read every other rule before the work its line names, and follow it. `CLAUDE.md` and the rule list of Antigravity show the full description of each rule; Claude Code also loads a rule by itself when you read or edit a file its `paths` cover (`.claude/rules/`, copied from `.agents/rules/` by `just update-agents`).
+Only the rules marked *always loaded* are in your context from the start. Read every other rule before the work its line names, and follow it. `CLAUDE.md` and the rule list of Antigravity show the full description of each rule; Claude Code also loads a rule by itself when you read or edit a file its `paths` cover (`.claude/rules/`, copied from `.agents/rules/` by `just update-agents`). After editing a rule, run `node scripts/human/check-rule-frontmatter.js`.
 
 - [semantics-charter](.agents/rules/semantics-charter.md), [job-queue](.agents/rules/job-queue.md), [tmp-policy](.agents/rules/tmp-policy.md): *always loaded*.
 - [job-queue-modes](.agents/rules/job-queue-modes.md): `--gpu-exclusive`, `--exclusive`, a timing run, a refused `--gpu`, remote workers. [job-queue-reference](.agents/rules/job-queue-reference.md): everything else beyond `run`, `wait` and `status`.
@@ -53,9 +53,9 @@ Only the rules marked *always loaded* are in your context from the start. Read e
 
 You **MUST** load and read `.agents/skills/<name>/SKILL.md` (`view_file`, or the Skill tool) before the work it covers. Your list of skills shows the full description of each:
 
-- Compiler: `curius-transpiler-guidelines` (rewriters, visitors, pipelines), `form-coverage-matrix` (a per-form rule, the second fix of one issue), `cross-path-parity` (behavior implemented in more than one place), `csharp-cpp-divergence` (emitting C++ or CUDA for a C# construct)
+- Compiler: `curius-transpiler-guidelines` (rewriters, visitors, pipelines), `form-coverage-matrix` (a per-form rule, the second fix of one issue), `cross-path-parity` (behavior implemented in more than one place), `csharp-cpp-divergence` (emitting C++ or CUDA for a C# construct, folding constants, mapping a BCL member, operand order from Roslyn)
 - Tests: `qa-testing-guidelines` (any test), `property-test-design` (numeric and algorithm tests)
-- Design and review: `design-and-review-gates` (a design, a brief, a PR that implements a design), `pr-review-pairing` (reviewing PRs with a person), `review-probing` (bugs nobody asked about), `patrol` (the whole code base)
+- Design and review: `design-and-review-gates` (a design, a brief, a PR that implements a design, an issue that claims "no diagnostic" or "works on X"), `pr-review-pairing` (reviewing PRs with a person), `review-probing` (reviewing a change, investigating an issue, finishing an implementation), `patrol` (the whole code base)
 - Scripts: `tooling-state-and-command-parsing` (the job queue, a hook, a script that parses commands, tracks processes, holds locks or retries)
 
 Mangled C++ names in a log: `just curius-demangle <log> [symbols_path]` turns them back into C# symbols (see `curius-transpiler-guidelines`).

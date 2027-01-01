@@ -42,7 +42,8 @@ only what may vanish there.
 
 Read [evidence-registry.md](evidence-registry.md) before either. Register each folder you put into `tmp/evidence/`. Discard
 only through `scripts/agent/evidence.js`, after the user approved the list that its `discard plan` prints; never with `rm`,
-a move or a script of your own. Emptying its trash needs an approval of its own.
+a move or a script of your own. `--include-unique` (files that exist only there) and emptying its trash each need an
+approval of their own.
 
 ## 4. Other places under tmp/
 

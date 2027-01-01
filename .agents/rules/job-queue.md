@@ -32,6 +32,9 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
 - Write the command for the shell you call `run` from (Git Bash for the Claude Code Bash tool, PowerShell otherwise on
   Windows).
 - An `<id>` is the full number or the last four digits as `status` shows them (`j8739`, `8739`).
+- A CPU test run may go to a remote Linux worker by itself (g++, not MSVC; the `bin/` of this worktree is not updated).
+  When it needs this machine (Windows, MSVC, timing, local files, a comparison with an earlier run here), read
+  [job-queue-modes.md](job-queue-modes.md) §2 and pass `--local=<reason>`.
 - A wait can be long: run `run` or `wait <id>` in the background, and the tool calls you when it ends.
 - A PreToolUse hook (`check-queued-command.js`) denies a build or test command that does not go through the queue; in
   Claude Code it rewrites a plain one (`dotnet ...` joined by `&&`) into a queued one instead. It lets a `just` recipe

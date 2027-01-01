@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Read before a benchmark or timing measurement, before --gpu-exclusive, --exclusive, --local or --remote, or when run --gpu refuses a command - who shares the GPU, who holds it alone, remote workers.
+description: Read before a benchmark or timing measurement, before --gpu-exclusive, --exclusive, --local or --remote, when a CPU test run needs this machine (Windows, MSVC, local files), or when run --gpu refuses a command - who shares the GPU, who holds it alone, remote workers.
 ---
 
 # Job queue: GPU modes and remote workers
