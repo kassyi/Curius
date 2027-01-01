@@ -72,10 +72,9 @@ internal static class ManagedVersionAnalysis
             return IsImportedWithManagedVersion(definition, compilation);
         }
 
-        // Nothing is emitted for an async device function (CURI0046) or a generic one (CURI0123)
+        // An async device function has no copy (CURI0046)
         if (!ManagedStateMachineAvailability.AreContainingTypesPartial(definition) ||
-            AsyncDefinitions.IsLeftOut(definition, compilation) ||
-            GenericDefinitions.IsLeftOut(definition, compilation))
+            AsyncDefinitions.IsLeftOut(definition, compilation))
         {
             return false;
         }
@@ -83,11 +82,13 @@ internal static class ManagedVersionAnalysis
         // A function that the managed path must rewrite has a version unless its copy cannot be written. One that only
         // reports its accesses to the race entries (NeedsRaceReports), or that only keeps a GPU thread from starting
         // the initialization of a type (NeedsInitializationCopy), runs correctly as the user wrote it, so it has a
-        // version only where a copy can be written without a trace of the file-local types (CURI0119); it never makes a
-        // kernel unavailable
+        // version only where a copy can be written without a trace of the file-local types (CURI0119), and where the
+        // generator emits the function at all (not for the generic functions of CURI0123); it never makes a kernel
+        // unavailable
         return Needs(definition, compilation)
             ? !FileLocalNames.BlocksCopy(definition, compilation)
             : (NeedsRaceReports(definition, compilation) || NeedsInitializationCopy(definition, compilation)) &&
+              !GenericDefinitions.IsLeftOut(definition, compilation) &&
               FileLocalNames.FindOwnName(definition, compilation) is null &&
               !FileLocalNames.BlocksCopy(definition, compilation);
     }
