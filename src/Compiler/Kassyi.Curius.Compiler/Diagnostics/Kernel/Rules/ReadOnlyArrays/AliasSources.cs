@@ -147,7 +147,7 @@ internal sealed class AliasSources
     // x = <value>;  x += ...;  (a, b) = ...;
     private void AddAssignment(AssignmentExpressionSyntax assignment)
     {
-        if (assignment.Parent is InitializerExpressionSyntax)
+        if (assignment.IsMemberInitializer())
         {
             return;
         }

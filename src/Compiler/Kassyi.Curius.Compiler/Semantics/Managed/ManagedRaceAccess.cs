@@ -622,8 +622,7 @@ internal static class ManagedRaceAccess
     {
         if (name.Parent is NameColonSyntax or NameEqualsSyntax or MemberBindingExpressionSyntax or QualifiedNameSyntax ||
             name.Parent is MemberAccessExpressionSyntax member && member.Name == name ||
-            name.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } initializer &&
-            initializer.Left == name)
+            name.IsInitializedMemberName())
         {
             return null;
         }
