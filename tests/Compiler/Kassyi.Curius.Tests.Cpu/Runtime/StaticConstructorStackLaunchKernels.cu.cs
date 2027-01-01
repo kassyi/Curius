@@ -227,3 +227,67 @@ public static partial class LibraryBlockKernels
         values[tid] = plain * 100 + initializer * 10 + constructor;
     }
 }
+
+/// <summary>A value whose addition is a function of a class without static initialization.</summary>
+public struct InnerMacroValue
+{
+    public int Value;
+
+    [GpuOperatorMacro(typeof(InnerMacroFunctions), "AddInner")]
+    public static InnerMacroValue operator +(InnerMacroValue a, InnerMacroValue b) => throw new GpuOnlyException();
+}
+
+/// <summary>The target of the operator macro of <see cref="InnerMacroValue"/>.</summary>
+public static partial class InnerMacroFunctions
+{
+    [GpuDeviceFunction]
+    public static void AddInner(ref InnerMacroValue result, InnerMacroValue a, InnerMacroValue b) =>
+        result.Value = a.Value + b.Value;
+}
+
+/// <summary>A value whose addition is a private function of an extension block.</summary>
+public struct BlockMacroValue
+{
+    public int Value;
+
+    [GpuOperatorMacro(typeof(BlockMacroConstructorKernels), "AddValues")]
+    public static BlockMacroValue operator +(BlockMacroValue a, BlockMacroValue b) => throw new GpuOnlyException();
+}
+
+/// <summary>
+/// A stack-model kernel that calls a private function of an extension block of its own class through an operator macro,
+/// launched from the explicit static constructor of the class.
+/// </summary>
+[SkipSnapshotConsistency("Verified by StaticConstructorStackLaunchTests")]
+public static partial class BlockMacroConstructorKernels
+{
+    extension(int)
+    {
+        // The macro in the body gives the function a managed version, which the kernel's macro must name where it is
+        [GpuDeviceFunction]
+        private static void AddValues(ref BlockMacroValue result, BlockMacroValue a, BlockMacroValue b)
+        {
+            InnerMacroValue left = default;
+            left.Value = a.Value;
+            InnerMacroValue right = default;
+            right.Value = b.Value;
+            InnerMacroValue sum = default;
+            sum = left + right;
+            result.Value = sum.Value;
+        }
+    }
+
+    [GpuKernel(CpuExecutionModel.Stack)]
+    public static void CountKernel(int[] values)
+    {
+        int tid = ThreadIndex.X;
+        BlockMacroValue a = default;
+        a.Value = tid;
+        BlockMacroValue one = default;
+        one.Value = 1;
+        BlockMacroValue sum = default;
+        Gpu.SyncThreads();
+        sum = a + one;
+        values[tid] = sum.Value;
+    }
+}

@@ -120,6 +120,14 @@ public sealed class StaticConstructorStackLaunchTests
         Assert.Equal([1, 2, 3, 4], ReadUnderManaged(static () => BlockWaitConstructorKernels.Values));
     }
 
+    // An operator macro finds its target by name, as the method of the class and not as the member of the block
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_StackKernelCallsABlockFunctionThroughAnOperatorMacroFromTheStaticConstructor_ReturnsTheValues()
+    {
+        Assert.Equal([1, 2, 3, 4], ReadUnderManaged(static () => BlockMacroConstructorKernels.Values));
+    }
+
     // The classes of the library have no static initialization, a static field initializer and a static constructor
     [Fact]
     [Scenario(TestScenario.Boundary)]

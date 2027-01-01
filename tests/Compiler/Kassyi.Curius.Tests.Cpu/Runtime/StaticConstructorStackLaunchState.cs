@@ -141,3 +141,17 @@ public static partial class BlockFunctionInitializerKernels
         return values;
     }
 }
+
+public static partial class BlockMacroConstructorKernels
+{
+    public const int Count = 4;
+
+    public static readonly int[] Values;
+
+    static BlockMacroConstructorKernels()
+    {
+        var values = new int[Count];
+        LaunchCountKernel(values, blockDimX: Count);
+        Values = values;
+    }
+}
