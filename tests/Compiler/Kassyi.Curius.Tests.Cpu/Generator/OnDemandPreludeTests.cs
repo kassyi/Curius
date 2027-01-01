@@ -66,19 +66,23 @@ public class OnDemandPreludeTests
     }
 
     // A struct member that waits names the wait of the stack model. A module without stacks defines it as a trap, so
-    // that the module builds and a call that the analysis missed does not run without its wait
+    // that the module builds and a call that the analysis missed does not run without its wait. The header of the
+    // stacks has a definition of its own, which stops a thread without a stack
     [Theory]
-    [InlineData(false, "__curius_stack_barrier();", true)]
-    [InlineData(false, "__curius_stack_barrier_x();", false)]
-    [InlineData(true, "__curius_stack_barrier();", false)]
+    [InlineData(false, "__curius_stack_member_barrier();", 1)]
+    [InlineData(false, "__curius_stack_member_barrier_x();", 0)]
+    [InlineData(true, "__curius_stack_member_barrier();", 1)]
     [Scenario(TestScenario.Boundary)]
-    public void GetPreludeSource_StructMemberWait_TrapsOnlyInAModuleWithoutStacks(
-        bool runsOnNativeStacks, string deviceSource, bool expected)
+    public void GetPreludeSource_StructMemberWait_IsDefinedOnceWhereItIsNamed(
+        bool runsOnNativeStacks, string deviceSource, int expected)
     {
         var config = new GeneratorConfig("Cpu", false, null);
 
         var prelude = NativeModuleAssembler.GetPreludeSource(in config, runsOnNativeStacks, deviceSource);
 
-        Assert.Equal(expected, prelude.Contains("ran outside a native stack", StringComparison.Ordinal));
+        Assert.Equal(expected, CountOf("inline void __curius_stack_member_barrier() {"));
+        Assert.Equal(expected, CountOf("ran outside a native stack"));
+
+        int CountOf(string text) => prelude.Split(text).Length - 1;
     }
 }

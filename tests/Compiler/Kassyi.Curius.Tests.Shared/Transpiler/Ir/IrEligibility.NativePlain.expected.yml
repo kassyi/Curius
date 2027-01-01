@@ -5209,7 +5209,11 @@
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.WriteTagThroughTwinOrArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.WriteThenAssignFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.FirstModelKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ForwardingKindsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.MemberKindsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.OnlyForwardedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.OnlyImportedForwardedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.OnlyImportedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.OnlyMemberKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.PlacesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructMemberBarrierDifferentialKernels.cu.cs", method: "StructMemberBarrierDifferentialKernels.ReadNeighbor", kind: "SuspendingDeviceFunction", count: 1}
@@ -15469,6 +15473,9 @@
 - {file: "TestCases/Diagnostics/StructMemberBarrier.cs", method: "StructMemberBarrierKernels.StackKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StructMemberBarrier.cs", method: "StructMemberBarrierKernels.StateMachineKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StructMemberBarrier.cs", method: "StructMemberBarrierKernels.StateMachineWithoutMemberKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StructMemberBarrierConsumer.cs", method: "ConsumerKernels.AutoKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StructMemberBarrierConsumer.cs", method: "ConsumerKernels.StateMachineKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StructMemberBarrierConsumer.cs", method: "ConsumerKernels.StateMachineWithoutWaitKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/SupportedMacroAndArrayForms.cu.cs", method: "SupportedMacroAndArrayFormKernels.LoopMacroFormsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/SupportedMacroAndArrayForms.cu.cs", method: "SupportedMacroAndArrayFormKernels.StackArrayWithInitializerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/SuspendingCallInStructMember.cs", method: "AttributedHolder.Rotate", kind: "SuspendingDeviceFunction", count: 1}

@@ -43,15 +43,44 @@ public class StructMemberBarrierDiagnosticsTests
         Assert.Single(diagnostics);
     }
 
-    // Without native stacks the kernel that names no model runs on the state machine, and the one that asks for the
-    // stack is CURI0136
+    // Without native stacks no kernel can wait in the member, whatever model it names: the three calls of the state
+    // machine kernel, the one of the stack kernel and the one of the kernel that names no model
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task StructMemberBarrier_WithoutNativeStacks_ReportsTheKernelThatNamesNoModel()
+    public async Task StructMemberBarrier_WithoutNativeStacks_ReportsEveryCall()
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, "Cpu");
 
-        Assert.Contains((Analyzer, 63, 75, 63, 88), diagnostics.Ranges(Id));
+        Assert.Equal(
+            [
+                (Analyzer, 45, 21, 45, 34), (Analyzer, 46, 25, 46, 29), (Analyzer, 47, 21, 47, 25),
+                (Analyzer, 59, 76, 59, 89), (Analyzer, 63, 75, 63, 88)
+            ],
+            diagnostics.Ranges(Id));
+    }
+
+    // The members of the struct, with and without [GpuDeviceFunction], are found the same way where the consumer sees
+    // their bodies and where it sees only the record of the library
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StructMemberBarrier_InAnotherAssemblyOrTheSame_ReportsCuri0062AtEachCall(bool isImported)
+    {
+        var library = RoslynTestUtility.ReadTestCase("Diagnostics/StructMemberBarrierLibrary.cs");
+        var consumer = RoslynTestUtility.ReadTestCase("Diagnostics/StructMemberBarrierConsumer.cs");
+        var compilation = isImported
+            ? DeviceLibraryBuilder.CreateConsumer(consumer, DeviceLibraryBuilder.Build("SlotLibrary", null, library))
+            : RoslynTestUtility.CreateCompilation(consumer, library);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu",
+            KernelDiagnostics.NativeStacksAvailable);
+
+        var lines = run.Analyzer
+            .Where(static d => d.Id == Id)
+            .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1);
+        Assert.Equal([12, 13, 14], lines.Order());
+        Assert.Single(run.Generator, static d => d.Id == CannotKeepId);
     }
 
     // Every failure that the generator writes is one that the analyzer reports at the same place

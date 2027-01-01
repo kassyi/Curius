@@ -23986,6 +23986,18 @@
     "IrFieldReference/Field": {matched: 6}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 4}
+  "StructMemberBarrierDifferentialKernels.ForwardingKindsKernel":
+    "IrAssignment/Element": {matched: 1, unobservable: 3}
+    "IrAssignment/Field": {matched: 1, unobservable: 2}
+    "IrBinary/Helper": {matched: 3, unobservable: 4}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrConstant/Value": {matched: 2}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrFieldReference/Field": {matched: 4, unobservable: 1}
+    "IrVariableReference/Local": {matched: 12}
+    "IrVariableReference/Parameter": {matched: 5}
   "StructMemberBarrierDifferentialKernels.MemberKindsKernel":
     "IrAssignment/Element": {matched: 1, unobservable: 5}
     "IrAssignment/Field": {matched: 1, unobservable: 2}
@@ -23998,6 +24010,37 @@
     "IrFieldReference/Field": {matched: 3}
     "IrVariableReference/Local": {matched: 15, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 7}
+  "StructMemberBarrierDifferentialKernels.OnlyForwardedKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {matched: 1, unobservable: 2}
+    "IrBinary/Helper": {unobservable: 3}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StructMemberBarrierDifferentialKernels.OnlyImportedForwardedKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {matched: 1, unobservable: 3}
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 3}
+    "IrConstant/Literal": {matched: 2}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 5}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StructMemberBarrierDifferentialKernels.OnlyImportedKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {matched: 1, unobservable: 3}
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 3}
+    "IrConstant/Literal": {matched: 2}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 5}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 2}
   "StructMemberBarrierDifferentialKernels.OnlyMemberKernel":
     "IrAssignment/Element": {unobservable: 1}
     "IrAssignment/Field": {matched: 1, unobservable: 2}
@@ -63001,6 +63044,22 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/StructMemberBarrierConsumer.cs":
+  "ConsumerKernels.AutoKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ConsumerKernels.StateMachineKernel":
+    "IrAssignment/Element": {unobservable: 4}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "ConsumerKernels.StateMachineWithoutWaitKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/SupportedMacroAndArrayForms.cu.cs":
   "SupportedMacroAndArrayFormKernels.LoopMacroFormsKernel":
     "IrAssignment/Element": {matched: 1}

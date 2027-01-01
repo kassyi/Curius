@@ -82,8 +82,8 @@ internal enum StateMachineOnlyForm
     SuspendingCallThroughOperatorMacro,
 
     /// <summary>
-    /// A call of a <c>[GpuDeviceFunction]</c> accessor, conversion or truth operator that waits at a block barrier
-    /// (CURI0062).
+    /// A call of a struct member without a frame of its own (a constructor, an accessor, a conversion or a truth
+    /// operator, with or without <c>[GpuDeviceFunction]</c>) that waits at a block barrier (CURI0062).
     /// </summary>
     CallOfSuspendingStructMember
 }

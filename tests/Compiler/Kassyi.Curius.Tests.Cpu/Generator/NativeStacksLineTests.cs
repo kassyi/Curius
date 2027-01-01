@@ -195,8 +195,8 @@ public class NativeStacksLineTests
         }, out _, RoslynTestUtility.ReadTestCase("Generator/NativeStacksLine_KernelOnlyWaitingStruct.cu.cs"));
 
         Assert.Equal(NativeStacksLine.Format(false), LinesOf(module)[1] + "\n");
-        Assert.Contains("__curius_stack_barrier();", module, StringComparison.Ordinal);
-        Assert.Contains("inline void __curius_stack_barrier() {", module, StringComparison.Ordinal);
+        Assert.Contains("__curius_stack_member_barrier();", module, StringComparison.Ordinal);
+        Assert.Contains("inline void __curius_stack_member_barrier() {", module, StringComparison.Ordinal);
     }
 
     private static string GenerateUnderAuto(string source, out GeneratorDriverRunResult trees)

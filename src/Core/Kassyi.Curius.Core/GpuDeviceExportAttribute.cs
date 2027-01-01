@@ -294,4 +294,11 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// calls it throws.
     /// </summary>
     public bool RunsMemberWithoutManagedCopy { get; set; }
+
+    /// <summary>
+    /// Gets or sets the documentation comment IDs of the members of a struct that wait at <c>Gpu.SyncThreads()</c> (an
+    /// accessor, a constructor, a conversion), directly or through the code they call. A kernel of another assembly that
+    /// calls one needs a CPU model that can wait there (CURI0062).
+    /// </summary>
+    public string[] WaitingMembers { get; set; } = [];
 }

@@ -984,6 +984,15 @@ __noinline__ inline void __curius_stack_barrier() {
     __curius_stack_yield(self);
 }
 
+// Gpu.SyncThreads() in a struct member. A struct has one definition for all kernels of the module, so a thread without a
+// stack could reach it if the analysis missed a call: that is an error, not a read through a null thread
+inline void __curius_stack_member_barrier() {
+    if (__curius_stack_current == nullptr) {
+        __curius_trap(CuriusErrorCode::InvalidOperation, "Curius: internal error: a struct member that waits at Gpu.SyncThreads() ran outside a native stack (please report this Curius bug).");
+    }
+    __curius_stack_barrier();
+}
+
 // A frame of the stack model: the visit counts of its collectives, a view into the counts of the kernel, and its offset
 // there, which is its static call path and the same in every lane (WarpFrameLayout). The overload of
 // __curius_warp_path_of below is more specialized than the one of WarpAndHints.hpp, which finds it by argument-dependent

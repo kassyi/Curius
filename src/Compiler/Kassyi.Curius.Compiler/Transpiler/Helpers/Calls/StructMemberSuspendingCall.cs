@@ -53,7 +53,7 @@ internal static class StructMemberSuspendingCall
             return false;
         }
 
-        context.Emitter.Writer.Append(CuriusInternalNames.NativeStack.Barrier + "()");
+        context.Emitter.Writer.Append(CuriusInternalNames.NativeStack.MemberBarrier + "()");
         return true;
     }
 

@@ -54,6 +54,30 @@ public class StructMemberBarrierDifferentialTests
         static next => [next * 3 + 1],
         static thread => thread * 3 + 1);
 
+    internal static readonly DifferentialCase s_onlyForwarded = Case(
+        StructMemberBarrierDifferentialKernels.LaunchOnlyForwardedKernel,
+        ["forwarded"],
+        static next => [next * 3 + 2001],
+        static thread => thread * 3 + 1);
+
+    internal static readonly DifferentialCase s_forwardingKinds = Case(
+        StructMemberBarrierDifferentialKernels.LaunchForwardingKindsKernel,
+        ["getter", "setter", "conversion", "constructor"],
+        static next => [next * 3 + 2001, next * 3 + 21, next * 3 + 3001, next * 3 + 4001],
+        static thread => thread * 3 + 1);
+
+    internal static readonly DifferentialCase s_onlyImported = Case(
+        StructMemberBarrierDifferentialKernels.LaunchOnlyImportedKernel,
+        ["neighbor"],
+        static next => [next + 3],
+        static thread => thread + 3);
+
+    internal static readonly DifferentialCase s_onlyImportedForwarded = Case(
+        StructMemberBarrierDifferentialKernels.LaunchOnlyImportedForwardedKernel,
+        ["forwarded"],
+        static next => [next + 1003],
+        static thread => thread + 3);
+
     internal static readonly DifferentialCase s_places = Case(
         StructMemberBarrierDifferentialKernels.LaunchPlacesKernel,
         ["loop", "device_function", "compound_assignment", "conditional_access", "local_function", "condition"],
@@ -94,6 +118,26 @@ public class StructMemberBarrierDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void StructMemberBarrier_AsTheOnlyBarrierOfAKernel_WaitsForTheBlock() =>
         DifferentialRunner.Run(s_onlyMember);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void StructMemberBarrier_ThroughAMemberWithoutTheAttribute_WaitsForTheBlock()
+    {
+        DifferentialRunner.Run(s_onlyForwarded);
+        DifferentialRunner.Run(s_forwardingKinds);
+    }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void StructMemberBarrier_InAStructOfAnotherAssembly_WaitsForTheBlock()
+    {
+        DifferentialRunner.Run(s_onlyImported);
+        DifferentialRunner.Run(s_onlyImportedForwarded);
+    }
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

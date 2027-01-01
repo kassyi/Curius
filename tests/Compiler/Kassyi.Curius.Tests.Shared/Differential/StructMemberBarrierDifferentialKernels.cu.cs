@@ -1,5 +1,6 @@
 #nullable enable
 using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
@@ -60,6 +61,17 @@ public partial struct NeighborCells
         }
     }
 
+    // The members without [GpuDeviceFunction] wait in the getter that they call
+    public readonly int Forwarded => Neighbor + 2000;
+
+    public int ForwardedSetter
+    {
+        readonly get => Stored;
+        set => Stored = value + Neighbor;
+    }
+
+    public static explicit operator long(NeighborCells cells) => cells.Neighbor + 3000;
+
     [GpuDeviceFunction]
     public static implicit operator int(NeighborCells cells) => cells[50];
 
@@ -69,6 +81,17 @@ public partial struct NeighborCells
 
     [GpuDeviceFunction]
     public static bool operator false(NeighborCells cells) => (cells[0] & 1) == 0;
+}
+
+/// <summary>A struct whose constructor, which has no attribute, waits in a getter.</summary>
+public partial struct NeighborAtStart
+{
+    public int Value;
+
+    public NeighborAtStart(NeighborCells cells)
+    {
+        Value = cells.Neighbor + 4000;
+    }
 }
 
 /// <summary>
@@ -165,6 +188,61 @@ public static partial class StructMemberBarrierDifferentialKernels
         cells.Block = BlockIndex.X * NeighborCells.Threads;
         cells.Thread = ThreadIndex.X;
         dst[t] = cells.Neighbor;
+    }
+
+    // As OnlyMemberKernel, through a getter without [GpuDeviceFunction]
+    [GpuKernel]
+    public static void OnlyForwardedKernel(int[] scratch, int[] dst)
+    {
+        int t = BlockIndex.X * NeighborCells.Threads + ThreadIndex.X;
+        NeighborCells cells = default;
+        cells.Scratch = scratch;
+        cells.Block = BlockIndex.X * NeighborCells.Threads;
+        cells.Thread = ThreadIndex.X;
+        dst[t] = cells.Forwarded;
+    }
+
+    [GpuKernel]
+    public static void ForwardingKindsKernel(int[] scratch, int[] dst)
+    {
+        int col = (BlockIndex.X * NeighborCells.Threads + ThreadIndex.X) * 4;
+        NeighborCells cells = default;
+        cells.Scratch = scratch;
+        cells.Block = BlockIndex.X * NeighborCells.Threads;
+        cells.Thread = ThreadIndex.X;
+        dst[col + 0] = cells.Forwarded;
+        Gpu.SyncThreads();
+        cells.ForwardedSetter = 20;
+        dst[col + 1] = cells.Stored;
+        Gpu.SyncThreads();
+        dst[col + 2] = (int)(long)cells;
+        Gpu.SyncThreads();
+        dst[col + 3] = new NeighborAtStart(cells).Value;
+    }
+
+    // As OnlyMemberKernel, with a struct of another assembly
+    [GpuKernel]
+    public static void OnlyImportedKernel(int[] scratch, int[] dst)
+    {
+        int start = BlockIndex.X * NeighborCells.Threads;
+        LibWaitingCells cells = default;
+        cells.Scratch = scratch;
+        cells.Cell = start + ThreadIndex.X;
+        cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
+        cells.Value = ThreadIndex.X + 3;
+        dst[cells.Cell] = cells.Neighbor;
+    }
+
+    [GpuKernel]
+    public static void OnlyImportedForwardedKernel(int[] scratch, int[] dst)
+    {
+        int start = BlockIndex.X * NeighborCells.Threads;
+        LibWaitingCells cells = default;
+        cells.Scratch = scratch;
+        cells.Cell = start + ThreadIndex.X;
+        cells.Next = start + (ThreadIndex.X + 1) % NeighborCells.Threads;
+        cells.Value = ThreadIndex.X + 3;
+        dst[cells.Cell] = cells.Forwarded;
     }
 
     [GpuKernel]
