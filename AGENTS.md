@@ -32,41 +32,30 @@ These rules govern agent behavior and tool execution:
 
 ## 3. Rules Index (`.agents/rules/`)
 
-Only the rules marked *always loaded* are in your context from the start. Read every other rule before the work its line names, and follow it; the line says when. Antigravity lists those rules by their description, and `CLAUDE.md` lists them for Claude Code, which also loads a rule by itself when you read or edit a file its `paths` cover (`.claude/rules/`, copied from `.agents/rules/` by `just update-agents`). The frontmatter is checked by `node scripts/human/check-rule-frontmatter.js`.
+Only the rules marked *always loaded* are in your context from the start. Read every other rule before the work its line names, and follow it. `CLAUDE.md` and the rule list of Antigravity show the full description of each rule; Claude Code also loads a rule by itself when you read or edit a file its `paths` cover (`.claude/rules/`, copied from `.agents/rules/` by `just update-agents`).
 
-- [Semantics Charter](.agents/rules/semantics-charter.md) (*always loaded*): which definition wins (C#, GPU, CPU), no implicit meaning without a marker, undefined behavior is an error. Every design and compiler change must follow it.
-- [Job Queue](.agents/rules/job-queue.md) (*always loaded*): the short form of running builds and tests through `scripts/human/job-queue.js`. Read [Job Queue Reference](.agents/rules/job-queue-reference.md) before `--after`, moving, cancelling or pausing jobs, weights, memory budgets, or the hook's exact rules.
-- [tmp/ Policy](.agents/rules/tmp-policy.md) (*always loaded*): `tmp/` holds only what may vanish; evidence that must not be lost goes to `tmp/evidence/`, which cleanup never touches.
-- [Coding Style & Memory Guidelines](.agents/rules/coding-style.md): before writing or editing any C#. No empty catch, no `!`, naming, zero allocation, the `StackLinq` policy (`RS0030`), kernel files.
-- [GPU / C# Boundary Naming Conventions](.agents/rules/curius-naming-conventions.md): before naming a kernel, device function or launch wrapper.
-- [Transpiler Emission Rules](.agents/rules/transpiler-emission.md): before changing code that emits C# or CUDA C++. No Reflection, `SourceWriter` scoped brackets, dense output, plan then emit.
-- [Generator Pipeline Invariants](.agents/rules/generator-invariants.md): before changing the compiler under `src/Compiler`. Diagnostics, original spans, struct guards, ref/out, `var` suffix, design-time I/O, evaluation order. The symbol file (`*.csym.json`) is described in the transpiler skill.
-- [Test Architecture & TDD Methodology](.agents/rules/test-architecture.md): before writing or changing a test. Tiers, snapshots (`.verified.cs`), attributes and names, the test analyzers.
-- [Test Execution (`just`)](.agents/rules/test-execution.md): before running tests, fuzzing or mutation testing, or acting on a pull request (CI, review labels, merging).
-- [Chat Registry and Calls](.agents/rules/chat-registry.md): when starting a Claude chat or calling another chat ("call <name>"). The registry in tmp/status, the topic confirmation, the names of chats, resolving a call name before SendMessage.
-- [Manager Charter](.agents/rules/manager-charter.md): when you are the manager chat, when the manager sends a plan back, or before asking the user a question that a rule, a decision or evidence may already answer. Duties and authority of the manager, what goes to the user.
-- [Agent Scripts](.agents/rules/agent-scripts.md): before writing or changing a script or a `justfile` recipe. Node built-ins only (no `.sh` / `.ps1`), compiler-owned logic in a `Kassyi.Curius.Compiler.Generators` mode, the script catalog.
-- [Issue Priority (Milestones)](.agents/rules/issue-milestones.md): before filing or triaging an issue, choosing a milestone, or picking what to work on next.
-- [Label Colors](.agents/rules/issue-labels.md): before creating or recoloring a GitHub label.
-- [Hard Problem Routing](.agents/rules/model-routing.md): before choosing a model for a subagent, using Fable, or meeting a math optimization or complexity problem to hand to the user.
-- [Spec Writing Guidelines](.agents/rules/spec-writing.md): before writing or editing documentation under `docs/spec/`. Paragraph length, code-first snippets, user-facing vs compiler internals split, flat lookup tables, and the MSDN API page template.
+- [semantics-charter](.agents/rules/semantics-charter.md), [job-queue](.agents/rules/job-queue.md), [tmp-policy](.agents/rules/tmp-policy.md): *always loaded*.
+- [job-queue-modes](.agents/rules/job-queue-modes.md): `--gpu-exclusive`, `--exclusive`, a timing run, a refused `--gpu`, remote workers. [job-queue-reference](.agents/rules/job-queue-reference.md): everything else beyond `run`, `wait` and `status`.
+- [evidence-registry](.agents/rules/evidence-registry.md): registering or discarding evidence.
+- [coding-style](.agents/rules/coding-style.md): any C#. [curius-naming-conventions](.agents/rules/curius-naming-conventions.md): naming a kernel, device function or launch wrapper.
+- [generator-invariants](.agents/rules/generator-invariants.md): the compiler under `src/Compiler`. [transpiler-emission](.agents/rules/transpiler-emission.md): code that emits C# or CUDA C++.
+- [test-architecture](.agents/rules/test-architecture.md): writing or changing a test. [test-execution](.agents/rules/test-execution.md): running tests, fuzzing, mutation testing; acting on a pull request (CI, review labels, merging).
+- [chat-registry](.agents/rules/chat-registry.md): starting a Claude chat, calling another chat.
+- [manager-charter](.agents/rules/manager-charter.md): being the manager chat, a plan it sent back, before asking the user a question that a rule or evidence may already answer.
+- [model-routing](.agents/rules/model-routing.md): choosing a model for a subagent, using Fable, a math optimization or complexity problem.
+- [agent-scripts](.agents/rules/agent-scripts.md): a script or a `justfile` recipe.
+- [issue-milestones](.agents/rules/issue-milestones.md): filing or triaging an issue, choosing the next work. [issue-labels](.agents/rules/issue-labels.md): creating or recoloring a label.
+- [spec-writing](.agents/rules/spec-writing.md): documentation under `docs/spec/`.
+
 ---
 
 ## 4. Specialized Skills Index (`.agents/skills/`)
 
-You **MUST** load and read the corresponding skill using `view_file` when performing related tasks:
+You **MUST** load and read `.agents/skills/<name>/SKILL.md` (`view_file`, or the Skill tool) before the work it covers. Your list of skills shows the full description of each:
 
-- [Transpiler & Source Generator Guidelines](.agents/skills/curius-transpiler-guidelines/SKILL.md): Roslyn syntax rewriters, AST visitors, and generator pipelines.
-- [QA & Test Coverage Guidelines](.agents/skills/qa-testing-guidelines/SKILL.md): Test scenario matrix (Happy/Boundary/Sad) and snapshot workflows.
-- [Property Test Design](.agents/skills/property-test-design/SKILL.md): Numeric / algorithm tests (GpuMath, CPU vs GPU): define properties first, prove each check is reached and can fail (one-line mutant).
-- [PR Review Pairing](.agents/skills/pr-review-pairing/SKILL.md): Reviewing open PRs with a person: plain walk-through per file, agent verifies logic and API, person judges structure, bugs verified before posting, comment drafts, `agent-reviewed` label after posting (merge and CI checked first), the author's fixes confirmed per item before the PR is called ready to merge.
-- [Review Probing](.agents/skills/review-probing/SKILL.md): Finding the bugs nobody asked about by treating every claim as a hypothesis to falsify, reverse-grepping sibling paths, running 10-line external oracles, scaling dimensions, and executing throwaway probes before reporting findings.
-- [Design and Review Gates](.agents/skills/design-and-review-gates/SKILL.md): Writing or reviewing a design, a brief, a "no diagnostic" / "works on X" issue, or a PR that implements a design: premises measured on main, the new path proven to run, planned splits tracked, the rule fixed and not only the case.
-- [Form Coverage Matrix](.agents/skills/form-coverage-matrix/SKILL.md): Before adding or fixing a per-form rule in `src/Compiler` (analyzer check, lowering rule, predicate, diagnostic) and before a second fix of one issue: a closed form table, a fail-closed default, one predicate shared by the analyzer and the generator.
-- [Cross-Path Parity](.agents/skills/cross-path-parity/SKILL.md): Before changing behavior implemented in more than one place (CUDA / native / managed, analyzer / generator, IR / syntax route, preludes, mirror methods): the path pairs that drifted and how to find the twin.
-- [C# to C++/CUDA Divergence](.agents/skills/csharp-cpp-divergence/SKILL.md): Before emitting C++ or CUDA for a C# construct, folding constants, mapping a BCL member or reading operand order from Roslyn: where C++, the toolchains and Roslyn differ from C#, and the oracle-first procedure.
-- [Patrol](.agents/skills/patrol/SKILL.md): Searching the whole code base for the bugs agents leave behind: splits it into areas, sends read-only subagents to area x method cells, reproduces and files what they find. `/patrol` asks for the number of subagents first, `/patrol skipinterview` scans with the defaults of `.agents/patrol.json`.
-- [Tooling State and Command Parsing](.agents/skills/tooling-state-and-command-parsing/SKILL.md): Before changing the job queue, a hook, or a Node script that parses commands, tracks processes, holds locks or retries: allow-list grammars, hook failure modes, process identity, simulated interleavings.
+- Compiler: `curius-transpiler-guidelines` (rewriters, visitors, pipelines), `form-coverage-matrix` (a per-form rule, the second fix of one issue), `cross-path-parity` (behavior implemented in more than one place), `csharp-cpp-divergence` (emitting C++ or CUDA for a C# construct)
+- Tests: `qa-testing-guidelines` (any test), `property-test-design` (numeric and algorithm tests)
+- Design and review: `design-and-review-gates` (a design, a brief, a PR that implements a design), `pr-review-pairing` (reviewing PRs with a person), `review-probing` (bugs nobody asked about), `patrol` (the whole code base)
+- Scripts: `tooling-state-and-command-parsing` (the job queue, a hook, a script that parses commands, tracks processes, holds locks or retries)
 
-### Symbol Mapping & Demangling Tools (`*.csym.json`)
-Curius generates sidecar symbol map files (`*.csym.json`) next to AOT artifacts (`.g.cu` / `.g.cpp`) in `obj/`. Both the AOT source (line 1 header `// curius-symbols: <hash>`) and symbol file record a matching FNV-1a 64 source hash. Run `just curius-demangle <log> [symbols_path]` or `dotnet run --project src/Compiler/Kassyi.Curius.Compiler.Generators -- demangle <log> [symbols_path]` to translate mangled C++ identifiers back to C# symbols.
+Mangled C++ names in a log: `just curius-demangle <log> [symbols_path]` turns them back into C# symbols (see `curius-transpiler-guidelines`).
