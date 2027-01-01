@@ -28,7 +28,11 @@ public class StateMachineOnlyFormsTests
         [StateMachineOnlyForm.SuspendingCallWithByReferenceArgument] = SplitOrder(),
         [StateMachineOnlyForm.SuspendingCallInReselectedReceiverArgument] = SplitOrder(),
         [StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue] = SplitOrder(),
-        [StateMachineOnlyForm.SuspendingCallAfterRefStructValue] = SplitOrder()
+        [StateMachineOnlyForm.SuspendingCallAfterRefStructValue] = SplitOrder(),
+        [StateMachineOnlyForm.CallOfSuspendingStructMember] = new TestReference(
+            Shared + "Differential/StructMemberBarrierDifferentialTests.cs",
+            "StructMemberBarrierDifferentialTests",
+            "StructMemberBarrier_InEachKindOfMember_WaitsForTheBlock")
     };
 
     public static TheoryData<string> Forms() =>

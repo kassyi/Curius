@@ -93,7 +93,8 @@ internal static class StateMachineOnlyFormFinder
         StateMachineOnlyForm.CapturedVariableOutlivesScope,
         StateMachineOnlyForm.StackOnlyImport,
         StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
-        StateMachineOnlyForm.SuspendingCallAfterRefStructValue
+        StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
+        StateMachineOnlyForm.CallOfSuspendingStructMember
     ];
 
     /// <summary>The forms <see cref="FindAfterLowering"/> can return.</summary>
@@ -106,8 +107,8 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="SourceForms"/> in <paramref name="member"/>, a kernel, a device function or another
-    /// member that is GPU code: the held ref structs and stack pointers first, then the captured copies, the stack-only
-    /// imports, and the two suspending call forms, each group in source order.
+    /// member that is GPU code: the held ref structs and stack pointers first, then the captured copies, the struct
+    /// members that wait, the stack-only imports, and the two suspending call forms, each group in source order.
     /// </summary>
     /// <param name="member">
     /// A method, an operator, an accessor, an expression-bodied property or indexer, or a finalizer. Only a method has
@@ -130,6 +131,7 @@ internal static class StateMachineOnlyFormFinder
                 {
                     var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
                     found.AddRange(FindCapturedCopies(method, plans, model));
+                    found.AddRange(FindSuspendingMembers(method, model));
                 }
 
                 break;
@@ -269,6 +271,28 @@ internal static class StateMachineOnlyFormFinder
     /// </summary>
     internal static StateMachineOnlyFinding StackOnlyImportOf(ImportedDeviceCodeRule.StackOnlyUse use) =>
         new(StateMachineOnlyForm.StackOnlyImport, use.Location, use.FunctionName, use.AssemblyName);
+
+    /// <summary>
+    /// The calls in <paramref name="method"/> of struct members that wait at a barrier, which the state machine cannot
+    /// split (<see cref="SuspendingStructMembers"/>).
+    /// </summary>
+    internal static ImmutableArray<StateMachineOnlyFinding> FindSuspendingMembers(MethodDeclarationSyntax method,
+        SemanticModel model)
+    {
+        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
+        if (method.GetBodyNode() is { } body && model.GetDeclaredSymbol(method) is { } symbol)
+        {
+            foreach (var site in SuspendingStructMembers.Find(body, TypeArgumentMap.Of(symbol), model.Compilation))
+            {
+                found.Add(new StateMachineOnlyFinding(StateMachineOnlyForm.CallOfSuspendingStructMember,
+                    site.Site.GetLocation(),
+                    site.Callee.ToDisplayString(SymbolDisplayFormat.CSharpShortErrorMessageFormat),
+                    SplitPointPlacement.SuspendingStructMemberCallee));
+            }
+        }
+
+        return found.ToImmutable();
+    }
 
     /// <summary>
     /// The finding for <paramref name="assignment"/> when its target is a variable that a call, a property or an

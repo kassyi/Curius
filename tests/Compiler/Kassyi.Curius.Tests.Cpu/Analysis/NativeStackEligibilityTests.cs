@@ -8,7 +8,7 @@ namespace Kassyi.Curius.Tests.Shared.Analysis;
 public class NativeStackEligibilityTests
 {
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
-        ReadCase("NativeStackEligibilityCases.cs"));
+        ReadCase("NativeStackEligibilityCases.cs"), ReadCase("NativeStackGetterCases.cs"));
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -72,13 +72,13 @@ public class NativeStackEligibilityTests
     [InlineData("NativeStackEligibilityCases.Kernels",
         "MethodGroupMutualCycleKernel", NativeStackObstacle.RecursiveSuspendingCall)]
     [InlineData("NativeStackEligibilityCases.Kernels",
-        "StructCtorBarrierKernel", NativeStackObstacle.StructMemberSplit)]
+        "StructCtorBarrierKernel", NativeStackObstacle.None)]
     [InlineData("NativeStackEligibilityCases.Kernels",
-        "StructCtorAndDirectBarrierKernel", NativeStackObstacle.StructMemberSplit)]
+        "StructCtorAndDirectBarrierKernel", NativeStackObstacle.None)]
     [InlineData("NativeStackEligibilityCases.Kernels",
-        "WrapperCallingStructCtorKernel", NativeStackObstacle.StructMemberSplit)]
+        "WrapperCallingStructCtorKernel", NativeStackObstacle.None)]
     [InlineData("NativeStackEligibilityCases.Kernels",
-        "GenericStructBarrierKernel", NativeStackObstacle.StructMemberSplit)]
+        "GenericStructBarrierKernel", NativeStackObstacle.None)]
     [InlineData("NativeStackEligibilityCases.Kernels",
         "GenericStructPlainKernel", NativeStackObstacle.NoBlockBarrier)]
     [InlineData("NativeStackEligibilityCases.Kernels",
@@ -88,11 +88,11 @@ public class NativeStackEligibilityTests
     [InlineData("NativeStackEligibilityCases.Kernels",
         "CallsGridSyncStructCtorDeviceKernel", NativeStackObstacle.StructMemberSplit)]
     [InlineData("NativeStackEligibilityCases.Kernels",
-        "ConstrainedGenMethodKernel", NativeStackObstacle.StructMemberSplit)]
+        "ConstrainedGenMethodKernel", NativeStackObstacle.None)]
     [InlineData("NativeStackEligibilityCases.Kernels",
         "ConstrainedGenMethodPlainKernel", NativeStackObstacle.NoBlockBarrier)]
     [InlineData("NativeStackEligibilityCases.Kernels",
-        "PartialGenericKernel", NativeStackObstacle.StructMemberSplit)]
+        "PartialGenericKernel", NativeStackObstacle.None)]
     [InlineData("NativeStackEligibilityCases.Kernels",
         "PartialGenericPlainKernel", NativeStackObstacle.NoBlockBarrier)]
     [InlineData("NativeStackEligibilityCases.Kernels",
@@ -121,6 +121,20 @@ public class NativeStackEligibilityTests
         NativeStackObstacle expected)
     {
         var (symbol, declaration, model) = GetKernel(s_compilation, typeName, methodName);
+
+        Assert.Equal(expected, NativeStackEligibility.Classify(symbol, declaration, model));
+    }
+
+    // A getter that is a device function waits on the stack of its caller, but only at a block barrier
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("BlockBarrierGetterKernel", NativeStackObstacle.None)]
+    [InlineData("GridBarrierGetterKernel", NativeStackObstacle.StructMemberSplit)]
+    [InlineData("WarpShuffleGetterKernel", NativeStackObstacle.StructMemberSplit)]
+    [InlineData("ActiveMaskGetterKernel", NativeStackObstacle.StructMemberSplit)]
+    internal void Classify_WaitInStructGetter_AllowsBlockBarrierOnly(string methodName, NativeStackObstacle expected)
+    {
+        var (symbol, declaration, model) = GetKernel(s_compilation, "NativeStackGetterCases.Kernels", methodName);
 
         Assert.Equal(expected, NativeStackEligibility.Classify(symbol, declaration, model));
     }

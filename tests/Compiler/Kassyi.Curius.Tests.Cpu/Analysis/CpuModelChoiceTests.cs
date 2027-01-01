@@ -142,7 +142,8 @@ public class CpuModelChoiceTests
             var decision = CpuModelChoice.Decide(
                 method.Symbol, method.Declaration, method.Model, models, CpuPath.Native, CpuAnalysisStage.Source);
 
-            Assert.Equal(new CpuModelDecision(CpuModel.StateMachine, StackOnlyExecution.DefaultStateMachine), decision);
+            Assert.Equal(new CpuModelDecision(StateMachineOrError(method), StackOnlyExecution.DefaultStateMachine),
+                decision);
             Assert.NotEqual(StackOnlyExecution.DefaultStateMachine, method.NativeReason);
             Assert.NotEqual(StackOnlyExecution.DefaultStateMachine, method.ManagedReason);
         }
@@ -158,7 +159,8 @@ public class CpuModelChoiceTests
     {
         if (!pathOnStacks)
         {
-            Assert.Equal(new CpuModelDecision(CpuModel.StateMachine, StackOnlyExecution.DefaultStateMachine), decision);
+            Assert.Equal(new CpuModelDecision(StateMachineOrError(method), StackOnlyExecution.DefaultStateMachine),
+                decision);
         }
         else if (!buildsCpuPaths || (eligibilityReason ?? kernelReason) is null)
         {
@@ -170,12 +172,16 @@ public class CpuModelChoiceTests
         }
         else
         {
-            var kept = StateMachineKeeping.Keeps(
-                new GpuMember(method.Symbol, method.Declaration, method.Model), false, CpuAnalysisStage.Source);
-            Assert.Equal(
-                new CpuModelDecision(kept ? CpuModel.StateMachine : CpuModel.Error, kernelReason), decision);
+            Assert.Equal(new CpuModelDecision(StateMachineOrError(method), kernelReason), decision);
         }
     }
+
+    // A method that calls a struct member that waits cannot run on the state machine
+    private static CpuModel StateMachineOrError(Method method) =>
+        StateMachineKeeping.Keeps(
+            new GpuMember(method.Symbol, method.Declaration, method.Model), false, CpuAnalysisStage.Source)
+            ? CpuModel.StateMachine
+            : CpuModel.Error;
 
     // The rule of StackOnlyExecution.FindStateMachineReason before CpuModelChoice, with the reason of a kernel that
     // reaches the function where the function has none of its own

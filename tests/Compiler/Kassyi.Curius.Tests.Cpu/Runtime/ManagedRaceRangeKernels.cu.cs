@@ -17,6 +17,50 @@ public struct RaceCell
     public int Value;
 }
 
+/// <summary>A struct whose members wait for the block, for <see cref="ManagedRaceRangeKernels"/>.</summary>
+public partial struct RaceWaitingBox
+{
+    public int V;
+
+    public int WaitedOnSet
+    {
+        readonly get => V;
+
+        [GpuDeviceFunction]
+        set
+        {
+            Gpu.SyncThreads();
+            V = value;
+        }
+    }
+
+    public readonly int WaitedOnGet
+    {
+        [GpuDeviceFunction]
+        get
+        {
+            Gpu.SyncThreads();
+            return V;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static implicit operator int(RaceWaitingBox box)
+    {
+        Gpu.SyncThreads();
+        return box.V;
+    }
+
+    [GpuDeviceFunction]
+    public static bool operator true(RaceWaitingBox box)
+    {
+        Gpu.SyncThreads();
+        return box.V != 0;
+    }
+
+    public static bool operator false(RaceWaitingBox box) => box.V == 0;
+}
+
 /// <summary>Kernels whose arguments of each kind are registered with the race detector when the grid starts.</summary>
 [SkipSnapshotConsistency("Run by ManagedRaceRangeTests, which checks the ranges the managed path registers")]
 public static partial class ManagedRaceRangeKernels
@@ -40,6 +84,70 @@ public static partial class ManagedRaceRangeKernels
         s[t] = WaitAndGet(a[t]);
         chained[t] = s[t] = WaitAndGet(a[t]);
         cells[t].Value = WaitAndGet(a[t]);
+    }
+
+    // Each thread reads the element of its neighbor, and then writes its own with a value that waits in a struct member:
+    // the barrier in the member is all that orders the read and the write
+    [GpuKernel]
+    public static void WaitingMemberKernel(Span<int> set, Span<int> increment, Span<int> initializer, Span<int> with,
+        Span<int> condition, int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = set[next] + increment[next] + initializer[next] + with[next] + condition[next];
+        set[t] = box.WaitedOnSet = t + 10;
+        increment[t] = box.WaitedOnSet++;
+        initializer[t] = new RaceWaitingBox { WaitedOnSet = t + 20 }.V;
+        with[t] = (box with { WaitedOnSet = t + 30 }).V;
+        condition[t] = box ? 40 : 50;
+    }
+
+    // As WaitingMemberKernel, with the value that waits inside parentheses and checked(...), which are no operations
+    [GpuKernel]
+    public static void WrappedWaitingMemberKernel(Span<int> get, Span<int> convert, Span<int> overflow, Span<int> set,
+        int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = get[next] + convert[next] + overflow[next] + set[next];
+        get[t] = (box.WaitedOnGet);
+        convert[t] = (box);
+        overflow[t] = checked(box.WaitedOnGet + 1);
+        set[t] = (box.WaitedOnSet = t + 10);
+    }
+
+    // As WaitingMemberKernel, in the body of an unrolled loop, which runs as a copy of the lambda
+    [GpuKernel]
+    public static void UnrolledWaitingMemberKernel(RaceCell[] get, RaceCell[] set, int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = get[next].Value + set[next].Value;
+        Gpu.ForUnroll(0, 1, i =>
+        {
+            get[t].Value = box.WaitedOnGet + i;
+            set[t].Value = box.WaitedOnSet = t + 10 + i;
+        });
+    }
+
+    // As WaitingMemberKernel, in a kernel that reads the active mask, whose body is lowered before it runs on stacks
+    [GpuKernel]
+    public static void MaskedWaitingMemberKernel(Span<int> get, Span<int> set, int[] seen)
+    {
+        int t = ThreadIndex.X;
+        int next = (t + 1) % BlockDimension.X;
+        RaceWaitingBox box = default;
+        box.V = t;
+        seen[t] = get[next] + set[next];
+        int none = (int)(Warp.ActiveMask() & 0u);
+        get[t] = box.WaitedOnGet + none;
+        set[t] = box.WaitedOnSet = t + 10 + none;
     }
 
     [GpuDeviceFunction]

@@ -58,6 +58,16 @@ public static partial class ManagedGpuContext
         }
     }
 
+    // Gpu.SyncThreads() in a struct member, which the generated code calls as the user wrote it. Outside a stack it
+    // returns: the state machine calls it at a split that it has already made
+    internal static void WaitInStructMember()
+    {
+        if (t_stackThread is not null)
+        {
+            __curius_stack_block_barrier("Gpu.SyncThreads() in a struct member");
+        }
+    }
+
     /// <summary>
     /// Waits at a grid sync of the managed stack model until every block of the grid has reached the end of the phase.
     /// For generated code only.

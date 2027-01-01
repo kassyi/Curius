@@ -898,6 +898,7 @@ NativeStack:
   Summary: Per-thread native stacks (CuriusNativeBarrierModel=Stack).
   Names:
     Barrier: { Value: __curius_stack_barrier, Prelude: StackThreads.hpp }
+    MemberBarrier: { Value: __curius_stack_member_barrier, Prelude: StackThreads.hpp }
     Resume: { Value: __curius_stack_resume, Prelude: StackThreads.hpp }
     BlockType: { Value: __curius_stack_block, Prelude: StackThreads.hpp }
     PoolType: { Value: __curius_stack_pool, Prelude: StackThreads.hpp }

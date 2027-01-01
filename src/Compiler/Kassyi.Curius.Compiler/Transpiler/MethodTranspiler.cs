@@ -566,6 +566,17 @@ public static class MethodTranspiler
         StateMachineFrame? frame, ImmutableArray<ResumeLocal> resumeLocals, BlockSyntax? activeMaskBody,
         ref TranspileContext context)
     {
+        // The state machine form cannot wait in a struct member that it calls (SuspendingStructMembers)
+        if (!context.Emitter.Dialect.IsCuda && context.Emitter.Dialect is not StackCppDialect)
+        {
+            foreach (var member in StateMachineOnlyFormFinder.FindSuspendingMembers(
+                         plan.Declaration, plan.SemanticModel))
+            {
+                context.Reporter.Fail(CuriusDiagnostics.SuspendingCallInUnsupportedContext, member.Location,
+                    member.Name, StateMachineOnlyForms.ContextOf(member.Form), member.Detail);
+            }
+        }
+
         var receiver = ReceiverParameter.Plan(in plan);
         var previousSelf = context.Emitter.StructSelf;
         if (receiver.Type is { } receiverType)

@@ -5,7 +5,7 @@ namespace CpuModelFallbackCases;
 [SkipSnapshotConsistency("Input for CpuModelChoiceTests")]
 public static partial class CpuModelFallbackKernels
 {
-    // The barrier in the struct member keeps the kernel off stacks on both paths; SharedWait could run on them
+    // The grid barrier in the struct member keeps the kernel off stacks on both paths; SharedWait could run on them
     [GpuKernel]
     public static void StructMemberSplitKernel(int[] data)
     {
@@ -33,7 +33,7 @@ public static partial class CpuModelFallbackKernels
 
         public Waiter(int value)
         {
-            Gpu.SyncThreads();
+            Gpu.SyncGrid();
             Value = value;
         }
     }
