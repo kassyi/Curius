@@ -75,7 +75,8 @@ libraries follow their documented behavior.
   1. research: the CUDA and PTX documents, the C# specification, other compilers and libraries, papers. It tells a solved
      problem (use the known answer), one proven impossible (cite the proof) and an open one (stop and report it; do not try to
      solve it) apart;
-  2. an experiment: a version that works, built and run.
+  2. an experiment: a version that works, built and run. To compare kernel values with C# on the CPU paths, start with
+     `just probe` (`--help`), not your own harness. The values it expects are .NET's: evidence, not the definition (§2).
 
   If it works, implement it. If not, show why it is impossible in principle, or quote the document that leaves it undefined.
   With neither, the answer is "not known yet": say what to try next.
