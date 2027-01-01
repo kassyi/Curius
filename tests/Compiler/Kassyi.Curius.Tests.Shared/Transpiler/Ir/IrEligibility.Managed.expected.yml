@@ -4554,6 +4554,30 @@
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.Helper", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.Helper", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.Helper", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ConditionFunctions.Read", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ConditionFunctions.Read", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderDerived.OfDerived", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderDerived.OfDerived", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderBase.OfBase", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderBase.OfBase", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderDerived.OfDerived", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderDerived.OfDerived", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "NotSilenced.Second", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "NotSilenced.Second", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "NotSilenced.Second", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "OtherType.Calls", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "OtherType.Calls", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "OtherType.Calls", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Omits", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Omits", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Omits", unsupported: "Managed:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", unsupported: "Managed:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Generators/GpuDevice_ManagedVersionCallee.cu.cs", method: "ManagedVersionHelpers.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/GpuDevice_ManagedVersionCallee.cu.cs", method: "ManagedVersionHelpers.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/GpuDevice_ManagedVersionCallee.cu.cs", method: "ManagedVersionHelpers.Add", unsupported: "Managed:IrFieldReference/-", count: 3}

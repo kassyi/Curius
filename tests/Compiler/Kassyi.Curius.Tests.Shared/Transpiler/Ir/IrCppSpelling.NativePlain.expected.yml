@@ -65532,6 +65532,119 @@
     "IrAssignment/Element": {unobservable: 1}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generators/GeneratedCopyWarningCases.cs":
+  "AroundParts.Signature":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AroundParts.Statement":
+    "IrBinary/Folded": {matched: 1}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AroundType.Plain":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Value": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "AroundType.Run":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Attributes.Calls":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "Attributes.New":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Attributes.Old":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Attributes.OldWithId":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ConditionFunctions.Read":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConditionKernels.Run":
+    "IrAssignment/Element": {matched: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GenericFunctions.Run":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HolderBase.OfBase":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HolderBase.PlainOfBase":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HolderDerived.OfDerived":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HolderDerived.PlainOfDerived":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IHolderBase.OfBase":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IHolderDerived.OfDerived":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NotSilenced.First":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NotSilenced.Second":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OtherType.Calls":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ParameterAttributes.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ParameterAttributes.Omits":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ParameterAttributes.Pick":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ParameterAttributes.Read":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ParameterAttributes.ReadOmits":
+    "IrVariableReference/Parameter": {matched: 1}
+  "SilencedByConfiguration.Constructor":
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SilencedByConfiguration.UsingStatic":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SilencedInDerived.Inherited":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generators/GeneratedWarningPragmaBrokenCases.cs":
   "DisableBlockComment.After":
     "IrAssignment/Element": {unobservable: 1}
