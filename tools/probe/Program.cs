@@ -28,12 +28,19 @@ try
     bool isIncomplete = false;
     foreach (var probeCase in cases)
     {
+        var kernels = options.KernelsOf(probeCase);
+        if (kernels.Count == 0)
+        {
+            Log($"{probeCase.Name}: skipped, --only names none of its kernels");
+            continue;
+        }
+
         clock.Restart();
         var oracle = ProbeOracle.Run(
             Path.Combine(options.OutDir, $"{probeCase.Name}.oracle"),
             new ProbeLog(repoRoot, options.OracleLogPath(probeCase.Name)),
             probeCase,
-            options.KernelsOf(probeCase));
+            kernels);
         Log(string.Create(
             CultureInfo.InvariantCulture,
             $"{probeCase.Name}: {oracle.Expected.Count} expected values from C# in {clock.Elapsed.TotalSeconds:F1} s"));
@@ -70,10 +77,13 @@ bool RunCase(string repoRoot, ProbeOptions options, ProbeCase probeCase, ProbeOr
     var rows = new Dictionary<string, ProbeRow>(StringComparer.Ordinal);
     foreach (var row in runner.Run(kernels))
     {
-        rows.Add(row.Kernel, row with { Oracle = row.Oracle ?? oracle.TextOf(row.Kernel) });
+        rows.Add(row.Kernel, row);
     }
 
-    var ordered = kernels.ConvertAll(k => rows[k.Name]);
+    var ordered = kernels.ConvertAll(k => rows[k.Name] with
+    {
+        Oracle = rows[k.Name].Oracle ?? (oracle.TextOf(k.Name) is { } text ? k.WithoutId(text) : null),
+    });
     Console.Out.WriteLine($"{"kernel",-16} {"config",-6} {"diag",-10} {"build",-12} {"managed",-ColumnWidth} native");
     foreach (var row in ordered)
     {

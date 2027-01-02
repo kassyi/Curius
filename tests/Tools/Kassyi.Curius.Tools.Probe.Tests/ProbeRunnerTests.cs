@@ -76,6 +76,22 @@ public sealed class ProbeRunnerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void AddResults_MarkerInTheResult_ShowsTheNameOfTheCase()
+    {
+        var rows = new List<ProbeRow>();
+
+        CreateRunner().AddResults(
+            [s_kernels[0]],
+            0,
+            """{"index":0,"name":"First","managed":"WRONG LaunchFirstZp0000Z:1","native":"ok","expected":"LaunchFirstZp0000Z:2","reason":null}""",
+            rows);
+
+        var row = Assert.Single(rows);
+        Assert.Equal(("WRONG LaunchFirst:1", "LaunchFirst:2"), (row.Managed, row.Expected));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void PathIn_FileOfTheRepositoryAndAnother_ShortensOnlyTheFirst()
     {
         string root = Path.Combine(Path.GetTempPath(), "repo");

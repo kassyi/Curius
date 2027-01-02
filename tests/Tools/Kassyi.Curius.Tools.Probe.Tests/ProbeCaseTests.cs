@@ -15,7 +15,7 @@ public sealed class ProbeCaseTests
     {
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
 
-        Assert.Equal(["Next", "Last", "Mask", "Unknown", "Dies", "Unsigned", "Idle", "NoText", "ByHand"], probeCase.Kernels.Select(static k => k.Name));
+        Assert.Equal(["Next", "Last", "Mask", "Unknown", "Dies", "Unsigned", "Idle", "NoText", "Named", "ByHand"], probeCase.Kernels.Select(static k => k.Name));
     }
 
     [Theory]
