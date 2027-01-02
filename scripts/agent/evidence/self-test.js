@@ -1111,6 +1111,42 @@ function run(evidence) {
         t.add('gone/inner');
         assert.throws(() => t.call('move', 'gone/other', 'gone/inner/other'), /belongs to gone/);
     };
+    cases['a moved folder keeps its own condition when it is discarded'] = () => {
+        const t = setup();
+        t.write('a-outer/x.txt', 'first');
+        t.write('a-outer/y.txt', 'second');
+        t.add('a-outer', 'closed:#2');
+        t.call('add', 'gone', '--update', '--what', 'mine', '--discard-when', 'owner:never');
+        t.call('move', 'gone', 'a-outer/gone');
+        t.output.length = 0;
+        const id = t.plan('a-outer/gone');
+        const text = t.output.join('\n');
+        assert.match(text, /What: mine\n/);
+        assert.match(text, /Condition: the owner decides/);
+        assert.doesNotMatch(text, /Condition: met/);
+        t.call('discard', 'apply', id);
+        const index = JSON.parse(fs.readFileSync(t.at('index.json'), 'utf8'));
+        assert.deepStrictEqual(index.discarded.map(item => [item.folder, item.why]), [['a-outer/gone', 'never']]);
+        assert.ok(index.entries.some(entry => entry.folder === 'a-outer'));
+    };
+    cases['an entry without a folder never counts for a moved one'] = () => {
+        for (const stale of ['new', 'new/sub']) {
+            const t = setup();
+            t.write(`${stale}/x.txt`, 'x');
+            t.add(stale, 'closed:#2');
+            fs.rmSync(t.at('new'), { recursive: true });
+            const before = snapshot(t.root);
+            assert.throws(() => t.call('move', 'only', 'new'), /has an entry but no folder/, stale);
+            assert.strictEqual(snapshot(t.root), before);
+        }
+    };
+    cases['check reports a folder that is registered twice'] = () => {
+        const t = setup();
+        const index = JSON.parse(fs.readFileSync(t.at('index.json'), 'utf8'));
+        store.save(t.context, { ...index, entries: [...index.entries, index.entries[0]] });
+        assert.strictEqual(t.call('check'), 1);
+        assert.ok(t.output.includes('registered twice: gone'));
+    };
     cases['a wrong move is refused and changes nothing'] = () => {
         const t = setup();
         t.write('loose/six.txt', 'sixth');
@@ -1120,7 +1156,7 @@ function run(evidence) {
         for (const [from, to, message] of [
             ['gone', 'kept', /exists already/], ['gone', 'kept/one.txt', /exists already/], ['gone', 'kept/none/gone', /does not exist/],
             ['gone', 'gone/inner', /lies inside/], ['gone', '../out', /not a folder below/], ['gone', '.trash/gone', /in the trash/],
-            ['gone', 'README.md', /record itself/], ['gone', 'kept/dot.', /no name that every/], ['gone', 'kept/a:b', /no name that every/], ['gone', 'heldout-2', /sealed/], ['gone', 'heldout-1/gone', /sealed/],
+            ['gone', 'README.md', /record itself/], ['gone', 'kept/dot.', /no name that every/], ['gone', 'kept/a:b', /no name that every/], ['gone', 'kept/com1.txt', /no name that every/], ['gone', 'heldout-2', /sealed/], ['gone', 'heldout-1/gone', /sealed/],
             ['heldout-1', 'kept/x', /sealed/], ['loose', 'kept/loose', /not registered/], ['none', 'kept/none', /does not exist/],
             ['.trash/old', 'old', /in the trash/], ['kept/one.txt', 'kept/x', /not a folder/], ['.', 'kept/x', /not a folder below/],
         ]) {

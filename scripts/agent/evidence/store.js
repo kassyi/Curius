@@ -53,6 +53,10 @@ function resolveFolder(context, input) {
 
 const isInside = (inner, outer) => inner === outer || inner.startsWith(`${outer}/`);
 
+// The entry whose owner and condition count for a path: the innermost one that holds it. Entries lie inside others.
+const entryOver = (index, name) => index.entries.filter(entry => isInside(name, entry.folder))
+    .reduce((found, entry) => (found === undefined || entry.folder.length > found.folder.length ? entry : found), undefined);
+
 function parseCondition(text, readIssue) {
     const [, kind, value] = /^(closed|date|owner):\s*(.+)$/s.exec((text || '').trim()) || [];
     if (kind === 'closed') {
@@ -241,6 +245,9 @@ function check(context) {
     const index = load(context);
     const problems = [];
     const registered = index.entries.map(entry => entry.folder);
+    for (const folder of new Set(registered.filter((name, i) => registered.indexOf(name) !== i))) {
+        problems.push(`registered twice: ${folder}`);
+    }
     for (const folder of registered) {
         const full = path.join(context.root, folder);
         if (!fs.existsSync(full)) problems.push(`registered but missing: ${folder}`);
@@ -270,6 +277,6 @@ function check(context) {
 }
 
 module.exports = {
-    add, check, describeCondition, isDue, isInside, isSealed, list, load, localDate, parseCondition, pause, renameWithRetry, render,
+    add, check, describeCondition, entryOver, isDue, isInside, isSealed, list, load, localDate, parseCondition, pause, renameWithRetry, render,
     resolveFolder, rootFiles, save, slashes, trashName, unlock, withLock, indexName, listName, dayMs,
 };

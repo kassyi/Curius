@@ -1,13 +1,13 @@
 'use strict';
 
 // Gives a folder of the evidence another path, together with its entry in the record. Nothing is copied or read: the folder
-// is renamed, so its files stay the same ones.
+// is renamed, so its files stay the same ones. A sealed folder is not moved on its own; one inside the folder goes along unread.
 
 const fs = require('fs');
 const path = require('path');
 const store = require('./store.js');
 
-const { isInside } = store;
+const { entryOver, isInside } = store;
 
 // The new path, spelled as the file system does. Its parent must exist, so that a misspelt one makes no folder.
 function resolveTarget(context, input) {
@@ -17,15 +17,11 @@ function resolveTarget(context, input) {
     const folder = inRoot ? '' : store.resolveFolder(context, parent);
     const name = path.basename(full);
     // Node makes such a name on Windows, but other programs cannot open it, and a colon names a stream of another file
-    if (/[<>:"|?*\\\x00-\x1f]|[. ]$/.test(name)) throw new Error(`${input} is no name that every program can open`);
+    if (/[<>:"|?*\\\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(name)) throw new Error(`${input} is no name that every program can open`);
     if (inRoot && (name === store.trashName || store.rootFiles.has(name))) throw new Error(`${input} is a name of the record itself`);
     if (fs.lstatSync(full, { throwIfNoEntry: false }) !== undefined) throw new Error(`${input} exists already`);
     return folder === '' ? name : `${folder}/${name}`;
 }
-
-// The entry whose condition counts for a path: the innermost one that holds it.
-const entryOver = (index, name) => index.entries.filter(entry => isInside(name, entry.folder))
-    .sort((a, b) => b.folder.length - a.folder.length)[0];
 
 function move(context, input, targetInput) {
     store.withLock(context, () => {
@@ -34,6 +30,9 @@ function move(context, input, targetInput) {
         const target = resolveTarget(context, targetInput);
         for (const at of [name, target]) if (store.isSealed(at)) throw new Error(`${at} is sealed: it is not moved here`);
         if (isInside(target, name)) throw new Error(`${target} lies inside ${name}`);
+        // An entry left from a folder that is gone would count for the moved one
+        const stale = index.entries.find(other => isInside(other.folder, target));
+        if (stale !== undefined) throw new Error(`${stale.folder} has an entry but no folder: settle that entry first`);
         const entry = entryOver(index, name);
         if (entry === undefined) throw new Error(`${name} is not registered: add it first`);
         // A folder without an entry of its own would change its owner and its condition without a word
