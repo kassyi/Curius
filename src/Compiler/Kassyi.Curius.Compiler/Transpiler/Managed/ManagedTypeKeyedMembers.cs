@@ -185,6 +185,12 @@ internal static class ManagedTypeKeyedMembers
             : null;
     }
 
+    /// <summary>
+    /// The closed struct whose type-key scope a call of <paramref name="dispose"/> needs, or <see langword="null"/>.
+    /// </summary>
+    public static INamedTypeSymbol? GetDisposeStruct(IMethodSymbol dispose, Compilation compilation) =>
+        SourceStructs.HasTypeKeyedStruct(compilation) ? GetScopeStruct(dispose, compilation) : null;
+
     // The closed structs whose members the targets of a deconstruction write, nested tuples and parentheses included:
     // the first one, and the first other one, which no one scope serves together with it
     private static void FindDeconstructionStructs(TupleExpressionSyntax targets, SemanticModel model,

@@ -45,8 +45,35 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     /// <summary>What was done with each statement of the source whose IR statements hold a split.</summary>
     public IReadOnlyList<IrSplitLoweringOutcome> Outcomes => _outcomes;
 
+    /// <summary>The <c>using</c>s of the body that <see cref="Rewrite"/> left to the syntax passes.</summary>
+    public UsingSplitDecision Usings { get; private set; } = UsingSplitDecision.Unknown;
+
+    /// <summary>
+    /// The split points around a <c>using</c> that the state machine never keeps
+    /// (<see cref="UsingSplitOrder.FindUnkept"/>).
+    /// </summary>
+    public ImmutableArray<InvocationExpressionSyntax> UnkeptUsingSplits { get; private set; } =
+        ImmutableArray<InvocationExpressionSyntax>.Empty;
+
+    /// <summary>
+    /// Whether the resources of every <c>using</c> are known to run in the C# order
+    /// (<see cref="UsingSplitOrder.IsProven"/>).
+    /// </summary>
+    public bool IsUsingOrderProven { get; private set; } = true;
+
     /// <summary>Writes out the statements of the prepared body <paramref name="block"/> that the IR plans.</summary>
     public BlockSyntax Rewrite(BlockSyntax block)
+    {
+        var rewritten = RewritePlanned(block);
+        // [WHY] Read from the output, whatever the reason a using was left for: no IR, no plan, or a plan not applied
+        Usings = UsingSplitDecision.Read(rewritten,
+            SemanticModelExtensions.GetSyntaxTreeOrdinal(_semanticModel.Compilation, body.SyntaxTree));
+        UnkeptUsingSplits = UsingSplitOrder.FindUnkept(block, _semanticModel);
+        IsUsingOrderProven = UsingSplitOrder.IsProven(block, rewritten, _semanticModel);
+        return rewritten;
+    }
+
+    private BlockSyntax RewritePlanned(BlockSyntax block)
     {
         if (IrSplitStatements.TryCreate(_semanticModel, owner, body, block, form) is not { } statements)
         {
@@ -104,16 +131,22 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
     private sealed class Writer(IrSplitLoweringPass pass, IrSplitStatements statements,
         Dictionary<TextSpan, int> sourceCounts)
     {
+        // Whether the statement being rewritten is in the scope of a using
+        private bool _isInUsingScope;
+
         public BlockSyntax RewriteBlock(BlockSyntax block) => block.WithStatements(RewriteList(block.Statements));
 
         private SyntaxList<StatementSyntax> RewriteList(SyntaxList<StatementSyntax> list)
         {
             var rewritten = ImmutableArray.CreateBuilder<StatementSyntax>(list.Count);
+            var isOuterInUsingScope = _isInUsingScope;
             foreach (var statement in list)
             {
+                _isInUsingScope |= UsingTranspiler.IsUsingDeclaration(EarlierLocalFunctions.Unlabel(statement));
                 rewritten.AddRange(RewriteStatement(statement, out _));
             }
 
+            _isInUsingScope = isOuterInUsingScope;
             return SyntaxFactory.List(rewritten);
         }
 
@@ -126,11 +159,18 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
                 statements.TryGetPlanned(source, out var irStatements) &&
                 TrySelect(irStatements, SplitDeclaratorOf(statement, statements), out var selected))
             {
-                var outcome = Lower(statement, source, selected, out var remainingIf);
+                var usingStatement = statement as UsingStatementSyntax;
+                var outcome = Lower(usingStatement is null ? statement : ToResourceStatement(usingStatement), source,
+                    selected, ownsScope: usingStatement is not null, out var remainingIf);
                 pass._outcomes.Add(outcome);
                 if (outcome.IsLowered)
                 {
                     lowered = true;
+                    if (usingStatement is not null)
+                    {
+                        return ToNestedUsings(outcome.Printed, usingStatement);
+                    }
+
                     // [WHY] An if whose condition the IR wrote keeps its branches, whose statements have plans of
                     // their own; the if itself is not marked, and its condition holds no split any more
                     var printed = ImmutableArray.CreateBuilder<StatementSyntax>(outcome.Printed.Length);
@@ -149,6 +189,130 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             unchanged.Add(Descend(statement));
             return unchanged;
         }
+
+        // using (T a = e, b = f) S  ->  T a = e, b = f;     using (e) S  ->  return e;
+        private static StatementSyntax ToResourceStatement(UsingStatementSyntax node) =>
+            node.Declaration is { } resources
+                ? SyntaxFactory.LocalDeclarationStatement(resources).WithOriginalSpanFrom(node)
+                : SyntaxFactory.ReturnStatement(node.Expression).WithOriginalSpanFrom(node);
+
+        // <temporaries of a> T a = e'; <temporaries of b> T b = f';
+        //   ->  <temporaries of a> using (T a = e') { <temporaries of b> using (T b = f') S }
+        // [WHY] C# scopes a variable that an initializer declares (out var q) to the using statement. The temporaries
+        // stand before the using, so that variable is declared at the head of one block around both: no name leaks to
+        // the statements after the using, and the variable is a local that the state machine keeps
+        private ImmutableArray<StatementSyntax>.Builder ToNestedUsings(ImmutableArray<StatementSyntax> printed,
+            UsingStatementSyntax node)
+        {
+            var resources = node.Declaration ?? (SyntaxNode?)node.Expression ??
+                throw new InvalidOperationException("A using statement has neither a declaration nor an expression.");
+            var body = Descend(node) is UsingStatementSyntax { Statement: var inner }
+                ? inner
+                : node.Statement;
+            var declared = ImmutableArray.CreateBuilder<StatementSyntax>();
+            var statements = printed.ToBuilder();
+            if (DeclaresVariables(resources))
+            {
+                for (var i = 0; i < statements.Count; i++)
+                {
+                    statements[i] = MoveOutDeclarations(statements[i], declared);
+                }
+            }
+
+            var following = ImmutableArray.CreateBuilder<StatementSyntax>();
+            following.Add(body);
+            for (var i = statements.Count - 1; i >= 0; i--)
+            {
+                var resource = statements[i] switch
+                {
+                    LocalDeclarationStatementSyntax { Declaration: var declaration } when
+                        node.Declaration is { } variables && Declares(variables, declaration) =>
+                        node.WithDeclaration(declaration),
+                    ReturnStatementSyntax { Expression: { } value } => node.WithExpression(value),
+                    _ => null
+                };
+                if (resource is not null)
+                {
+                    var statement = following is [var single] ? single : SyntaxFactory.Block(following);
+                    following = ImmutableArray.CreateBuilder<StatementSyntax>();
+                    following.Add(UsingSplitDecision.MarkWritten(resource.WithStatement(statement)));
+                }
+                else
+                {
+                    following.Insert(0, statements[i].WithAdditionalAnnotations(s_irLowered));
+                }
+            }
+
+            if (!DeclaresVariables(resources))
+            {
+                return following;
+            }
+
+            for (var i = declared.Count - 1; i >= 0; i--)
+            {
+                following.Insert(0, declared[i].WithAdditionalAnnotations(s_irLowered));
+            }
+
+            var scope = ImmutableArray.CreateBuilder<StatementSyntax>(1);
+            scope.Add(SyntaxFactory.Block(following));
+            return scope;
+        }
+
+        private static SyntaxNode Unwrap(ExpressionSyntax expression)
+        {
+            while (expression is ParenthesizedExpressionSyntax parenthesized)
+            {
+                expression = parenthesized.Expression;
+            }
+
+            return expression;
+        }
+
+        private static bool DeclaresVariables(SyntaxNode node) =>
+            node.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax)
+                .AsStackEnumerable()
+                .Any(static node => node is SingleVariableDesignationSyntax);
+
+        private static bool DeclaresOtherThanOutArguments(SyntaxNode node) =>
+            node.DescendantNodes(static node => node is not AnonymousFunctionExpressionSyntax)
+                .AsStackEnumerable()
+                .Any(static node => node is SingleVariableDesignationSyntax &&
+                                    node.Parent is not DeclarationExpressionSyntax { Parent: ArgumentSyntax
+                                    {
+                                        RefKindKeyword.RawKind: (int)SyntaxKind.OutKeyword
+                                    } });
+
+        // statement with x for each argument out <type> x, whose declaration <type> x; is added to declared. The
+        // printer did the same for the calls that split
+        private static StatementSyntax MoveOutDeclarations(StatementSyntax statement,
+            ImmutableArray<StatementSyntax>.Builder declared)
+        {
+            var replacements = new Dictionary<SyntaxNode, SyntaxNode>();
+            foreach (var node in statement.DescendantNodes(
+                         static node => node is not AnonymousFunctionExpressionSyntax))
+            {
+                if (node is DeclarationExpressionSyntax
+                    {
+                        Parent: ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.OutKeyword },
+                        Designation: SingleVariableDesignationSyntax designation
+                    } declaration)
+                {
+                    var (local, reference) = LoweringSyntax.DeclareOutVariable(declaration, designation);
+                    declared.Add(local);
+                    replacements.Add(declaration, reference);
+                }
+            }
+
+            return replacements.Count == 0
+                ? statement
+                : statement.ReplaceNodes(replacements.Keys, (original, _) => replacements[original]);
+        }
+
+        private static bool Declares(VariableDeclarationSyntax resources, VariableDeclarationSyntax declaration) =>
+            resources.Variables
+                .AsStackEnumerable()
+                .Any(declaration.Variables[0].Identifier.ValueText,
+                    static (variable, name) => variable.Identifier.ValueText == name);
 
         // <type> <name>;: it runs nothing, and SyncGridExpansion leaves one with the span of the declaration it split
         private static bool IsDeclarationWithoutInitializer(StatementSyntax statement) =>
@@ -190,6 +354,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             DoStatementSyntax @do => @do.WithStatement(RewriteEmbedded(@do.Statement)),
             ForStatementSyntax @for => @for.WithStatement(RewriteEmbedded(@for.Statement)),
             CommonForEachStatementSyntax forEach => forEach.WithStatement(RewriteEmbedded(forEach.Statement)),
+            UsingStatementSyntax @using => RewriteScope(@using),
             UnsafeStatementSyntax @unsafe => @unsafe.WithBlock(RewriteBlock(@unsafe.Block)),
             CheckedStatementSyntax @checked => @checked.WithBlock(RewriteBlock(@checked.Block)),
             // The statement of a label that still has one holds no split itself (LabeledStatementSplitter)
@@ -197,6 +362,15 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             SwitchStatementSyntax @switch => RewriteSections(@switch),
             _ => statement
         };
+
+        private UsingStatementSyntax RewriteScope(UsingStatementSyntax node)
+        {
+            var isOuterInUsingScope = _isInUsingScope;
+            _isInUsingScope = true;
+            var rewritten = node.WithStatement(RewriteEmbedded(node.Statement));
+            _isInUsingScope = isOuterInUsingScope;
+            return rewritten;
+        }
 
         private SwitchStatementSyntax RewriteSections(SwitchStatementSyntax node)
         {
@@ -222,7 +396,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         }
 
         private IrSplitLoweringOutcome Lower(StatementSyntax statement, TextSpan source,
-            ImmutableArray<IrStatement>.Builder irStatements, out IfStatementSyntax? remainingIf)
+            ImmutableArray<IrStatement>.Builder irStatements, bool ownsScope, out IfStatementSyntax? remainingIf)
         {
             remainingIf = null;
             var plans = Plans(irStatements);
@@ -234,10 +408,37 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
                 }
             }
 
+            // [WHY] Only an out argument can be declared apart from the expression that assigns it. A pattern variable
+            // stays inside the expression, where the state machine loses it at the split, so its using is refused
+            if (ownsScope && DeclaresOtherThanOutArguments(statement))
+            {
+                return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
+            }
+
+            // The plan saves no constructor or setter that runs before the split of a later member (#3321)
+            if (ownsScope && UsingSplitOrder.RunsMemberBeforeSplit(statement, pass._semanticModel))
+            {
+                return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
+            }
+
+            // The same as for a pattern variable above, for a using declaration and the scope of a using, which run on
+            // stacks then (UsingSplitOrder.IsProven)
+            if (_isInUsingScope && UsingSplitOrder.ReadsPatternVariableAtSplit(statement, pass._semanticModel))
+            {
+                return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
+            }
+
             var skip = Check(statement, source, irStatements, plans, out var lowered);
             if (skip != IrSpillApplySkip.None)
             {
                 return Left(source, IrSpillFallback.None, skip, plans);
+            }
+
+            // [WHY] A using whose resource is the split itself would keep the split in its head, where nothing splits
+            if (ownsScope && statement is ReturnStatementSyntax { Expression: { } head } &&
+                Unwrap(head) is InvocationExpressionSyntax call && BarrierHelper.IsPhaseBarrier(call))
+            {
+                return Left(source, IrSpillFallback.None, IrSpillApplySkip.NotMapped, plans);
             }
 
             var index = IrSyntaxIndex.Build(statement, statements.TreeOrdinal);
@@ -251,7 +452,7 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             // [WHY] The names are taken from a copy and kept only when the whole statement is written, so a statement
             // left to the syntax passes takes no number
             var fork = pass._names.Fork();
-            var printer = new IrLoweredSyntaxPrinter(index, fork, pass._semanticModel.Compilation);
+            var printer = new IrLoweredSyntaxPrinter(index, fork, pass._semanticModel, ownsScope);
             var output = ImmutableArray.CreateBuilder<StatementSyntax>();
             if (!TryPrint(statement, irStatements, lowered, printer, output, out remainingIf))
             {
@@ -424,6 +625,13 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
                     assignment.Right.IsEquivalentTo(initializer.Value, false),
                 // [WHY] Only the condition is written out; the statements of the branches are compared on their own,
                 // so an expansion in a branch does not leave the condition to the syntax passes
+                // The body of a using is compared on its own, as the branches of an if are
+                UsingStatementSyntax { Declaration: { } resources } =>
+                    prepared is LocalDeclarationStatementSyntax declaration &&
+                    declaration.Declaration.IsEquivalentTo(resources, false),
+                UsingStatementSyntax { Expression: { } resource } =>
+                    prepared is ReturnStatementSyntax { Expression: { } value } &&
+                    value.IsEquivalentTo(resource, false),
                 IfStatementSyntax @if => prepared is IfStatementSyntax preparedIf &&
                                          preparedIf.Condition.IsEquivalentTo(@if.Condition, false),
                 _ => prepared.IsEquivalentTo(source, topLevel: false)

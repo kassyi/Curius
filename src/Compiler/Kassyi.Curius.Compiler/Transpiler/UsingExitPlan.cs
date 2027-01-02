@@ -89,7 +89,9 @@ internal sealed class UsingExitPlan
         {
             foreach (var node in (first.Parent ?? first).DescendantNodes(body))
             {
-                if (node is StatementSyntax jump && body.Contains(jump.Span) && TryGetExit(jump, body, out var exit))
+                if (node is StatementSyntax jump && body.Contains(jump.Span) &&
+                    !(owner is UsingStatementSyntax open && UsingAcrossStates.KeepsOpen(jump, open)) &&
+                    TryGetExit(jump, body, out var exit))
                 {
                     var exitIndex = AddExit(exits, exit);
                     exitOf[jump] = exitIndex;
@@ -123,7 +125,36 @@ internal sealed class UsingExitPlan
         return TryGetOriginalSpanKey(jump, _compilation, out var spanKey) &&
                _exitOfSpan.TryGetValue(spanKey, out index)
             ? index
-            : -1;
+            : FindStateExit(jump);
+    }
+
+    // The exit of a goto to a state in a copy of a foreach body, which has no place in the user's source: by the number
+    // of the state. Only a marked goto counts, because a goto case of the user can have the same number
+    private int FindStateExit(StatementSyntax jump)
+    {
+        if (!IsStateGoto(jump, out var state))
+        {
+            return -1;
+        }
+
+        for (var i = 0; i < Exits.Length; i++)
+        {
+            if (IsStateGoto(Exits[i].Jump, out var other) && other.IsEquivalentTo(state))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool IsStateGoto(StatementSyntax jump, [NotNullWhen(true)] out ExpressionSyntax? state)
+    {
+        state = jump is GotoStatementSyntax { Expression: { } number } &&
+                jump.HasAnnotations(LoweringAnnotations.StateMachineGotoAnnotationKind)
+            ? number
+            : null;
+        return state is not null;
     }
 
     // The (treeOrdinal, start, length) of a jump in the user's source, ignoring the copy region so that every copy of
@@ -168,6 +199,16 @@ internal sealed class UsingExitPlan
             {
                 kind = jump is BreakStatementSyntax ? UsingExitKind.Break : UsingExitKind.Continue;
                 exit = new UsingExit(kind, jump, StateMachineReturn: false, jump);
+                return true;
+            }
+
+            // A copy of a foreach body does not hold the switch that its goto case or goto default was in
+            if (jump is GotoStatementSyntax
+                {
+                    RawKind: (int)SyntaxKind.GotoCaseStatement or (int)SyntaxKind.GotoDefaultStatement
+                })
+            {
+                exit = new UsingExit(UsingExitKind.GotoCase, jump, StateMachineReturn: false, jump);
                 return true;
             }
 

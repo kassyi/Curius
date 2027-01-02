@@ -183,6 +183,7 @@ internal static class UsingTranspiler
             return;
         }
 
+        StatementPrelude.Emit(expression, ref context);
         var number = context.Emitter.UsingCounter;
         context.Emitter.Dialect.AppendType(ref context, resourceType);
         context.Emitter.Writer.Append($" {CuriusInternalNames.Using.ResourcePrefix}{number} = ");

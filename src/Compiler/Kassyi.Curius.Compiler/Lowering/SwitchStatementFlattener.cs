@@ -43,6 +43,17 @@ internal static class SwitchStatementFlattener
                 .All(static label => label is CaseSwitchLabelSyntax or DefaultSwitchLabelSyntax)
             );
 
+    /// <summary>
+    /// Whether the state machine keeps <paramref name="node"/> as a <c>switch</c> although a section holds a split
+    /// point. It has no translation of such a switch, which is reported as CURI0003.
+    /// </summary>
+    /// <remarks>
+    /// The dispatch compares the temporary with <c>==</c> against each constant, which a <c>Nullable&lt;T&gt;</c> does
+    /// not support as C# tests it (<c>HasValue</c>, then the value).
+    /// </remarks>
+    public static bool IsKept(SwitchStatementSyntax node, SemanticModel? semanticModel) =>
+        !CanFlatten(node) || (semanticModel != null && SwitchGoverningType.IsNullable(node, semanticModel));
+
     /// <summary>Flattens <paramref name="node"/> into the statements of a block.</summary>
     /// <param name="node">The switch statement, whose labels <see cref="CanFlatten"/> accepts.</param>
     /// <param name="id">A number that makes the labels and the temporary of this switch unique in the body.</param>

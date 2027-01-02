@@ -2,6 +2,8 @@
 using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Ir;
 using Kassyi.Curius.Compiler.Ir.Building;
+using Kassyi.Curius.Compiler.Ir.Splitting;
+using Kassyi.Curius.Compiler.Lowering;
 using Kassyi.Curius.Compiler.Semantics;
 
 namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
@@ -123,6 +125,7 @@ internal static class IrCoverageInputs
             {
                 if (model.GetDeclaredSymbol(declaration) is { } symbol && GpuExecutionSpace.IsGpuFunction(symbol) &&
                     !IsUnlowerableGenericDeclaration(symbol, compilation) &&
+                    !IsRefusedDiagnosticsCase(declaration, model, symbol) &&
                     declaration.GetBodyNode() is { } body &&
                     IrBuilder.TryBuild(symbol, compilation, CancellationToken.None) is { } method)
                 {
@@ -138,6 +141,35 @@ internal static class IrCoverageInputs
     /// </summary>
     public static bool IsUnlowerableGenericDeclaration(IMethodSymbol symbol, Compilation compilation) =>
         symbol.IsGenericMethod && SuspensionAnalysis.RequiresStateMachine(symbol, compilation);
+
+    /// <summary>
+    /// Whether <paramref name="method"/> is a test case of a diagnostic whose <c>using</c> the lowering refuses
+    /// (CURI0003, UsingDiagnosticsTests), so that it has no output. Only the files under <c>Diagnostics/</c> are asked:
+    /// a refused <c>using</c> in any other file fails the test that lowers it.
+    /// </summary>
+    public static bool IsRefusedDiagnosticsCase(MethodDeclarationSyntax method, SemanticModel model,
+        IMethodSymbol symbol)
+    {
+        if (Path.GetFileName(Path.GetDirectoryName(method.SyntaxTree.FilePath)) != "Diagnostics")
+        {
+            return false;
+        }
+
+        UsingSplitDecision? usings = null;
+        foreach (var node in method.DescendantNodes())
+        {
+            if (node is UsingStatementSyntax @using)
+            {
+                usings ??= AstLoweringPipeline.DecideUsings(method, model, symbol, IrSpillForm.Frame);
+                if (usings.IsLeft(@using))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// The bodies of the members of the structs that Curius emits for the device, declared in <paramref name="trees"/>:

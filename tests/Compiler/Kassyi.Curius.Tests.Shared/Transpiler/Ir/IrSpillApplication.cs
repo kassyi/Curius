@@ -168,14 +168,17 @@ internal sealed class IrSpillApplication
             }
 
             Interlocked.Increment(ref _comparedUnchanged);
-            if (!groupsWithIr.TryGetValue(source, out var other) ||
+            var other = groupsWithIr.GetValueOrDefault(source, []);
+            if (other.Count == 0 ||
                 !SyntaxFactory.AreEquivalent(
                     IrSpillTrace.RenumberTemporaries(SyntaxFactory.Block(statements)),
                     IrSpillTrace.RenumberTemporaries(SyntaxFactory.Block(other)),
                     topLevel: false))
             {
                 _failures.Add($"{where}: {IrSpillTrace.Squeeze(text.ToString(source))}\n" +
-                              "    left to the syntax passes, but not what they make of it alone");
+                              "    left to the syntax passes, but not what they make of it alone\n" +
+                              $"    with the IR: {IrSpillTrace.Squeeze(SyntaxFactory.Block(other).ToString())}\n" +
+                              $"    without it:  {IrSpillTrace.Squeeze(SyntaxFactory.Block(statements).ToString())}");
             }
         }
     }
@@ -199,7 +202,8 @@ internal sealed class IrSpillApplication
             var run = new List<StatementSyntax>();
             foreach (var statement in list)
             {
-                if (statement.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind))
+                if (statement.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind) ||
+                    IsScopeOfWrittenUsing(statement))
                 {
                     continue;
                 }
@@ -224,6 +228,11 @@ internal sealed class IrSpillApplication
 
         return groups;
     }
+
+    // { T q; <temporaries> using (...) S }: the block that the IR writes for the variables of a using statement
+    private static bool IsScopeOfWrittenUsing(StatementSyntax statement) =>
+        statement is BlockSyntax { Statements: [var first, ..] } && OriginalSpan(statement) is null &&
+        first.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind);
 
     private static TextSpan? OriginalSpan(SyntaxNode node)
     {
@@ -251,7 +260,8 @@ internal sealed class IrSpillApplication
         var irLowered = new IrSplitLoweringPass(bodyModel, symbol, body, names).Rewrite(prepared);
         var unmarked = new MarkRemover().Visit(irLowered) as BlockSyntax ??
                        throw new InvalidOperationException("The marks were removed with the block.");
-        var conditionalsLowered = new ConditionalEvaluationRewriter(names, bodyModel).Rewrite(unmarked);
+        var conditionalsLowered = new ConditionalEvaluationRewriter(names, bodyModel)
+            .Rewrite(new UsingDeclaratorSplitter().Rewrite(unmarked));
         var hoisted = new WarpInstructionRewriter(bodyModel, names).Rewrite(conditionalsLowered);
         if (!SyntaxFactory.AreEquivalent(hoisted, withIr, topLevel: false))
         {

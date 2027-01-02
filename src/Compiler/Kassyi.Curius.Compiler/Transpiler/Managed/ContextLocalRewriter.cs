@@ -271,7 +271,7 @@ internal sealed class ContextLocalRewriter : CSharpSyntaxRewriter
         }
 
         SimpleNameSyntax name = _renamedLocals.TryGetValue(key, out var renamed)
-            ? SyntaxFactory.IdentifierName(renamed)
+            ? SyntaxFactory.IdentifierName(renamed).WithOriginalSpanFrom(memberAccess.Name)
             : memberAccess.Name;
         return _resumeLocals.Contains(key)
             ? name.WithTriviaFrom(memberAccess)

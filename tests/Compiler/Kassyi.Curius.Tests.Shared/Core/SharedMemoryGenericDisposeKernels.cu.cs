@@ -137,6 +137,43 @@ public static partial class SharedMemoryGenericDisposeKernels
         }
     }
 
+    [GpuDeviceFunction]
+    private static int WaitWith(int lane)
+    {
+        Gpu.SyncThreads();
+        return lane;
+    }
+
+    // The first variable of each using is open across a barrier
+    [GpuKernel]
+    public static void HeldAcrossSplitKernel(int[] output, int[] other)
+    {
+        int lane = ThreadIndex.X;
+        using (SharedGenericResource<byte> use1 = new SharedGenericResource<byte>
+               {
+                   Lane = lane, Write = 100 + lane, Output = output
+               },
+               later1 = new SharedGenericResource<byte> { Lane = WaitWith(lane), Write = 0, Output = output })
+        {
+        }
+
+        using (SharedGenericResource<short> use2 = new SharedGenericResource<short>
+               {
+                   Lane = lane, Write = 200 + lane, Output = other
+               },
+               later2 = new SharedGenericResource<short> { Lane = WaitWith(lane), Write = 0, Output = other })
+        {
+        }
+
+        using (SharedGenericResource<byte> use3 = new SharedGenericResource<byte>
+               {
+                   Lane = lane, Write = 0, Output = output
+               },
+               later3 = new SharedGenericResource<byte> { Lane = WaitWith(lane), Write = 0, Output = output })
+        {
+        }
+    }
+
     // A using statement of a value without a name
     [GpuKernel]
     public static void ExpressionKernel(int[] output, int[] other)
