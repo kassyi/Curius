@@ -536,7 +536,7 @@ function readBodyFile(full) {
 }
 
 // The flags that take a text in other commands (-m of git commit, --comment of gh pr close) but none in this one
-const switchesOfGhPr = { review: ['--comment', '-c'], merge: ['-m'] };
+const switchesOfGhPr = new Map([['review', ['--comment', '-c']], ['merge', ['-m']]]);
 
 // The files the gh issue / pr and git commands of a command line read a message or body from (--body-file, --file, -F),
 // each read from the directory its command runs in (after cd and git -C). "-" is standard input.
@@ -553,7 +553,7 @@ function referencedFiles(command, dialect, cwd) {
             ? words.some(w => ['commit', 'commit-tree', 'tag', 'merge'].includes(w))
             : ['issue', 'pr'].includes(ghArguments(words)[0]);
         if (!reads) return null;
-        const switches = isGit ? [] : switchesOfGhPr[ghArguments(words)[1]] || [];
+        const switches = isGit ? [] : switchesOfGhPr.get(ghArguments(words)[1]) || [];
         let dir = startDir;
         for (let i = 1; i < words.length; i++) {
             const w = words[i];
@@ -817,6 +817,9 @@ function selfTest() {
                     assert.match(output.permissionDecisionReason || '', /does not exist/, command);
                 }
             }
+            // a word that every plain object has is no subcommand with switches
+            const odd = hook('gh pr constructor 1 -m x; gh issue comment 1 -F tmp/body.md') || {};
+            assert.match((odd.hookSpecificOutput || {}).permissionDecisionReason || '', /does not exist/);
             // the text of a closing comment is no flag
             assert.doesNotMatch(context('gh pr close 1 --comment "-F" tmp/none.md'), /was not read/);
         });
