@@ -462,11 +462,13 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cpu", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cpu", 9, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
-    [InlineData("Cpu", 10, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cpu", 10, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cpu", 11, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cuda", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cuda", 9, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
-    [InlineData("Cuda", 10, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cuda", 10, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cuda", 11, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task ImportedSuspendingFunction_RecordOfThePreviousFormat_ReportsCuri0089(
         string dialect,
@@ -1487,10 +1489,12 @@ public class CrossAssemblyDiagnosticsTests
     // #694: a record of the current format that says the function reaches a grid barrier is reported at the call; a
     // record of another format is not read for the answer (CURI0089 says so), so the call is not guessed to reach one
     [Theory]
-    [InlineData("Cpu", 10, 1)]
+    [InlineData("Cpu", 11, 1)]
+    [InlineData("Cpu", 10, 0)]
     [InlineData("Cpu", 9, 0)]
     [InlineData("Cpu", 8, 0)]
-    [InlineData("Cuda", 10, 1)]
+    [InlineData("Cuda", 11, 1)]
+    [InlineData("Cuda", 10, 0)]
     [InlineData("Cuda", 9, 0)]
     [InlineData("Cuda", 8, 0)]
     [InlineData("Cpu", 7, 0)]

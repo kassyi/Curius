@@ -7725,6 +7725,54 @@
     "IrPropertyReference/CheckedArrayLength": {unobservable: 1}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 6}
+"Differential/ConstantConversionOrderKernels.cu.cs":
+  "ConstantConversionOrderKernels.Address":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantConversionOrderKernels.ConstantConversionKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "ConstantConversionOrderKernels.ConstantConversionWithActiveMaskKernel":
+    "IrAssignment/Element": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4, unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ConstantConversionOrderKernels.Join":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantConversionOrderKernels.JoinIn":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ConstantConversionOrderKernels.JoinLast":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantConversionOrderKernels.JoinNull":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantConversionOrderKernels.JoinNullable":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ConstantConversionOrderKernels.JoinThree":
+    "IrBinary/Helper": {matched: 4}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ConstantConversionOrderKernels.Write":
+    "IrConstant/Literal": {matched: 1}
 "Differential/ConstantStringIndexDifferentialKernels.cu.cs":
   "ConstantStringIndexDifferentialKernels.ConstantIndexOutsideKernel":
     "IrAssignment/Element": {matched: 2, unobservable: 2}
@@ -24645,7 +24693,7 @@
     "IrBinary/Plain": {unobservable: 3}
     "IrConstant/Literal": {matched: 2}
     "IrConstant/Value": {matched: 2}
-    "IrElementReference/NullChecked": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
     "IrFieldReference/Field": {matched: 5}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 2}
@@ -24678,7 +24726,7 @@
     "IrBinary/Plain": {unobservable: 3}
     "IrConstant/Literal": {matched: 2}
     "IrConstant/Value": {matched: 2}
-    "IrElementReference/NullChecked": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
     "IrFieldReference/Field": {matched: 5}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 2}

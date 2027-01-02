@@ -771,6 +771,22 @@
 - {file: "Differential/ConditionalAccessTwinSecondKernels.cu.cs", method: "TwinBExtensions.TwinSum", reason: "None", count: 1}
 - {file: "Differential/ConditionalSplitArrayDifferentialKernels.cu.cs", method: "ConditionalSplitArrayDifferentialKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/ConditionalSplitArrayDifferentialKernels.cu.cs", method: "ConditionalSplitArrayDifferentialKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.Address", reason: "SharedMemoryLocal", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.Join", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.Join", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinIn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinIn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinLast", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinLast", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinNull", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinNull", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinNullable", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinNullable", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinNullable", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinThree", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.JoinThree", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.Start", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/ConstantConversionOrderKernels.cu.cs", method: "ConstantConversionOrderKernels.Write", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Differential/CrossAssemblyOrderKernels.cu.cs", method: "CrossAssemblyOrderKernels.Two", reason: "None", count: 1}
 - {file: "Differential/CrossFileIteratorLibrary.cu.cs", method: "CrossFileIteratorLibrary.H", reason: "None", count: 1}
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.AddOmittedIn", reason: "None", count: 1}
