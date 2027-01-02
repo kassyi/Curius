@@ -115,6 +115,7 @@ internal sealed unsafe class HostDivstepSubtree : IDisposable
 
         _subtreeSteps = subtreeSteps;
         _leafSteps = leafSteps;
+        Layout = layout;
         var depths = BitOperations.Log2((uint)(subtreeSteps / leafSteps));
         var poolSize = layout.PoolProcessors.Length;
         var rootWords = subtreeSteps / 64 + 1;
@@ -223,6 +224,16 @@ internal sealed unsafe class HostDivstepSubtree : IDisposable
 
     /// <summary>Gets the 64-bit words a matrix entry takes: <c>S / 64 + 1</c>.</summary>
     public int EntryWords => _subtreeSteps / 64 + 1;
+
+    /// <summary>Gets the steps <c>S</c> of one run.</summary>
+    internal int SubtreeSteps => _subtreeSteps;
+
+    /// <summary>Gets the steps <c>L</c> of one leaf.</summary>
+    internal int LeafSteps => _leafSteps;
+
+    /// <summary>Gets the layout the threads were placed by; a block driver pins its own thread to its caller
+    /// processor, so that two layouts never put two threads on one processor.</summary>
+    internal HostCoreLayout Layout { get; }
 
     /// <summary>
     /// Runs the divsteps from <paramref name="delta"/> and the windows <paramref name="f"/> and
