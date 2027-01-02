@@ -252,7 +252,7 @@ function gitCommitTarget(list, cwd, r) {
     for (; i < list.length; i++) {
         const option = r.argumentText(list[i]);
         if (option === '-C' && i + 1 < list.length) {
-            dir = path.resolve(dir, r.argumentText(list[++i]));
+            dir = r.resolvePath(dir, r.argumentText(list[++i]));
         } else if (['-c', '--git-dir', '--work-tree', '--namespace', '--exec-path'].includes(option)) {
             i++;
         } else if (!option.startsWith('-')) {
@@ -323,7 +323,7 @@ function gitCommitTarget(list, cwd, r) {
             return unread();
         }
         // git reads -F <file> after it has moved to the -C directory
-        const fullPath = path.resolve(dir, name);
+        const fullPath = r.resolvePath(dir, name);
         try {
             text = fs.readFileSync(fullPath, 'utf8');
         } catch {
@@ -382,7 +382,7 @@ function hookTargets(command, kind, cwd) {
             if (shellIndex > 0 && shellIndex < list.length) {
                 pending.push({ text: r.argumentText(list[shellIndex]), dir });
             } else if (name === 'cd' && list.length === 2) {
-                dir = path.resolve(dir, r.argumentText(list[1]));
+                dir = r.resolvePath(dir, r.argumentText(list[1]));
             } else if (list.length > 0) {
                 const target =
                     name === 'git' ? gitCommitTarget(list, dir, r) : name === 'gh' ? ghPrTitle(list, r) : null;
@@ -722,6 +722,12 @@ function selfTest() {
     // A message file for the -F cases; the payload's cwd points at it
     const messageDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'check-commit-messages-'));
     fs.writeFileSync(path.join(messageDir, 'wip.txt'), 'wip\n');
+    const gitBashDirs =
+        process.platform !== 'win32'
+            ? [messageDir]
+            : [String.prototype.toLowerCase, String.prototype.toUpperCase].map((spell) =>
+                  messageDir.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, drive) => '/' + spell.call(drive)),
+              );
     const hookCases = [
         [
             { tool_input: { command: 'git commit -m "test: keep the line of the in overload case"' } },
@@ -756,6 +762,16 @@ function selfTest() {
         [{ tool_input: { command: '(git commit -m "wip")' } }, true],
         // the ) that closes the group is not part of the file name
         [{ tool_input: { command: '(git commit -F wip.txt)' }, cwd: messageDir }, true],
+        // Git Bash turns /c/x into C:/x before git runs; PowerShell does not
+        ...gitBashDirs.flatMap((dir) => [
+            [{ tool_input: { command: 'cd ' + dir + ' && git commit -F wip.txt' } }, true],
+            [{ tool_input: { command: 'git -C ' + dir + ' commit -F wip.txt' } }, true],
+            [{ tool_input: { command: 'git commit -F ' + dir + '/wip.txt' } }, true],
+            [
+                { tool_name: 'PowerShell', tool_input: { command: 'cd ' + dir + ' && git commit -F wip.txt' } },
+                process.platform !== 'win32',
+            ],
+        ]),
         [{ tool_input: { command: 'bash -c "git commit -m wip"' } }, true],
         // Text that only names a command is data
         [{ tool_input: { command: 'echo "git commit -m wip"' } }, false],

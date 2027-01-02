@@ -27,7 +27,8 @@ public static class MemoryBudget
 
     /// <summary>
     /// The environment variable naming a directory to which each test host appends its peaks when its final check runs
-    /// (<c>&lt;assembly&gt;.tsv</c>), used to measure the budgets.
+    /// (<c>&lt;assembly&gt;.tsv</c>), used to measure the budgets, and its GC settings with the memory allocated per
+    /// collection (<c>&lt;assembly&gt;.gc.tsv</c>, <see cref="GcActivity"/>).
     /// </summary>
     public const string ReportVariable = "CURIUS_TEST_MEMORY_REPORT";
 
@@ -289,5 +290,8 @@ public static class MemoryBudget
         }
 
         File.AppendAllText(Path.Combine(directory, s_assemblyName + ".collections.tsv"), collections.ToString());
+
+        // <dir>/<assembly>.gc.tsv: the GC settings of the host and how much it allocated per collection (GcActivity)
+        GcActivity.ReadCurrent().AppendTo(directory, s_assemblyName);
     }
 }

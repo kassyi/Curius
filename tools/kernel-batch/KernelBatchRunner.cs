@@ -268,6 +268,13 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
             string output = Build(sources.Project, kernels, out bool succeeded, out string log);
             if (succeeded)
             {
+                // Each kernel would run on the managed path alone, which compares nothing
+                if (!sources.Project.HasNativeKernels())
+                {
+                    throw new KernelBatchAbortException(
+                        $"The build skipped the native kernels, most likely for want of a C++ compiler; see {log}");
+                }
+
                 RunProcesses(sources.Project, kernels);
                 return;
             }

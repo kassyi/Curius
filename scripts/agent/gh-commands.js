@@ -6,7 +6,6 @@
 //
 // Usage: require('./gh-commands.js').firstGhProblem(command, dialect, check, cwd)
 
-const path = require('path');
 const shellReader = require('./check-queued-command/shell-reader.js');
 
 // The bodies of the backtick substitutions of a bash segment (outside single quotes, also inside double quotes).
@@ -44,7 +43,8 @@ function wrapperDialect(name) {
 // The first problem `visit` finds in the commands of a command line, else null. The command line is read by the shell
 // reader of check-queued-command (continued lines, heredoc bodies and redirections) in the dialect of its tool; command
 // substitutions (url=$(gh issue create ...)) and the command string of a shell wrapper (bash -c "...") are read too.
-// `visit` gets the words of one command and the directory it runs in (after `cd <dir> &&`). The directory is scoped: a
+// `visit` gets the words of one command, the directory it runs in (after `cd <dir> &&`) and the reader of its dialect,
+// whose resolvePath gives the full path of a file argument. The directory is scoped: a
 // substitution, a wrapper's command and a bash `( ... )` group start from the directory they begin in, and a cd inside
 // them is dropped when they end. The substitutions of a segment run before it, so a `cd "$(gh issue create ...)"` is
 // read too.
@@ -73,9 +73,9 @@ function firstCommandProblem(command, dialect, visit, cwd = '.') {
             if (problem !== null) return problem;
         }
         if (name === 'cd' && raw.length === 2) {
-            dir = path.resolve(dir, reader.argumentText(raw[1]));
+            dir = reader.resolvePath(dir, reader.argumentText(raw[1]));
         } else {
-            const problem = visit(raw.map(word => reader.argumentText(word)), dir);
+            const problem = visit(raw.map(word => reader.argumentText(word)), dir, reader);
             if (problem !== null) return problem;
         }
         for (let k = 0; k < edges.closes && groups.length > 0; k++) dir = groups.pop();
@@ -86,6 +86,11 @@ function firstCommandProblem(command, dialect, visit, cwd = '.') {
 // The body of a bash heredoc with a quoted delimiter (<<'EOF', <<\EOF), up to the line that is the delimiter alone:
 // text, also inside "$(cat <<'EOF' ... )"
 const quotedHeredoc = /(<<-?[ \t]*(?:(['"])([\w-]+)\2|\\([\w-]+))[^\n]*\n)[\s\S]*?(^\t*(?:\3\4)\r?$)/gm;
+// A command line without the bodies of its quoted heredocs (text that may quote a command).
+function withoutQuotedHeredocs(command, dialect) {
+    return dialect === 'bash' ? command.replace(quotedHeredoc, '$1$5') : command;
+}
+
 // Programs that print or search their arguments, so a gh command among them does not run
 const textPrograms = /^(?:echo|printf|grep|rg|select-string|write-output|write-host)$/;
 // Programs that run the rest of their words as one command line
@@ -141,8 +146,8 @@ function firstGhProblem(command, dialect, check, cwd = '.') {
         }
         return null;
     };
-    const source = dialect === 'bash' ? command.replace(quotedHeredoc, '$1$5') : command;
+    const source = withoutQuotedHeredocs(command, dialect);
     return firstCommandProblem(source, dialect, visit(shellReader.createReader(dialect)), cwd);
 }
 
-module.exports = { firstCommandProblem, firstGhProblem, ghArguments };
+module.exports = { firstCommandProblem, firstGhProblem, ghArguments, withoutQuotedHeredocs };

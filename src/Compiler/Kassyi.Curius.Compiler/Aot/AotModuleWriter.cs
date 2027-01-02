@@ -24,10 +24,16 @@ internal static class AotModuleWriter
             return;
         }
 
+        // Reports colliding error sites also where no file is written
+        var symbolSites = CollectSymbolSites(context, kernelMethods);
+        if (!AotArtifactWriter.WritesFiles(in target, config))
+        {
+            return;
+        }
+
         var isCuda = config.IsCuda;
         var distinctDeviceMethods = NativeModuleAssembler.GetDistinctDeviceMethods(deviceMethods);
         var commonDeviceSource = imports.Source + NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, isCuda);
-        var symbolSites = CollectSymbolSites(context, kernelMethods);
         var kernelSources = CollectKernelSources(kernelMethods, isCuda, out var kernelItems);
         var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config, kernelMethods);
         // The headers a module needs are chosen from its device code and its kernels
