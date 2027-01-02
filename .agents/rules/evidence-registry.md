@@ -1,7 +1,7 @@
 ---
 trigger: model_decision
-description: Read before putting a folder into tmp/evidence/, or before listing, discarding or emptying evidence there - the register command, the discard conditions, the approvals each step needs.
-paths: "scripts/agent/evidence.js, tmp/evidence/**"
+description: Read before putting a folder into tmp/evidence/, before listing, discarding or emptying evidence there, or before saving a version of an IR design or looking one up - the register command, the discard conditions, the approvals each step needs, the folder of the IR designs.
+paths: "scripts/agent/evidence.js, scripts/agent/ir-designs.js, tmp/evidence/**"
 ---
 
 # Registering and discarding evidence
@@ -19,3 +19,20 @@ What counts as evidence and where it goes is in [tmp-policy.md](tmp-policy.md).
   `trash --empty <id> --include-unique <code>` needs one more, on the files that `trash` names with that code.
 - A PreToolUse hook (`check-evidence-delete.js`) denies `rm` and moves in the evidence folder and edits of `index.json`
   and `INDEX.md`. It cannot see into a script file: never delete evidence from a script of your own.
+
+## IR designs
+
+`tmp/evidence/ir-designs/README.md` is the entry page of every design of the IR: its latest version and state, the chat
+that works on it, why it has its form, and what it depends on. Start there to find a design.
+
+- Write only `<name>/design.yaml` (and `index.yaml`, the words of the page). `README.md` is generated: never edit it. A
+  saved version `v<n>/` never changes; add probes and logs that come later to its `records/`.
+- On the day the text of a design changes, and before the chat is handed over, save it:
+  `node scripts/agent/ir-designs.js save <name> --state <state>`. It gives the next version number. Use that number in
+  the text too, so that a design has one number only.
+- When a state changes, edit `state` and run `build`. When an option is rejected, add one `history` entry with the
+  counterexample or the measurement that rejected it.
+- `check` lists the designs whose text is not saved. The manager runs it once a day and tells the chat of each.
+- A new design: `new <name>`, a name that says what it is about, never a letter or a number.
+- Former letters, version numbers and `tmp/` paths are internal. Never write them in a pull request, an issue, a commit, a
+  branch name or code: give the issue number with its title, or say what the code does.
