@@ -329,6 +329,12 @@ function refuseLinks(full, shown) {
     if (stat.isDirectory()) for (const entry of fs.readdirSync(full)) refuseLinks(path.join(full, entry), `${shown}/${entry}`);
 }
 
+// A junction can lead out of the workspace to evidence that no agent may read.
+function refuseSealed(source) {
+    if (/heldout/i.test(fs.realpathSync(source))) throw new Error(`${source} leads to sealed evidence; it is not copied`);
+    return true;
+}
+
 // The text of design.yaml with the new version at the top of its list, in the indentation of that list.
 function addVersion(name, text, version) {
     const heads = [...text.matchAll(/^versions:[ \t]*(\[\])?[ \t]*(?=\r?$)/gm)];
@@ -370,7 +376,7 @@ function save(context, name, state, note) {
     let placed = temporary;
     try {
         for (const part of parts) {
-            fs.cpSync(path.join(from, part), path.join(temporary, part), { recursive: true });
+            fs.cpSync(path.join(from, part), path.join(temporary, part), { recursive: true, filter: refuseSealed });
             refuseLinks(path.join(temporary, part), part);
         }
         for (const part of new Set([...body, entry])) {
@@ -385,6 +391,7 @@ function save(context, name, state, note) {
         if (!isDeepStrictEqual({ ...others, versions: older }, design) || !isDeepStrictEqual(added, JSON.parse(JSON.stringify(version)))) {
             throw new Error(`${name}/design.yaml: the version could not be added below "versions:"; nothing saved`);
         }
+        if (!fs.readFileSync(file).equals(bytes)) throw new Error(`${name}/design.yaml changed during the save; run save again`);
         context.rename(temporary, target);
         placed = target;
         context.rename(newFile, file);
@@ -406,8 +413,10 @@ function save(context, name, state, note) {
 function unlisted(context, { index, designs }) {
     const listed = new Set([...index.related, ...designs.flatMap(design => design.versions)].map(entry => entry.folder));
     const names = new Set(designs.map(design => design.folder));
-    const folders = fs.readdirSync(context.root, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+    const folders = fs.readdirSync(context.root, { withFileTypes: true }).filter(entry => entry.isDirectory() && !/\.tmp$/.test(entry.name))
+        .map(entry => entry.name);
     return [
+        ...fs.readdirSync(context.root).filter(name => /\.tmp$/.test(name)).map(name => `${name}: left by a run that was stopped`),
         ...folders.filter(name => !names.has(name) && !listed.has(`${folderName}/${name}`))
             .map(name => `${name}: has no design.yaml, and index.yaml does not list it under "related"`),
         ...designs.flatMap(({ folder }) => fs.readdirSync(path.join(context.root, folder))

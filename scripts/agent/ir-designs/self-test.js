@@ -167,7 +167,9 @@ function run(designs) {
         },
         'save leaves everything as it was when the new design.yaml would be wrong': () => {
             const listed = good.replace(/versions:\n(?: .*\n)+/, 'versions:\n  [{ name: a, date: 2027-01-01, state: draft, folder: old/v19, entry: design.md }]\n');
-            for (const [text, note, message] of [[good, '', /"note" must be a text/], [listed, 'x', /design\.yaml/],
+            // Valid YAML in which the only line that reads "versions:" belongs to a text
+            const quoted = listed.replace('versions:\n  [', 'versions: [').replace(/^decides: .*$/m, "decides: 'to use\nversions:\n  below'");
+            for (const [text, note, message] of [[quoted, 'x', /could not be added/], [good, '', /"note" must be a text/], [listed, 'x', /design\.yaml/],
                 [good.replace('entry: packet/design.md', 'entry: packet'), 'x', /packet is not a file/],
                 [Buffer.from(good.replace('that must', 'caf\xe9'), 'latin1'), 'x', /not UTF-8/]]) {
                 const t = setup(text);
@@ -213,6 +215,31 @@ function run(designs) {
             }
             assert.deepStrictEqual(t.names(), ['design.yaml']);
         },
+        'save keeps an edit that another chat makes meanwhile': () => {
+            const t = setup();
+            t.work('work/design.md', 'text 20');
+            const edited = good.replace('sugar', 'another reason');
+            const copy = fs.cpSync;
+            fs.cpSync = (...call) => {
+                copy(...call);
+                t.write(yaml, edited);
+            };
+            try {
+                assert.throws(() => t.call('save', 'deconstruction', '--state', 'draft'), /changed during the save/);
+            } finally {
+                fs.cpSync = copy;
+            }
+            assert.strictEqual(t.read(yaml), edited);
+            assert.deepStrictEqual(t.names(), ['design.yaml']);
+        },
+        'save does not follow a junction to sealed evidence': () => {
+            const t = setup();
+            t.work('work/design.md', 'text 20');
+            t.work('heldout/secret.md', 'sealed');
+            fs.symlinkSync(path.join(t.context.workspace, 'heldout'), path.join(t.context.workspace, 'work/packet/deep'), 'junction');
+            assert.throws(() => t.call('save', 'deconstruction', '--state', 'draft'), /sealed evidence/);
+            assert.deepStrictEqual(t.names(), ['design.yaml']);
+        },
         'save refuses a symbolic link, also one deep in a folder': () => {
             for (const name of ['design.md', 'packet/deep.md']) {
                 const t = setup();
@@ -249,6 +276,7 @@ function run(designs) {
                 .replace(/versions:\n(?: .*\n)+/, 'versions: []\n'));
             t.write('fourth/design.yml', good);
             t.write('deconstruction/v20/design.md', 'x');
+            t.write('README.md.7.tmp', 'x');
             t.write('deconstruction/v21.7.tmp/design.md', 'x');
             t.work('other/packet/design.md', 'generated');
             t.call('build');
@@ -256,7 +284,7 @@ function run(designs) {
             assert.strictEqual(t.call('check'), 1);
             for (const part of ['second: other/design.md does not exist', 'third: no version, and mistyped does not exist',
                 'fourth: has no design.yaml', 'deconstruction/v20: design.yaml does not list it', 'deconstruction/v21.7.tmp: ',
-                'not saved: packet/design.md (chat one); the next version is v21', '3 designs, 6 problems']) {
+                'not saved: packet/design.md (chat one); the next version is v21', 'README.md.7.tmp: left by', '3 designs, 7 problems']) {
                 assert(t.output.some(line => line.includes(part)), `${part}\n${t.output.join('\n')}`);
             }
         },

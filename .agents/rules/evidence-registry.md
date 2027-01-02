@@ -27,7 +27,8 @@ that works on it, why it has its form, and what it depends on. Start there to fi
 
 - Write only `<name>/design.yaml` (and `index.yaml`, the words of the page). `README.md` is generated: never edit it. The
   chats share these files: changing them so is allowed in spite of [tmp-policy.md](tmp-policy.md) §2.
-- The files of a saved version `v<n>/` never change. Probes and logs that come later are added to its `records/`.
+- The files of a saved version `v<n>/` never change. Never make `v<n>/` yourself: `save` would take the number for used.
+  Add probes and logs to its `records/` after the save.
 - On the day the text of a design changes, and before the chat is handed over, save it:
   `node scripts/agent/ir-designs.js save <name> --state <state>`. Before that, write the number of the new version into
   the text, so that a design has one number only: `check` shows it once the text has changed.
