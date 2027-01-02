@@ -37,6 +37,23 @@ internal static class StateMachineKeeping
     }
 
     /// <summary>
+    /// Whether <paramref name="root"/>, or a device function it reaches, holds a <c>using</c> that the state machine is
+    /// not known to run in the C# order: stacks are the better choice, and the state machine is no error.
+    /// </summary>
+    public static bool PrefersStacks(GpuMember root)
+    {
+        foreach (var member in KernelCallClosure.Of(root, root.Model.Compilation))
+        {
+            if (!GetLoweredAnswer(member).IsUsingOrderProven)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Those of <paramref name="root"/> and what it reaches whose own body holds a form that the state machine cannot
     /// keep; empty when <see cref="Keeps"/>.
     /// </summary>
@@ -156,9 +173,9 @@ internal static class StateMachineKeeping
         // A body that cannot be lowered has no state machine to keep it; the generator reports the exception itself
         // for the same method (CURI0048)
         var answer = !TryLower(member, out var lowered)
-            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true)
+            ? new LoweredAnswer(HasForm: true, LeavesSplitPointUnsplit: true, IsUsingOrderProven: true)
             : lowered is null
-                ? default
+                ? new LoweredAnswer(HasForm: false, LeavesSplitPointUnsplit: false, IsUsingOrderProven: true)
                 : Answer(lowered, member.Model);
         cache.TryAdd(key, answer);
         return answer;
@@ -196,8 +213,10 @@ internal static class StateMachineKeeping
     }
 
     private static LoweredAnswer Answer(LoweredStateMachine lowered, SemanticModel model) =>
-        new(!StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty, !lowered.UnsplitPoints.IsEmpty);
+        new(!StateMachineOnlyFormFinder.FindAfterLowering(lowered, model).IsEmpty, !lowered.UnsplitPoints.IsEmpty,
+            lowered.IsUsingOrderProven);
 
-    // What the lowered body of one method answers: a form is found in it, and a split point is left unsplit in it
-    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit);
+    // What the lowered body of one method answers: a form is found in it, a split point is left unsplit in it, and its
+    // usings are known to run in the C# order
+    private readonly record struct LoweredAnswer(bool HasForm, bool LeavesSplitPointUnsplit, bool IsUsingOrderProven);
 }

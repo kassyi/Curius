@@ -95,10 +95,10 @@ public class CpuModelFallbackDiagnosticsTests
     // The libraries that build without an error. For CUDA: each form without a kernel, with one that asks for no model
     // and with one that asks for the state machine. For the CPU: the forms that are not reported where no kernel reaches
     // them
-    public static TheoryData<string, string, string> UnsplitForms()
+    public static TheoryData<string, string, string> ScopeForms()
     {
         var data = new TheoryData<string, string, string>();
-        foreach (var form in s_unsplitForms.Keys)
+        foreach (var form in s_scopeForms.Keys)
         {
             var isGrid = IsGrid(form);
             data.Add("Cuda", form, "");
@@ -168,18 +168,19 @@ public class CpuModelFallbackDiagnosticsTests
     // its record, whatever model a kernel of the library asks for: another assembly would run past the barrier in
     // silence. A CUDA build reports none, and a CPU build no SyncGrid in a function that no kernel reaches.
     // A consumer has no stacks for the warp collectives, which need no block barrier, nor for the cooperative kernel of
-    // a SyncGrid, and reports the use (CURI0089)
-    // mutant: asking the findings instead of the split points fails each form but LabeledUsing; not asking for the split
-    // points fails LabeledUsing under the StateMachine kernel too; asking only in a CUDA build fails SyncGrid for Cpu
+    // a SyncGrid, and reports the use (CURI0089). The scope of a using without a label is split, so its record offers the
+    // state machine
+    // mutant: asking the findings instead of the split points fails the fixed forms; not asking for the split points
+    // fails LabeledUsing; asking only in a CUDA build fails SyncGrid for Cpu
     [Theory]
-    [MemberData(nameof(UnsplitForms))]
+    [MemberData(nameof(ScopeForms))]
     [Scenario(TestScenario.SadPath)]
-    public async Task ExportRecord_SplitPointLeftUnsplitWithoutAReport_IsStackOnlyWhateverTheKernelAsksFor(
+    public async Task ExportRecord_SplitPointInAScope_IsStackOnlyWhereTheStateMachineLeavesItUnsplit(
         string dialect,
         string form,
         string kernel)
     {
-        var source = UnsplitSource(s_unsplitForms[form], kernel);
+        var source = ScopeSource(s_scopeForms[form], kernel);
         var options = Options("", "");
 
         var library = DeviceLibraryBuilder.BuildForDialect("ModelLib", dialect, options, source);
@@ -187,7 +188,8 @@ public class CpuModelFallbackDiagnosticsTests
         var build = await KernelDiagnostics.RunCompilationAsync(
             RoslynTestUtility.CreateCompilation(source), dialect, options);
         Assert.Empty(build.Analyzer.Concat(build.Generator).Where(static d => d.Severity == DiagnosticSeverity.Error));
-        Assert.Equal((true, true, false),
+        var isUnsplit = form == "LabeledUsing" || !form.Contains("Using", StringComparison.Ordinal);
+        Assert.Equal((isUnsplit, isUnsplit, false),
             (IsStackOnly(library, "Held"), IsStackOnly(library, "CallsHeld"), IsStackOnly(library, "Kept")));
 
         var consumer = DeviceLibraryBuilder.CreateConsumer($$"""
@@ -203,7 +205,7 @@ public class CpuModelFallbackDiagnosticsTests
             }
             """, library);
         var use = await KernelDiagnostics.RunCompilationAsync(consumer, "Cpu", options);
-        Assert.Equal(form == "LabeledUsing" ? [] : [CuriusDiagnostics.DeviceExportUnusable.Id],
+        Assert.Equal(isUnsplit && form != "LabeledUsing" ? [CuriusDiagnostics.DeviceExportUnusable.Id] : [],
             use.Analyzer.Concat(use.Generator)
                 .Where(static d => d.Severity == DiagnosticSeverity.Error)
                 .Select(static d => d.Id));
@@ -426,8 +428,9 @@ public class CpuModelFallbackDiagnosticsTests
         }
         """;
 
-    // The body of Held for each split point that the state machine leaves in a statement it does not split
-    private static readonly Dictionary<string, string> s_unsplitForms = new()
+    // The body of Held for each split point in the scope of a fixed statement, which the state machine leaves unsplit,
+    // or of a using, which it splits unless the declaration has a label
+    private static readonly Dictionary<string, string> s_scopeForms = new()
     {
         ["ShuffleInFixed"] = "fixed (int* p = data) { p[t] = t + 5; return Warp.ShuffleXorSync(0xFFFFFFFFu, p[t], 1); }",
         ["ShuffleInUsing"] =
@@ -442,7 +445,7 @@ public class CpuModelFallbackDiagnosticsTests
 
     private static bool IsGrid(string form) => form.StartsWith("Grid", StringComparison.Ordinal);
 
-    private static string UnsplitSource(string held, string attribute) => $$"""
+    private static string ScopeSource(string held, string attribute) => $$"""
         using System;
         using Kassyi.Curius.Core;
 

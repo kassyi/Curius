@@ -102,6 +102,14 @@ internal static class IrStatementBuilder
                 return sections.ToImmutable();
             case ILoopOperation loop:
                 return [loop.Body];
+            // [WHY] A using stays opaque, so that no writer of the IR drops the Dispose, but C# evaluates its
+            // initializers as those of a plain declaration
+            case IUsingDeclarationOperation @using:
+                return [@using.DeclarationGroup];
+            case IUsingOperation { Resources: IVariableDeclarationGroupOperation resources } @using:
+                return [resources, @using.Body];
+            case IUsingOperation @using:
+                return [@using.Resources, @using.Body];
             case IBlockOperation { Syntax.Parent: CheckedStatementSyntax } checkedBlock:
                 return checkedBlock.Operations;
             default:
@@ -198,6 +206,11 @@ internal static class IrStatementBuilder
                 statements.Add(new IrIf(IrExpressionBuilder.BuildRead(conditional.Condition, context),
                     Build(then, context), conditional.WhenFalse is { } @else ? Build(@else, context) : null,
                     context.SourceOf(conditional)));
+                break;
+            // [WHY] using (e) S reads the value of e once, as a return does; the caller writes it back into the using
+            case { Parent: IUsingOperation @using } resource when @using.Resources == resource:
+                statements.Add(new IrReturn(IrExpressionBuilder.BuildRead(resource, context),
+                    context.SourceOf(resource)));
                 break;
             default:
                 statements.Add(new IrOpaqueStatement(statement.Syntax, statement, IrOpaqueReason.UnsupportedOperation,

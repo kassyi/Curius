@@ -38,6 +38,24 @@ public class SharedMemoryGenericDisposeTests : TranspilerTestBase
         Assert.Equal(Lanes(200), other);
     }
 
+    // mutant: ManagedTypeKeyedMembers.GetDisposeStruct returns null: the managed path gives 200 + lane
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HeldAcrossSplit_TwoClosedTypes_KeepSeparateMemory(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+        var other = new int[32];
+
+        Run(forceManaged,
+            () => SharedMemoryGenericDisposeKernels.LaunchHeldAcrossSplitKernel(output, other, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+        Assert.Equal(Lanes(200), other);
+    }
+
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]

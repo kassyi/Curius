@@ -187,7 +187,10 @@ public static class AstLoweringPipeline
             SpanAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax);
         return lowered with
         {
-            UnsplitPoints = lowerer.UnsplitPoints.AddRange(usingScopes.UnkeptSplits),
+            UnsplitPoints = irPass is null
+                ? lowerer.UnsplitPoints
+                : AddUnkept(lowerer.UnsplitPoints, irPass),
+            IsUsingOrderProven = irPass?.IsUsingOrderProven ?? true,
             FlattensOverflowContext = branchRewriter.FlattensOverflowContext,
             SpansAcrossStates = spans,
             ParameterCopies = parameterCopies,
@@ -195,6 +198,35 @@ public static class AstLoweringPipeline
                 ParameterAcrossStates.Find(lowered, bodyModel, body.Parent as MethodDeclarationSyntax),
             GotosToChainedLabelsAcrossStates = statePlan.GotosToChainedLabelsAcrossStates
         };
+    }
+
+    // The split points that no state boundary was made for, then those that a using needs in order and that are not.
+    // Each place is named once
+    private static ImmutableArray<InvocationExpressionSyntax> AddUnkept(
+        ImmutableArray<InvocationExpressionSyntax> unsplit, IrSplitLoweringPass irPass)
+    {
+        var places = new HashSet<string>(StringComparer.Ordinal);
+        var all = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
+        foreach (var call in unsplit.AddRange(irPass.UnkeptUsingSplits))
+        {
+            if (FindPlace(call) is not { } place || places.Add(place))
+            {
+                all.Add(call);
+            }
+        }
+
+        return all.ToImmutable();
+    }
+
+    // Where the source holds call, as its annotation says it
+    private static string? FindPlace(InvocationExpressionSyntax call)
+    {
+        foreach (var annotation in call.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind))
+        {
+            return annotation.Data;
+        }
+
+        return null;
     }
 
     // [WHY] A loop header is evaluated at its own place in every iteration. The first round leaves headers alone; once
@@ -218,6 +250,7 @@ public static class AstLoweringPipeline
         // the regions up to its end, and the lanes meet where the break label is, after the loop), and before the
         // passes that leave a labeled jump as it is (#1990). LowerForStack runs it at the same place
         passes.Add(new LabeledJumpRewriter());
+        passes.Add(new UsingAcrossStates(bodyModel, names));
         passes.AddRange(branchRewriter, new ForEachRewriter(bodyModel), new LoopRewriter(), conditionalRewriter,
             warpRewriter, branchRewriter);
         return passes.ToImmutable();
@@ -236,8 +269,10 @@ public static class AstLoweringPipeline
         if (irPass != null)
         {
             passes.Add(irPass);
+            passes.Add(new UsingSplitGuard(irPass));
         }
 
+        passes.Add(new UsingDeclaratorSplitter());
         passes.Add(conditionalRewriter);
         passes.Add(warpRewriter);
         if (beforeRegions != null)
@@ -292,7 +327,7 @@ public static class AstLoweringPipeline
     internal static BlockSyntax HoistSplitPoints(CSharpSyntaxNode body, bool returnsValue, SemanticModel semanticModel)
     {
         var bodyModel = ResolveBodyModel(body, semanticModel);
-        var prepared = PrepareBody(body, returnsValue, bodyModel);
+        var prepared = new UsingDeclaratorSplitter().Rewrite(PrepareBody(body, returnsValue, bodyModel));
         var conditionalsLowered = new ConditionalEvaluationRewriter(semanticModel: bodyModel).Rewrite(prepared);
         return new WarpInstructionRewriter(bodyModel).Rewrite(conditionalsLowered);
     }
@@ -318,6 +353,43 @@ public static class AstLoweringPipeline
             form: form);
         outcomes = irPass.Outcomes;
         return hoisted;
+    }
+
+    /// <summary>
+    /// Which <c>using</c>s of <paramref name="method"/> the split pass of the IR leaves to the syntax passes, asked
+    /// without lowering the rest: the preparation and the pass are those of the lowering. A body that they cannot read
+    /// (code that does not compile yet) counts as left.
+    /// </summary>
+    internal static UsingSplitDecision DecideUsings(MethodDeclarationSyntax method, SemanticModel semanticModel,
+        IMethodSymbol owner, IrSpillForm form)
+    {
+        if (method.GetBodyNode() is not { } body)
+        {
+            return UsingSplitDecision.Unknown;
+        }
+
+        try
+        {
+            var bodyModel = ResolveBodyModel(body, semanticModel) ?? semanticModel;
+            var pass = new IrSplitLoweringPass(bodyModel, owner, body, new LoweringTempNames(), form);
+            pass.Rewrite(PrepareBody(body, ReturnsValue(method), bodyModel));
+            return pass.Usings;
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // [WHY] The answer of a failed lowering is "left", which is reported; the lowering itself throws the same
+            return UsingSplitDecision.Unknown;
+        }
+    }
+
+    // Stops at a using that the split pass of the IR left, before a syntax pass reads it
+    private sealed class UsingSplitGuard(IrSplitLoweringPass irPass) : IBlockLoweringPass
+    {
+        public BlockSyntax Rewrite(BlockSyntax block)
+        {
+            irPass.Usings.ThrowIfAny();
+            return block;
+        }
     }
 
     /// <summary>The body prepared for the lowering passes, as the lowering prepares it.</summary>

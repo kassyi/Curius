@@ -15,8 +15,12 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <param name="TreeOrdinal">The position of its tree in the compilation; -1 when it has no source location.</param>
 /// <param name="Span">The span of the place.</param>
 /// <param name="LineSpan">Its lines and columns.</param>
+/// <param name="IsUsingSplit">
+/// Whether the error is a split point in the resources of a <c>using</c> (<see cref="UsingSplitException"/>), which is
+/// reported as CURI0003: a limit of Curius, not an internal error.
+/// </param>
 internal readonly record struct InternalErrorSite(string Member, string Message, string Path, int TreeOrdinal,
-    TextSpan Span, LinePositionSpan LineSpan)
+    TextSpan Span, LinePositionSpan LineSpan, bool IsUsingSplit = false)
 {
     /// <summary>
     /// The error of <paramref name="exception"/> in <paramref name="member"/>, placed at the node that
@@ -54,15 +58,18 @@ internal readonly record struct InternalErrorSite(string Member, string Message,
         Compilation compilation)
     {
         var message = Describe(exception);
-        location = OpenedOrigins.ToUser(location);
+        var isUsingSplit = exception is UsingSplitException;
+        // The split is a place in the tree that is translated, which can be an opened copy of the user's
+        location = OpenedOrigins.ToUser((exception as UsingSplitException)?.FindLocation(compilation) ?? location);
         if (location.SourceTree is not { } tree)
         {
-            return new InternalErrorSite(member, message, "", -1, default, default);
+            return new InternalErrorSite(member, message, "", -1, default, default, isUsingSplit);
         }
 
         var lineSpan = tree.GetLineSpan(location.SourceSpan);
         return new InternalErrorSite(member, message, lineSpan.Path,
-            SemanticModelExtensions.GetSyntaxTreeOrdinal(compilation, tree), location.SourceSpan, lineSpan.Span);
+            SemanticModelExtensions.GetSyntaxTreeOrdinal(compilation, tree), location.SourceSpan, lineSpan.Span,
+            isUsingSplit);
     }
 
     /// <summary>
@@ -75,8 +82,14 @@ internal readonly record struct InternalErrorSite(string Member, string Message,
     /// <summary>The type and the message of <paramref name="exception"/>, as CURI0048 states it.</summary>
     public static string Describe(Exception exception) => exception.GetType().FullName + ": " + exception.Message;
 
-    /// <summary>CURI0048 at this site, in the tree of <paramref name="compilation"/> that holds it.</summary>
-    public Diagnostic CreateDiagnostic(Compilation compilation) =>
-        Diagnostic.Create(CuriusDiagnostics.InternalCompilerError,
+    /// <summary>
+    /// CURI0048, or CURI0003 for a split point in a <c>using</c>, at this site, in the tree of
+    /// <paramref name="compilation"/> that holds it.
+    /// </summary>
+    public Diagnostic CreateDiagnostic(Compilation compilation) => IsUsingSplit
+        ? Diagnostic.Create(CuriusDiagnostics.UnsupportedSyntax,
+            SourceSiteLocations.Create(compilation, Path, TreeOrdinal, Span, LineSpan),
+            GpuCodeConstraints.BarrierInUsingScope)
+        : Diagnostic.Create(CuriusDiagnostics.InternalCompilerError,
             SourceSiteLocations.Create(compilation, Path, TreeOrdinal, Span, LineSpan), Member, Message);
 }

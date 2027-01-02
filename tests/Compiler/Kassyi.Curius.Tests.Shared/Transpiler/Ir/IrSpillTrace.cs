@@ -326,7 +326,11 @@ internal static class IrSpillTrace
             {
                 if (name.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
                 {
-                    tokens.Add(Leaf("spill", OriginalSpan(initializer.UnwrapParentheses()), text));
+                    // var t = default; is the variable of a discarded out argument: it evaluates nothing
+                    if (!initializer.IsKind(SyntaxKind.DefaultLiteralExpression))
+                    {
+                        tokens.Add(Leaf("spill", OriginalSpan(initializer.UnwrapParentheses()), text));
+                    }
                 }
                 else
                 {

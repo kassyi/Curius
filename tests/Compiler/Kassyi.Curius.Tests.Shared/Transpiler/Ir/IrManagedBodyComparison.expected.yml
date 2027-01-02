@@ -102,6 +102,7 @@
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Same", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/ThrowOrderDifferentialKernels.cu.cs", method: "ThrowOrderDifferentialKernels.Add", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/TupleSplitOrderDifferentialKernels.cu.cs", method: "TupleSplitOrderDifferentialKernels.Weigh", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Join", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "AliasSeed.Join", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.Join", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/VariableAliasDifferentialKernels.cu.cs", method: "VariableAliasDifferentialKernels.JoinThree", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
@@ -345,6 +346,7 @@
 - {file: "TestCases/Diagnostics/UnmarkedMethodCall.cs", method: "Helpers.Thrice", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Diagnostics/UnsupportedSyntaxNodes.cu.cs", method: "UnsupportedSyntaxNodeKernels.CallPointer", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Diagnostics/UserNameofMethodGroup.cu.cs", method: "UserNameofMethodGroupKernels.nameof", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Join", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Extensions/DeviceFunctionPartialCases.cs", method: "Functions.OnDefinition", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Extensions/DeviceFunctionPartialCases.cs", method: "Functions.OnImplementation", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Generator/DelegateCallEmission.cu.cs", method: "Kernels.Square", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
