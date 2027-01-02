@@ -8,7 +8,7 @@ Rules read on demand: read the file before the work its description names, and f
 - .agents/rules/chat-registry.md: Read when starting a Claude chat or when asked to call another chat - the registry of chats in tmp/status, the first-reply topic confirmation, the names of chats, resolving a call name to a session before SendMessage.
 - .agents/rules/coding-style.md: Read before writing or editing any C# - no empty catch, no null-forgiving operator, naming, zero allocation, the StackLinq policy, kernel files.
 - .agents/rules/curius-naming-conventions.md: Read before naming a kernel, a device function or a generated launch wrapper in C# - suffixes, no underscores or prefixes.
-- .agents/rules/evidence-registry.md: Read before putting a folder into tmp/evidence/, or before listing, discarding or emptying evidence there - the register command, the discard conditions, the approvals each step needs.
+- .agents/rules/evidence-registry.md: Read before putting a folder into tmp/evidence/, before listing, discarding or emptying evidence there, or before saving a version of an IR design or looking one up - the register command, the discard conditions, the approvals each step needs, the folder of the IR designs.
 - .agents/rules/generator-invariants.md: Read before changing the compiler under src/Compiler - diagnostics, original spans, struct guards, ref/out, design-time I/O, evaluation order.
 - .agents/rules/issue-labels.md: Read before creating or recoloring a GitHub label - three tiers by style, one hue family per label, the dark-mode check.
 - .agents/rules/issue-milestones.md: Read before filing or triaging an issue, choosing a milestone, or picking what to work on next - milestones M1 to M5 and Future, how to assign one, the order of work.
