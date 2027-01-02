@@ -88,6 +88,17 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The GC takes its gen 0 budget from the processor's cache, and the hosted runners have different processors:
+      # read it beside "allocated per collection" of the memory peaks below
+      - name: Print the processor and its caches
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors, L2CacheSize, L3CacheSize"
+          else
+            lscpu
+          fi
+
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -382,6 +393,17 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The GC takes its gen 0 budget from the processor's cache, and the hosted runners have different processors:
+      # read it beside "allocated per collection" of the memory peaks below
+      - name: Print the processor and its caches
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Format-List Name, NumberOfCores, NumberOfLogicalProcessors, L2CacheSize, L3CacheSize"
+          else
+            lscpu
+          fi
 
       - name: Setup .NET SDK 11
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
