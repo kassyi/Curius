@@ -115,20 +115,37 @@ public class InternalErrorLocationTests
         Assert.Equal((line, column), (functionError.StartLine, functionError.StartColumn));
     }
 
+    // The generator assembles the native module only for an output directory, and the module holds the failed kernel,
+    // which has no source
     [Theory]
-    [InlineData("Cpu")]
-    [InlineData("Cuda")]
+    [InlineData("Cpu", "*.g.cpp")]
+    [InlineData("Cuda", "*.g.cu")]
     [Scenario(TestScenario.SadPath)]
-    public async Task InternalError_OfOneKernel_KeepsTheCodeOfTheOtherKernels(string dialect)
+    public async Task InternalError_OfOneKernel_KeepsTheCodeOfTheOtherKernels(string dialect, string moduleFiles)
     {
         var compilation = RoslynTestUtility.CreateCompilation(KernelSource);
+        var directory = Directory.CreateTempSubdirectory("curius-internal-error-");
+        try
+        {
+            var options = new Dictionary<string, string>
+            {
+                ["build_property.IntermediateOutputPath"] = ".",
+                ["build_property.MSBuildProjectDirectory"] = directory.FullName
+            };
 
-        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+            var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect, options);
 
-        Assert.DoesNotContain(run.Generator, static d => d.Id == "CS8785");
-        Assert.Equal(2, run.Generator.Count(static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id));
-        var generated = string.Concat(run.Output.SyntaxTrees.Select(static t => t.ToString()));
-        Assert.Contains("LaunchGoodKernel", generated, StringComparison.Ordinal);
+            Assert.DoesNotContain(run.Generator, static d => d.Id == "CS8785");
+            Assert.Equal(2, run.Generator.Count(static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id));
+            var generated = string.Concat(run.Output.SyntaxTrees.Select(static t => t.ToString()));
+            Assert.Contains("LaunchGoodKernel", generated, StringComparison.Ordinal);
+            var module = Assert.Single(directory.GetFiles(moduleFiles));
+            Assert.Contains("GoodKernel", await File.ReadAllTextAsync(module.FullName), StringComparison.Ordinal);
+        }
+        finally
+        {
+            directory.Delete(recursive: true);
+        }
     }
 
     [Theory]
