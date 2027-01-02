@@ -34,6 +34,11 @@ public sealed class ProbeOracleTests
         Assert.StartsWith("(the C# run ended with ", oracle.TextOf("Dies"), StringComparison.Ordinal);
         Assert.Equal("1,1,1,1", oracle.TextOf("Unsigned"));
 
+        // The marker stays: the program compares the value with results that hold it too
+        string named = $"LaunchNamed{probeCase.Kernels.Find(static k => k.Name == "Named")?.Id}:1,1,1,1";
+        Assert.Equal(named, oracle.TextOf("Named"));
+        Assert.Equal("ok", global::Probe.Judge(isCheck: false, oracle.TextOf("Named"), named));
+
         Assert.Contains("CS0117", File.ReadAllText(log), StringComparison.Ordinal);
         var results = JsonSerializer.Deserialize<Dictionary<string, string>>(File.ReadAllText(oracle.ExpectedPath));
         Assert.Equal(oracle.Expected, results);

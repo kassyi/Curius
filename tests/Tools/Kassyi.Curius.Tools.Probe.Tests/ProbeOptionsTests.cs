@@ -102,4 +102,18 @@ public sealed class ProbeOptionsTests
 
         Assert.Contains("'Nxet'", error.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void KernelsOf_OnlyNamesAKernelOfAnotherCase_ReturnsNone()
+    {
+        var mixed = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
+        var other = ProbeCase.Read(TestCaseFiles.PathOf("NamedLikeMembers.cs"));
+        var options = ProbeOptions.Parse(["Mixed.cs", "NamedLikeMembers.cs", "--only", "Max"], "repo");
+
+        options.CheckNames([mixed, other]);
+
+        Assert.Empty(options.KernelsOf(mixed));
+        Assert.Equal("Max", Assert.Single(options.KernelsOf(other)).Name);
+    }
 }

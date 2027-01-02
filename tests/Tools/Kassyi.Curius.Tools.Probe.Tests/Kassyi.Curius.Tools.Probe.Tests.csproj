@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- OracleShim.cs tells the calls of the source apart by the stack, which optimized code changes -->
+    <Optimize>false</Optimize>
   </PropertyGroup>
 
   <ItemGroup>

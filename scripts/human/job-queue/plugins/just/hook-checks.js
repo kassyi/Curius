@@ -495,6 +495,11 @@ function checks(assert, { createEngine }) {
       for (const command of [`cd ${here} && just test-x`, `cd ${here}/sub/deep && just test-x`, `cd ${here} && just test-filter "Name~A|Name~B"`]) {
         assert.deepStrictEqual(inCwd(command, upper), [], `B: allowed as written: ${command}`);
       }
+      // Git Bash turns /tmp/x (and /c/x) into a Windows path; the folder is under os.tmpdir()
+      const temporary = `/tmp/${path.relative(os.tmpdir(), tmpDir).replace(/\\/g, '/')}`;
+      if (process.platform === 'win32') {
+        assert.deepStrictEqual(inCwd(`cd ${temporary} && just test-x`, upper), [], 'B: a Git Bash path');
+      }
       for (const command of [
         `cd ${plainFolder} && just test-x`, // the justfile there has a plain recipe: today's behavior
         `cd ${here} && just test-x ';b'`,
@@ -755,6 +760,7 @@ function checks(assert, { createEngine }) {
       dialect: 'bash',
       words: (text) => text.match(/"[^"]*"|\S+/g) ?? [],
       argumentText: (word) => word.replace(/^"|"$/g, ''),
+      resolvePath: (directory, text) => path.resolve(directory, text),
     };
     const asked = [];
     const calls = [];
