@@ -39,6 +39,10 @@
        budgets slack. 7 left almost no margin as the tests grew; 9 lowered the peak by about 240 MB. -->
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
+    <!-- The GC takes its gen 0 budget from the processor's cache, so the same tests leave more garbage on some machines
+         than on others. With a gen 0 budget of 256 MB, 3 of 3 full runs exceeded the memory budget; with this limit on
+         top, none of 5 did, but the closest left only 1 MB. 16 MB is what the GC chose by itself on that machine. -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="16777216" />
   </ItemGroup>
 
   <ItemGroup>
