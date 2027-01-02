@@ -336,8 +336,7 @@ internal static class SpilledArguments
     /// </summary>
     public static bool CanStayInPlace(ExpressionSyntax expression, SeparatedSyntaxList<ArgumentSyntax> arguments,
         int index, SemanticModel? model, bool laterOnly = false) =>
-        expression is LiteralExpressionSyntax ||
-        (model != null && model.GetSafeConstantValue(expression).HasValue) ||
+        IsConstant(expression, model) ||
         (expression is IdentifierNameSyntax identifier &&
          (IsRefLike(identifier, model)
              ? !IsWrittenByLaterArgument(identifier, arguments, index, model)
@@ -363,7 +362,7 @@ internal static class SpilledArguments
         }
 
         var left = binary.Left;
-        if (left is LiteralExpressionSyntax || (model != null && model.GetSafeConstantValue(left).HasValue))
+        if (IsConstant(left, model))
         {
             return false;
         }
@@ -381,6 +380,12 @@ internal static class SpilledArguments
         var written = ExpressionEffects.Of(identifier, model).InterferesWith(ExpressionEffects.Of(binary.Right, model));
         return IsRefLike(identifier, model) ? written : written || !IsUnaliasedVariable(identifier, model);
     }
+
+    // A literal or a constant, which gives the same value wherever it stands. Not one that a user-defined conversion
+    // takes: the conversion runs code, which C# runs before it evaluates what follows
+    private static bool IsConstant(ExpressionSyntax expression, SemanticModel? model) =>
+        (expression is LiteralExpressionSyntax || model?.GetSafeConstantValue(expression).HasValue == true) &&
+        model?.GetSafeConversion(expression) is not { IsUserDefined: true };
 
     // [WHY] A span or another ref struct cannot be kept in a temporary across the split (it is declared again on every
     // resume, ResumeLocals), so evaluating it into one does not fix its value. It stays in place, and the cross-barrier
