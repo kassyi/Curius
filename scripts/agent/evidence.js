@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Registers the evidence kept in tmp/evidence/ of the main checkout with the condition that ends it, and is the only way
-// to discard it (.agents/rules/tmp-policy.md §3; the hook check-evidence-delete.js denies rm and moves).
+// to move or discard it (.agents/rules/tmp-policy.md §3; the hook check-evidence-delete.js denies rm and moves).
 // Usage:
 //   node scripts/agent/evidence.js add <folder> --what <text> --why <text> --owner <name> --discard-when <condition>
 //        <condition>: closed:#1,#2[+14d]  every issue and pull request closed for 7 (or the given) days
@@ -9,6 +9,9 @@
 //        --update changes the given fields of a registered folder
 //   node scripts/agent/evidence.js list [--due]          --due asks GitHub and lists only what may be discarded now
 //   node scripts/agent/evidence.js check                 folders without an entry, entries without a folder
+//   node scripts/agent/evidence.js move <folder> <new path>
+//                                                        renames the folder and changes its entry, and the ones inside it.
+//                                                        The parent of the new path must exist, the new path must not
 //   node scripts/agent/evidence.js discard plan <folder>... [--copies <dir>]...
 //                                                        hashes every file, looks for a copy of each in tmp/evidence/ and
 //                                                        the --copies folders, and writes the list. Moves nothing
@@ -36,9 +39,10 @@ const { execFileSync } = require('child_process');
 const { mainCheckout } = require('./evidence/main-checkout.js');
 const store = require('./evidence/store.js');
 const discard = require('./evidence/discard.js');
+const { move } = require('./evidence/move.js');
 
 const usage = 'Usage: evidence.js (add <folder> --what <text> --why <text> --owner <name> --discard-when <condition> '
-    + '[--update] | list [--due] | check | discard plan <folder>... [--copies <dir>]... '
+    + '[--update] | list [--due] | check | move <folder> <new path> | discard plan <folder>... [--copies <dir>]... '
     + '| discard apply <plan> [--include-unique] | trash [--empty <id>... [--include-unique <code>]...] | unlock | --self-test | --help)';
 
 // An issue or pull request of the repository: its title and when it was closed (null while it is open).
@@ -104,6 +108,12 @@ function run(argv, context) {
         return store.list(context, options['--due'] === true) ? 0 : 1;
     }
     if (command === 'check' && rest.length === 0) return store.check(context) ? 0 : 1;
+    if (command === 'move') {
+        const { words } = parseArguments(rest, {});
+        if (words.length !== 2) throw new Error(`move takes a folder and its new path\n${usage}`);
+        move(context, words[0], words[1]);
+        return 0;
+    }
     if (command === 'discard' && rest[0] === 'plan') {
         const { words, options } = parseArguments(rest.slice(1), { '--copies': 'list' });
         if (words.length === 0) throw new Error(`discard plan needs a folder\n${usage}`);

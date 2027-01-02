@@ -1082,6 +1082,70 @@ function run(evidence) {
             fs.readdirSync = readdirSync;
         }
     };
+    cases['move renames a folder with its entry and the ones inside it'] = () => {
+        const t = setup();
+        t.write('gone/sub/deep/four.txt', 'fourth');
+        t.add('gone/sub', 'date:2027-02-01');
+        const files = snapshot(t.at('gone'));
+        const entries = () => JSON.parse(fs.readFileSync(t.at('index.json'), 'utf8')).entries;
+        const before = entries();
+        t.call('move', 'gone', 'kept/gone-1');
+        assert.ok(!fs.existsSync(t.at('gone')));
+        assert.strictEqual(snapshot(t.at('kept/gone-1')), files);
+        const renamed = before.map(entry => ({ ...entry, folder: entry.folder.replace(/^gone/, 'kept/gone-1') }));
+        assert.deepStrictEqual(entries(), renamed.sort((a, b) => (a.folder < b.folder ? -1 : 1)));
+        assert.match(fs.readFileSync(t.at('INDEX.md'), 'utf8'), /kept\/gone-1\/sub/);
+        assert.strictEqual(t.call('check'), 0);
+        // Still discarded on its own, and back to the top
+        t.plan('kept/gone-1/sub');
+        t.call('move', 'kept/gone-1', 'gone');
+        assert.deepStrictEqual(entries(), before);
+    };
+    cases['move keeps a folder without an entry below the same entry'] = () => {
+        const t = setup();
+        t.call('move', 'gone/sub', 'gone/other');
+        assert.strictEqual(fs.readFileSync(t.at('gone/other/two.txt'), 'utf8'), 'second');
+        assert.throws(() => t.call('move', 'gone/other', 'kept/other-1'), /gone\/other belongs to gone: register it/);
+        assert.throws(() => t.call('move', 'gone/other', 'top'), /belongs to gone/);
+        t.write('gone/inner/five.txt', 'fifth');
+        t.add('gone/inner');
+        assert.throws(() => t.call('move', 'gone/other', 'gone/inner/other'), /belongs to gone/);
+    };
+    cases['a wrong move is refused and changes nothing'] = () => {
+        const t = setup();
+        t.write('loose/six.txt', 'sixth');
+        t.write('heldout-1/seven.txt', 'sealed');
+        t.write('.trash/old/eight.txt', 'eighth');
+        const before = snapshot(t.root);
+        for (const [from, to, message] of [
+            ['gone', 'kept', /exists already/], ['gone', 'kept/one.txt', /exists already/], ['gone', 'kept/none/gone', /does not exist/],
+            ['gone', 'gone/inner', /lies inside/], ['gone', '../out', /not a folder below/], ['gone', '.trash/gone', /in the trash/],
+            ['gone', 'README.md', /record itself/], ['gone', 'kept/dot.', /no name that every/], ['gone', 'kept/a:b', /no name that every/], ['gone', 'heldout-2', /sealed/], ['gone', 'heldout-1/gone', /sealed/],
+            ['heldout-1', 'kept/x', /sealed/], ['loose', 'kept/loose', /not registered/], ['none', 'kept/none', /does not exist/],
+            ['.trash/old', 'old', /in the trash/], ['kept/one.txt', 'kept/x', /not a folder/], ['.', 'kept/x', /not a folder below/],
+        ]) {
+            assert.throws(() => t.call('move', from, to), message, `${from} -> ${to}`);
+            assert.strictEqual(snapshot(t.root), before, `${from} -> ${to}`);
+        }
+        for (const argv of [['move'], ['move', 'gone'], ['move', 'gone', 'a', 'b'], ['move', 'gone', 'a', '--force']]) {
+            assert.throws(() => t.call(...argv), undefined, argv.join(' '));
+        }
+        store.withLock(t.context, () => assert.throws(() => t.call('move', 'gone', 'a'), /holds the lock/));
+        assert.strictEqual(snapshot(t.root), before);
+    };
+    cases['a failed move puts the folder back, or says where it is'] = () => {
+        for (const [back, message] of [[true, /the folder is back in its place: in use/], [false, /NOT PUT BACK: gone is now kept\/gone: in use/]]) {
+            const t = setup();
+            const before = snapshot(t.root);
+            t.context.rename = (from, to) => {
+                if (to.endsWith('index.json') || !back && to === t.at('gone')) throw new Error('in use');
+                fs.renameSync(from, to);
+            };
+            assert.throws(() => t.call('move', 'gone', 'kept/gone'), message);
+            if (back) assert.strictEqual(snapshot(t.root), before);
+            else assert.ok(fs.existsSync(t.at('kept/gone/one.txt')));
+        }
+    };
 
     const failures = [];
     try {
