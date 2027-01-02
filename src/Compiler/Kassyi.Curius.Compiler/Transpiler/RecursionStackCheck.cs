@@ -82,8 +82,8 @@ internal static class RecursionStackCheck
     public static Location GetPlace(SemanticModel model, SyntaxNode declaration, SyntaxToken identifier)
     {
         var location = model.GetReportLocation(declaration);
-        return location.SourceTree == declaration.SyntaxTree && location.SourceSpan == declaration.Span
-            ? identifier.GetLocation()
+        return location == OpenedOrigins.ToUser(declaration.GetLocation())
+            ? OpenedOrigins.ToUser(identifier.GetLocation())
             : location;
     }
 

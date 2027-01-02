@@ -59,6 +59,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeInvocation(SyntaxNodeAnalysisContext context)
     {
+        if (OpenedAnalysis.IsMoved(context))
+        {
+            return;
+        }
+
         var invocation = (InvocationExpressionSyntax)context.Node;
         if (!IsSyncThreadsInvocation(invocation, context.SemanticModel))
         {
@@ -92,7 +97,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeAssignment(SyntaxNodeAnalysisContext context)
     {
-        if (!IsInGpuMethod(context.ContainingSymbol))
+        if (!IsInGpuMethod(context.ContainingSymbol) || OpenedAnalysis.IsMoved(context))
         {
             return;
         }
@@ -177,12 +182,44 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
     private static void AnalyzeKernelMethod(SyntaxNodeAnalysisContext context)
     {
+        if (OpenedAnalysis.TryMove(context, out var moved))
+        {
+            foreach (var node in moved.Node.DescendantNodes())
+            {
+                if (node is InvocationExpressionSyntax)
+                {
+                    AnalyzeInvocation(OpenedAnalysis.At(moved, node));
+                }
+                else if (node is AssignmentExpressionSyntax)
+                {
+                    AnalyzeAssignment(OpenedAnalysis.At(moved, node));
+                }
+            }
+
+            context = moved;
+        }
+
         var methodDecl = (MethodDeclarationSyntax)context.Node;
         var semanticModel = context.SemanticModel;
         var methodSymbol = semanticModel.GetDeclaredSymbol<IMethodSymbol>(methodDecl);
         if (methodSymbol == null)
         {
             return;
+        }
+
+        // CURI0062: a struct member that waits, called where the state machine would have to split it
+        if (GpuExecutionSpace.IsGpuFunction(methodSymbol) &&
+            StateMachineOnlyFormFinder.FindSuspendingMembers(methodDecl, semanticModel) is { IsEmpty: false } members)
+        {
+            var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
+            if (models.BuildsCpuPaths && !CpuModelChoice.RunsOnStacksOnEveryPath(
+                    methodSymbol, methodDecl, semanticModel, models, CpuAnalysisStage.Source))
+            {
+                foreach (var finding in members)
+                {
+                    ReportFrameUnholdable(context, finding);
+                }
+            }
         }
 
         // The control flow graph and the uniformity analysis, built once for the validators that need them

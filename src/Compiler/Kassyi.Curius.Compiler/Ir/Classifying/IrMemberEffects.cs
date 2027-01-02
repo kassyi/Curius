@@ -92,8 +92,9 @@ internal static class IrMemberEffects
         AddArgumentValues(walker, reference.Arguments);
         if (property.IsIndexer)
         {
-            // An indexer reads memory, and writes it when its getter may change the receiver and writes memory
-            walker.AddUserCode(mutatesReceiver ? property.GetMethod : null);
+            // An indexer reads memory, and writes what DeviceFunctionEffects says of the getter of a user struct
+            walker.AddUserCode(
+                mutatesReceiver || MemberEffects.IsUserAccessorProperty(property) ? property.GetMethod : null);
         }
         else if (mutatesReceiver || MemberEffects.IsUserAccessorProperty(property))
         {

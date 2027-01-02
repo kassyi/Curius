@@ -76,6 +76,22 @@ public sealed class ProbeRunnerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
+    public void AddResults_MarkerInTheResult_ShowsTheNameOfTheCase()
+    {
+        var rows = new List<ProbeRow>();
+
+        CreateRunner().AddResults(
+            [s_kernels[0]],
+            0,
+            """{"index":0,"name":"First","managed":"WRONG LaunchFirstZp0000Z:1","native":"ok","expected":"LaunchFirstZp0000Z:2","reason":null}""",
+            rows);
+
+        var row = Assert.Single(rows);
+        Assert.Equal(("WRONG LaunchFirst:1", "LaunchFirst:2"), (row.Managed, row.Expected));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
     public void PathIn_FileOfTheRepositoryAndAnother_ShortensOnlyTheFirst()
     {
         string root = Path.Combine(Path.GetTempPath(), "repo");
@@ -97,7 +113,7 @@ public sealed class ProbeRunnerTests
         File.WriteAllText(log, "an earlier run");
         var probeCase = ProbeCase.Read(TestCaseFiles.PathOf("Mixed.cs"));
 
-        // The build of the kernel fails without a place, and then the one without kernels succeeds
+        // The build of the kernel fails without a place, and then the one with only the trivial kernel succeeds
         var rows = new FirstBuildFailsRunner(
             directory.FullPath, projects, probeCase, new ProbeLog(directory.FullPath, log)).Run([probeCase.Kernels[0]]);
 
@@ -105,7 +121,7 @@ public sealed class ProbeRunnerTests
         string text = File.ReadAllText(log);
         Assert.StartsWith("=== build 1: 1 kernels", text, StringComparison.Ordinal);
         Assert.Contains("output of 1", text, StringComparison.Ordinal);
-        Assert.Contains("=== build 2: 0 kernels", text, StringComparison.Ordinal);
+        Assert.Contains("=== build 2: only the trivial kernel", text, StringComparison.Ordinal);
         Assert.Contains("output of 2", text, StringComparison.Ordinal);
         // mutant: a log goes to the directory of the projects, which a worker does not send back
         Assert.False(Directory.Exists(Path.Combine(projects, "build-logs")));

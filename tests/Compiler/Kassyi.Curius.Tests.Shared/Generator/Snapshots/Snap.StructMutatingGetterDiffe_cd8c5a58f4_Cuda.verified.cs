@@ -136,6 +136,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class StructMutatingGetterDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn(in global::Kassyi.Curius.Tests.Shared.Differential.MutGetCounter c) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in c, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn).Next + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in c, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn + 1).Next;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -144,7 +146,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("StructMutatingGetterDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 132, 74, "ReadTwiceThroughIn", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughIn);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef(ref global::Kassyi.Curius.Tests.Shared.Differential.MutGetCounter c) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref c, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef).Next + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_update_ref(ref c, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef + 1).Next;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -153,6 +158,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("StructMutatingGetterDifferential
 new global::Kassyi.Curius.Core.ManagedRaceSite("StructMutatingGetterDifferentialKernels.cs", 135, 76, "ReadTwiceThroughRef", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite, global::Kassyi.Curius.Core.ManagedRaceSiteCheck.AccessorReceiver),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__StructMutatingGetterDifferentialKernels__ReadTwiceThroughRef);
+}
 
 }
 }

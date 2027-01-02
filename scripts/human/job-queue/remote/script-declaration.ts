@@ -54,56 +54,7 @@ const NamedVariablePatterns = [
 ];
 /** Reads variables whose names the text does not show. */
 const AnyVariablePattern =
-  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bENVIRON\b|%ENV\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\bexport\s+-p\b|\b(?:declare|typeset)\s+-\w*[px]\w*\s*(?:$|[;|&)<>`])|\$\{!\w+(?![\w[])/m;
-/** A word that lists every variable when it runs without an operand; not a part of a name, another path or `$env`. */
-const ListingWord =
-  /(?:(?<![\w.$/-]|\$\{)|(?<=(?<![\w.-])(?:[\w./~-]*\/)?bin\/))(env|set|export|declare|typeset)(?![\w.=/:-])/g;
-/** The end of a word in the text of a script; `\x60` is a backquote. */
-const WordEnd = String.raw`(?=[\s;|&)<>"'\x60]|$)`;
-/** `NAME=value` with a value that holds no command and no quote of its own. */
-const Assignment =
-  String.raw`[A-Za-z_]\w*=(?:"(?:[^"\n\\$\x60]|\$\w|\$\{\w+\})*"|'[^'\n]*'|(?:[\w./:,+@%=-]|\$\w|\$\{\w+\})*)` +
-  WordEnd;
-/**
- * What stands before a word that the shell runs: the start of a line, of a command or of a string, then words that run
- * the next one. Not `(` of an array, and a quote only right before the word, since another one may close a string.
- */
-const CommandStart = new RegExp(
-  String.raw`(?:(?:^|(?<!\\)[;&|]|\$\(|(?<![^\s(])\(|(?<!\S)\{(?=\s))[ \t]*` +
-    String.raw`(?:(?:if|then|elif|else|while|until|do|!|time|exec|command)[ \t]+)*(?:${Assignment}[ \t]+)*` +
-    String.raw`(?:[\w./~-]*\/)?|(?<![^\s=(])["'])$`,
-);
-/** Options, then an operand that is there whatever the variables of the script hold; for `env` the command to run. */
-const EnvOperands = new RegExp(
-  String.raw`^(?:[ \t]+(?:-[0iv]+|--|--null|--ignore-environment|--debug|(?:-u[ \t]*|--unset[= \t])\w+|${Assignment})` +
-    String.raw`${WordEnd})*[ \t]+(?!${Assignment})["']?[A-Za-z_./][\w./+:@%-]*["']?${WordEnd}`,
-);
-const SetOperands = new RegExp(String.raw`^[ \t]+(?:--|[-+][A-Za-z]+|[A-Za-z_./][\w./-]*)${WordEnd}`);
-const NameOperands = new RegExp(String.raw`^(?:[ \t]+(?:--|[-+][A-Za-z]+)${WordEnd})*[ \t]+["']?[A-Za-z_]`);
-/** A comment of a whole line, unless it may be a part of a string or of the line before. */
-const CommentLine = /(?<!\\\n)^[ \t]*#[^\n'"`$]*$/gm;
-
-/**
- * The first word with which a bash script may list every variable. A shell runs a word in many ways (`trap env EXIT`,
- * `xargs`, `bash -c`, a variable), so each such word counts wherever it stands. It is harmless only when the text shows
- * that the shell runs it there and that an operand follows, which no value of a variable takes away. A backslash at the
- * end of a line joins the next one, but not in a comment or a quoted text, so the word must be harmless either way.
- */
-function listingWordOf(text: string): string | undefined {
-  const code = text.replace(CommentLine, "");
-  for (const joint of ["", " "]) {
-    const lines = code.replace(/\\\n/g, joint);
-    for (const match of lines.matchAll(ListingWord)) {
-      const word = match[1] as string;
-      const before = lines.slice(lines.lastIndexOf("\n", match.index) + 1, match.index);
-      const operands = word === "env" ? EnvOperands : word === "set" ? SetOperands : NameOperands;
-      if (!CommandStart.test(before) || !operands.test(lines.slice(match.index + word.length))) {
-        return word;
-      }
-    }
-  }
-  return undefined;
-}
+  /\bprocess\.env\b|\bprocess\s*\[|["'](?:node:)?process["']|\benvironb?\b|\bgetenvb?\b|\bENVIRON\b|%ENV\b|\bprintenv\b(?!\s+[A-Za-z_])|\bcompgen\b|\$\{!\w+(?![\w[])/;
 
 export interface ScriptDeclaration {
   /** Project the worker builds before the script, relative to the worktree; null for `build=none`. */
@@ -191,20 +142,14 @@ function isSpelledAsOnDisk(worktree: string, relPosix: string): boolean {
  */
 function environmentProblemOf(
   text: string,
-  program: string,
   callerEnv: Readonly<NodeJS.ProcessEnv>,
   commandEnv: Readonly<Record<string, string>>,
   rules: ResolvedRemoteRules,
   platform: NodeJS.Platform,
 ): string | undefined {
   const rest = NamedVariablePatterns.reduce((left, pattern) => left.replace(pattern, " "), text);
-  const unnamed = "it reads variables without naming them, and a worker has others: name each one that it reads";
   if (AnyVariablePattern.test(rest)) {
-    return unnamed;
-  }
-  const listing = program === "bash" ? listingWordOf(text) : undefined;
-  if (listing !== undefined) {
-    return `${unnamed} ("${listing}" may list them all: start a command with it and write a plain operand after it)`;
+    return "it reads variables without naming them, and a worker has others: name each one that it reads";
   }
   const keyOf = (name: string): string => (platform === "win32" ? name.toLowerCase() : name);
   const words = new Set(text.match(/[A-Za-z_]\w*/g));
@@ -507,7 +452,7 @@ export function readDeclaredScript(params: {
   } catch {
     return local("git cannot list the files of the worktree");
   }
-  const problem = environmentProblemOf(text, program, callerEnv, commandEnv, rules, platform);
+  const problem = environmentProblemOf(text, callerEnv, commandEnv, rules, platform);
   if (problem !== undefined) {
     return local(problem);
   }

@@ -2,16 +2,31 @@ using Kassyi.Curius.Core;
 
 namespace CpuModelRuleCases
 {
-    public partial struct Cell
+    // Shuffle4096 needs more visit counts per thread than either stack form keeps, and the state machine has no limit
+    public static partial class ManyShuffles
     {
-        public int Value;
+        [GpuDeviceFunction]
+        public static int Shuffle4096(int v) =>
+            Shuffle512(v) + Shuffle512(v) + Shuffle512(v) + Shuffle512(v) +
+            Shuffle512(v) + Shuffle512(v) + Shuffle512(v) + Shuffle512(v);
 
-        // A barrier in a struct member has no stack form
-        public void WaitThenAdd(int amount)
-        {
-            Gpu.SyncThreads();
-            Value += amount;
-        }
+        [GpuDeviceFunction]
+        public static int Shuffle512(int v) =>
+            Shuffle64(v) + Shuffle64(v) + Shuffle64(v) + Shuffle64(v) +
+            Shuffle64(v) + Shuffle64(v) + Shuffle64(v) + Shuffle64(v);
+
+        [GpuDeviceFunction]
+        public static int Shuffle64(int v) =>
+            Shuffle8(v) + Shuffle8(v) + Shuffle8(v) + Shuffle8(v) +
+            Shuffle8(v) + Shuffle8(v) + Shuffle8(v) + Shuffle8(v);
+
+        [GpuDeviceFunction]
+        public static int Shuffle8(int v) =>
+            Shuffle(v) + Shuffle(v) + Shuffle(v) + Shuffle(v) +
+            Shuffle(v) + Shuffle(v) + Shuffle(v) + Shuffle(v);
+
+        [GpuDeviceFunction]
+        public static int Shuffle(int v) => Warp.ShuffleXorSync(0xFFFFFFFFu, v, 1);
     }
 
     public partial struct Money
@@ -54,9 +69,7 @@ namespace CpuModelRuleCases
         [GpuKernel]
         public static void StoppedCannotRunKernel(int[] data)
         {
-            var cell = new Cell { Value = new Box(3).Value };
-            cell.WaitThenAdd(1);
-            data[ThreadIndex.X] = cell.Value;
+            data[ThreadIndex.X] = ManyShuffles.Shuffle4096(new Box(3).Value);
         }
     }
 
@@ -74,9 +87,7 @@ namespace CpuModelRuleCases
         [GpuKernel]
         public static void KeptCannotRunKernel(int[] data)
         {
-            var cell = new Cell { Value = data[ThreadIndex.X] };
-            cell.WaitThenAdd(1);
-            data[ThreadIndex.X] = cell.Value;
+            data[ThreadIndex.X] = ManyShuffles.Shuffle4096(1);
         }
 
         [GpuKernel]
@@ -91,9 +102,8 @@ namespace CpuModelRuleCases
         public static void HeldCannotRunKernel(int[] data)
         {
             ref var element = ref data[ThreadIndex.X];
-            var cell = new Cell { Value = 1 };
-            cell.WaitThenAdd(1);
-            element += cell.Value;
+            int sum = ManyShuffles.Shuffle4096(1);
+            element += sum;
         }
     }
 

@@ -32,7 +32,7 @@ internal static class ManagedStackPipeline
             .Combine(config.Select(static (value, _) => (value.Models, value.ExportDeviceCode)))
             .Combine(kernels)
             .Select(static (input, cancellationToken) =>
-                ManagedStackFormCollector.Collect(input.Left.Left, input.Left.Right.Models,
+                ManagedStackFormCollector.Collect(OpenedSources.Of(input.Left.Left), input.Left.Right.Models,
                     input.Left.Right.ExportDeviceCode, cancellationToken))
             .WithTrackingName(FormsTrackingName);
 

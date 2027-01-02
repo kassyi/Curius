@@ -262,6 +262,21 @@
 - {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.MacroOperandKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.MacroOperandKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
 - {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.SuppressedReceiverKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPointAfterBarrier", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.ConditionalAccessKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.ConditionalAccessPlacesKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.DeclaredVariablesAcrossBarrierKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.DeclaredVariablesKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.MemberBodiesKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.SuspendingArgumentKernel", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.Arrow", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.KeepsVariable", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.set_Setter", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallCopiedProperty.get_Cell", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallCopiedProperty.set_Cell", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.op_Addition", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentCounter.get_Next", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.MemberOfSuppressedToUnalignedReceiverKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.PackedPropertyKernel", reason: "known, an initializer writes the new value", count: 1}
@@ -570,6 +585,7 @@
 - {file: "TestCases/Analyzers/PendingBugs/StackLinqChainDepthBypassKernels.cu.cs", method: "StackLinqChainDepthBypassKernels.ChainBypassedViaOfType", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/PendingBugs/StackLinqChainDepthBypassKernels.cu.cs", method: "StackLinqChainDepthBypassKernels.ChainBypassedViaStaticInvocation", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/RefOutReassignmentSadPath.cs", method: "GEN17_RefOutReassignmentSadPathCase.KernelWithRefParamReassignment", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.TargetAfterBarrier", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.LiftedConversionKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.ParenthesizedUsesKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.PlainConversionKernel", reason: "known, an initializer writes the new value", count: 2}
@@ -853,10 +869,11 @@
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", reason: "known, a nameof is a constant", count: 1}
 - {file: "TestCases/Generators/ManagedQualification.cs", method: "CaseKernels.QualifyKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Generators/ManagedRaceVersionCases.cs", method: "HitCounter.TwiceHit", reason: "known, the location of this reads nothing", count: 1}
-- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingBox.op_Addition", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingBox.op_BitwiseAnd", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingBox.op_BitwiseOr", reason: "known, an initializer writes the new value", count: 1}
-- {file: "TestCases/Generators/ManagedRaceWaitingValueCases.cs", method: "WaitingValueKernels.ImplicitMarksKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingBox.op_Addition", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingBox.op_BitwiseAnd", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingBox.op_BitwiseOr", reason: "known, an initializer writes the new value", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.ImplicitMarksKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Generators/ManagedRaceWaitingMemberCases.cs", method: "WaitingMemberKernels.WrappedKernel", reason: "known, a nameof is a constant", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.BarrierStep", reason: "known, a discard is written by no one", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.BarrierStep", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Generators/ManagedStackFallbackCases.cs", method: "FallbackKernels.Inner", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
@@ -914,6 +931,7 @@
 - {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.TemporaryKernel", reason: "known, a field of a struct temporary reads no memory", count: 1}
 - {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.TemporaryKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "TestKernels.MacroKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormNumber.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Runtime/ErrorSiteLineEndingCases.cs", method: "ErrorSiteLineEndingKernels.SitesOnSeveralLinesKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_CountThroughGetter", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_ExtendedThroughGetter", reason: "known, the location of this reads nothing", count: 1}

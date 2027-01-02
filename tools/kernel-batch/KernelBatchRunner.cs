@@ -35,6 +35,18 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     /// <summary>The kernels of one build.</summary>
     private const int KernelsPerBatch = 400;
 
+    // The C++ compiler runs only for a kernel. One of this kind builds wherever the tools work at all. Its class stands
+    // next to the types of a probe, so the name is one that no probe is likely to use
+    private const string CheckKernel =
+        """
+
+        internal static partial class KernelBatchRunnerTrivialBuildCheck
+        {
+            [global::Kassyi.Curius.Core.GpuKernel]
+            public static void StoreKernel(int[] output) => output[0] = 1;
+        }
+        """;
+
     // Errors that show only after others are fixed cost one build each. Halves of the batch need less time per build
     private const int BuildsBeforeHalving = 4;
 
@@ -175,7 +187,8 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     protected abstract bool TryRefuse(TKernel kernel, out TResult result);
 
     /// <summary>Writes the project of <paramref name="kernels"/> into the directory of the batch project. The list is
-    /// empty when the runner checks whether the build works at all.</summary>
+    /// empty when the runner checks whether the build works at all; the runner then adds a kernel of its own to the
+    /// C# file.</summary>
     protected abstract KernelBatchSources WriteBatch(IReadOnlyList<TKernel> kernels);
 
     /// <summary>Reads the line that the batch program printed for <paramref name="kernel"/>.</summary>
@@ -197,7 +210,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     protected abstract TResult ProcessFailedAfter(TResult result, string code, string detail);
 
     /// <summary>Builds the projects that every batch references.</summary>
-    protected virtual void BuildPrerequisites() => KernelBatchBuild.BuildPrerequisites(repoRoot);
+    protected virtual void BuildPrerequisites() => KernelBatchBuild.BuildPrerequisites(repoRoot, LogDirectory);
 
     /// <summary>Prepares the place of the build logs and deletes the logs of an earlier run.</summary>
     protected virtual void PrepareLogs()
@@ -255,6 +268,13 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
             string output = Build(sources.Project, kernels, out bool succeeded, out string log);
             if (succeeded)
             {
+                // Each kernel would run on the managed path alone, which compares nothing
+                if (!sources.Project.HasNativeKernels())
+                {
+                    throw new KernelBatchAbortException(
+                        $"The build skipped the native kernels, most likely for want of a C++ compiler; see {log}");
+                }
+
                 RunProcesses(sources.Project, kernels);
                 return;
             }
@@ -307,10 +327,12 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
     // blamed
     private void CheckBuildWithoutKernels()
     {
-        Build(WriteBatch([]).Project, [], out _buildsWithoutKernels, out string log);
+        var sources = WriteBatch([]);
+        File.AppendAllText(sources.KernelsPath, CheckKernel);
+        Build(sources.Project, [], out _buildsWithoutKernels, out string log);
         if (!_buildsWithoutKernels)
         {
-            throw new KernelBatchAbortException($"A batch without kernels does not build either; see {log}");
+            throw new KernelBatchAbortException($"A batch with only a trivial kernel does not build either; see {log}");
         }
     }
 
@@ -322,7 +344,7 @@ public abstract class KernelBatchRunner<TKernel, TResult>(
         _buildTime.Stop();
         string output = build.Stdout + build.Stderr;
         string content = kernels.Count == 0
-            ? "0 kernels"
+            ? "only the trivial kernel of the check"
             : $"{kernels.Count} kernels, {kernels[0].Name} to {kernels[^1].Name}";
         log = WriteLog(++_builds, content + Environment.NewLine + output);
         if (build.TimedOut)

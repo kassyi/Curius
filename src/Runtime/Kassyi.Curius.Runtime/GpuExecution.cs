@@ -13,7 +13,7 @@ namespace Kassyi.Curius.Runtime;
 /// <code>
 /// using (GpuExecution.Use(KernelExecution.CSharp))
 /// {
-///     AddKernels.LaunchAddKernel(a, b, result, blockDimX: 256);   // the C# value of each thread
+///     AddKernels.LaunchAddKernel(a, b, result, blockDimX: 256);   // the .NET value of each thread
 /// }
 /// </code>
 /// </example>

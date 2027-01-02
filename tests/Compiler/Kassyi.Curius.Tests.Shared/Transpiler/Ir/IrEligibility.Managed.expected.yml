@@ -1790,6 +1790,61 @@
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Receiver", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.Replaced", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/ReferenceWithoutKeywordDifferentialKernels.cu.cs", method: "ReturnedReferenceDifferentialKernels.ThroughCall", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Assign", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Assign", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Assign", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.AssignPoint", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Count", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrConstant/Null", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.CountPoint", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.Trace", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.TraceBody", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallDifferentialKernels.TraceText", reason: "RemovedCall", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceArray", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumber", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumberWhenDefined", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumberWhenDefined", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallExtensions.TraceNumberWhenDefined", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.Arrow", reason: "RemovedCall", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.ConditionalArrow", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallMembers.KeepsVariable", reason: "RemovedCall", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.Trace", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RemovedCallDifferentialKernels.cu.cs", method: "RemovedCallPoint.TraceWhenDefined", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallMacroNumber.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.CountNumber", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/RemovedCallUndefinedSymbolKernels.cu.cs", method: "RemovedCallUndefinedSymbolKernels.WriteAroundRemovedCalls", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
@@ -5498,6 +5553,24 @@
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.Helper", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.Helper", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Kern.Helper", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderBase.OfBase", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderDerived.OfDerived", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "HolderDerived.OfDerived", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderBase.OfBase", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderBase.OfBase", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderDerived.OfDerived", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "IHolderDerived.OfDerived", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Pick", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.Read", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Generators/GeneratedCopyWarningCases.cs", method: "ParameterAttributes.ReadOmits", unsupported: "Managed:IrConstant/Unwritten", count: 1}
 - {file: "TestCases/Generators/GpuDevice_ManagedVersionCallee.cu.cs", method: "ManagedVersionHelpers.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/GpuDevice_ManagedVersionCallee.cu.cs", method: "ManagedVersionHelpers.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Generators/GpuDevice_ManagedVersionCallee.cu.cs", method: "ManagedVersionHelpers.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
@@ -5683,6 +5756,26 @@
 - {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", unsupported: "Managed:IrReturn/RefReturn", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Marshaling/LaunchAliasPlanSource.cs", method: "LaunchAliasPlanTestKernels.Sum", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "FormPair.Deconstruct", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "Holder.InstanceMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.CallTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ElementsOfTwoDimensions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.FromTheEnd", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ParenthesizedArray", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.PointerTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceInAValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.ReferenceParameters", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.SpanElementTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionForms.cu.cs", method: "OtherDeconstructions.WriteThroughAReference", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Opening/DeconstructionValues.cu.cs", method: "DeconstructionValues.Note", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "CountedItems.Clear", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "CountedItems.Clear", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "CountedItems.Clear", unsupported: "Managed:IrFieldReference/-", count: 1}
@@ -5806,6 +5899,10 @@
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.VolatileWriteNamed", reason: "UnsupportedForm", detail: "Managed:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.VolatileWriteNamed", unsupported: "Managed:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.VolatileWriteNamed", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.Assign", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.Assign", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.Assign", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.DeclaresVariables", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "TestCases/Transpiler/SequentialSumRewriteCases.cs", method: "SequentialSumForms.RewriteAllForms", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Transpiler/SingleThreadKernels.cu.cs", method: "SingleThreadKernels.AddUntil", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "Transpiler/SingleThreadKernels.cu.cs", method: "SingleThreadKernels.MarkOnce", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}

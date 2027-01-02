@@ -181,9 +181,7 @@ internal static class HiddenMemberCalls
         // As DirectCallees: the argument of nameof and the calls that C# removes are not run
         public void Visit(IOperation operation)
         {
-            if (operation is INameOfOperation ||
-                (operation is IInvocationOperation invocation &&
-                 RemovedCalls.IsRemoved(invocation.TargetMethod, invocation.Syntax.SyntaxTree)))
+            if (operation is INameOfOperation || RemovedCalls.IsRemovedCall(operation))
             {
                 return;
             }

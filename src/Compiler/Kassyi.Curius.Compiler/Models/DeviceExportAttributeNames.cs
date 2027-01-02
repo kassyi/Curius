@@ -84,6 +84,7 @@ internal static class DeviceExportAttributeNames
         public const string StaticSharedMemorySites = "StaticSharedMemorySites";
         public const string MembersWithoutManagedCopy = "MembersWithoutManagedCopy";
         public const string RunsMemberWithoutManagedCopy = "RunsMemberWithoutManagedCopy";
+        public const string WaitingMembers = "WaitingMembers";
     }
 
     /// <summary>The names of one dialect's <see cref="DeviceExportRecord.DialectText"/>.</summary>

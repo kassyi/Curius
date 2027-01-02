@@ -222,6 +222,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class ImplicitCallDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe global::Kassyi.Curius.Tests.Shared.Differential.DiffWeightedBag __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ImplicitCallDifferentialKernels__CreateWeightedBag(global::System.ReadOnlySpan<int> values)
 {
@@ -239,7 +241,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ImplicitCallDifferentialKernels.cs", 66, 24, "CreateWeightedBag", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ImplicitCallDifferentialKernels__CreateWeightedBag = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ImplicitCallDifferentialKernels__CreateWeightedBag);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ImplicitCallDifferentialKernels__Step(ref int k, int by)
 {
@@ -253,6 +258,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ImplicitCallDifferentialKernels.
 new global::Kassyi.Curius.Core.ManagedRaceSite("ImplicitCallDifferentialKernels.cs", 80, 16, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ImplicitCallDifferentialKernels__Step = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ImplicitCallDifferentialKernels__Step);
+}
 
 }
 }

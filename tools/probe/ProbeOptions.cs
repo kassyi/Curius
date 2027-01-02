@@ -20,6 +20,8 @@ internal sealed record ProbeOptions(
         """
         Usage: just probe <case.cs>... [--config auto,sm,stack] [--only <name>,...] [--diag] [--out <folder>]
 
+        --only skips a file that has none of the named kernels.
+
         The results go to TestResults/probe. --out puts them and the projects into a folder below tmp/ or outside the
         worktree. Each JSON file and each summary line name the system and, when the kernels ran on the native path, the
         C++ compiler that built them; run.json holds the arguments and the exit code. A free remote worker may take the
@@ -35,8 +37,11 @@ internal sealed record ProbeOptions(
         result of one run into the next. A static field of a type does the same and is not refused, so do not write to one.
         Probe.Add compares each path with the kernel run as C#. A kernel that C# gives no result, such as one that calls
         Warp.ActiveMask, shows "? <value>", and "DIFFERS" when the paths do not agree. The JSON file says why.
+        The expected value is the one .NET gives. In the few forms where .NET differs from the C# standard, a correct path is
+        "WRONG" and a path that follows .NET is "ok": see section 6.2 of docs/spec/en/01_language/06_semantics.md.
         A kernel with a data race has no expected value when its result depends on the order of the threads, or when the
-        managed path reports the race. Other races are not found, such as r[0]++ in every block: "ok" means nothing there.
+        managed path reports the race. Other races are not found, such as r[0]++ in every block: there, neither "ok" nor
+        "WRONG" means anything.
         A registration that ends without a launch is found only for a kernel that compiles as plain C#.
         Probe.Check takes a verdict written by hand (Probe.Compare).
         --diag also builds each configuration with the analyzers, fills the diag column and does not run a kernel with an
@@ -158,12 +163,12 @@ internal sealed record ProbeOptions(
         }
     }
 
-    /// <summary>Returns the kernels of the case to run.</summary>
-    /// <exception cref="KernelBatchAbortException">There is none.</exception>
+    /// <summary>Returns the kernels of the case to run; none when <see cref="Only"/> names kernels of other cases.</summary>
+    /// <exception cref="KernelBatchAbortException">The case registers no kernel.</exception>
     public List<ProbeKernel> KernelsOf(ProbeCase probeCase)
     {
         var kernels = Only.Count == 0 ? probeCase.Kernels : probeCase.Kernels.FindAll(k => Only.Contains(k.Name));
-        return kernels.Count > 0
+        return kernels.Count > 0 || Only.Count > 0
             ? kernels
             : throw new KernelBatchAbortException($"{probeCase.Name}: no kernel to run.");
     }

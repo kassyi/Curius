@@ -449,6 +449,13 @@ internal static class NativeStackEligibility
                 facts |= BodyFacts.StructMemberSplit;
             }
 
+            if (callees
+                .AsStackEnumerable()
+                .Any(compilation, static (site, c) => SuspendingStructMembers.IsSite(site, c)))
+            {
+                facts |= BodyFacts.BlockBarrier;
+            }
+
             facts |= ScanWarpMethodGroups(callees, semanticModel);
         }
 

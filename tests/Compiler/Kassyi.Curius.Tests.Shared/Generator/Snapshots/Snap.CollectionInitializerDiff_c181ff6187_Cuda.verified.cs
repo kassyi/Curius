@@ -371,17 +371,23 @@ return true;
 throw new global::System.InvalidOperationException("The device function state machine reached an unknown state.");
 }
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(int __curius_warp_frame, int value) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_warp_shuffle_xor_sync<int>(__curius_warp_frame, 0, "CollectionInitializerDifferentialKernels.cs(118,52)", 0xFFFFFFFFu, value, 1);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerMeters __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleMeters(int __curius_warp_frame, int value)
 {
-int exchanged = global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(__curius_warp_frame + 1, value);
+int exchanged = global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerDifferentialKernels.__curius_holder_public.__curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__CollectionInitializerDifferentialKernels__ShuffleElement(__curius_warp_frame + 1, value);
 return new global::Kassyi.Curius.Tests.Shared.Differential.CollectionInitializerMeters
 {
 Value = exchanged
 };
+}
 }
 
 }

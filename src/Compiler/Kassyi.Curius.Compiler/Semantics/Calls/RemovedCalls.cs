@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
@@ -11,7 +13,7 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// <c>LocalRewriter.VisitUnusedExpression</c>; neither the operation tree nor the semantic model shows it. A
 /// <c>[Conditional]</c> method returns <see langword="void"/> (CS0578), so a removed call stands only where a void
 /// expression may: an expression statement, an initializer or incrementor of a <c>for</c>, the expression body of a
-/// lambda, a local function or a method.
+/// lambda, a local function, a method or an accessor. <c>p?.Log(x)</c> stands in the same places.
 /// </remarks>
 internal static class RemovedCalls
 {
@@ -32,9 +34,33 @@ internal static class RemovedCalls
         return method.IsPartialWithoutImplementation() || ConditionalCalls.IsRemoved(method, tree);
     }
 
-    /// <summary>Whether <paramref name="expression"/> is a call that C# removes.</summary>
-    public static bool IsRemovedCall(ExpressionSyntax? expression, SemanticModel model) =>
-        expression is InvocationExpressionSyntax call && IsRemoved(call, model);
+    /// <summary>
+    /// Whether <paramref name="expression"/> is a call that C# removes, alone or as the end of a <c>?.</c> chain: C#
+    /// drops <c>p?.Log(x)</c> as a whole, so neither <c>p</c> nor <c>x</c> is evaluated.
+    /// </summary>
+    public static bool IsRemovedCall(ExpressionSyntax? expression, SemanticModel model)
+    {
+        while (expression is ConditionalAccessExpressionSyntax access)
+        {
+            expression = access.WhenNotNull;
+        }
+
+        return expression is InvocationExpressionSyntax call && IsRemoved(call, model);
+    }
+
+    /// <summary>
+    /// The same question as <see cref="IsRemovedCall(ExpressionSyntax, SemanticModel)"/>, asked of an operation of the
+    /// user's tree.
+    /// </summary>
+    public static bool IsRemovedCall(IOperation operation)
+    {
+        while (operation is IConditionalAccessOperation access)
+        {
+            operation = access.WhenNotNull;
+        }
+
+        return operation is IInvocationOperation call && IsRemoved(call.TargetMethod, call.Syntax.SyntaxTree);
+    }
 
     /// <summary>
     /// The nodes under <paramref name="root"/> without the calls that C# removes and everything inside them, in
@@ -80,7 +106,7 @@ internal static class RemovedCalls
     public static bool IsInRemovedCall(SyntaxNode node, SemanticModel model) =>
         node.AncestorsAndSelf()
             .AsStackEnumerable()
-            .Any(model, static (ancestor, m) => ancestor is InvocationExpressionSyntax call && IsRemoved(call, m));
+            .Any(model, static (ancestor, m) => IsRemovedCall(ancestor as ExpressionSyntax, m));
 
     private static void PushChildren(Stack<SyntaxNode> pending, SyntaxNode node)
     {

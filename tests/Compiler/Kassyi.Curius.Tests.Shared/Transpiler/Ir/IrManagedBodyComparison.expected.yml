@@ -265,6 +265,8 @@
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.Square", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.Keep", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.Trace", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.Keep", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallTargetExtensions.Trace", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.Widen", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.Fork9", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/ComprehensiveSpecKernel.cu.cs", method: "ComprehensiveSpecKernel.IsPositive", outcome: "Equal", differences: "", count: 1}
@@ -676,4 +678,6 @@
 - {file: "TestCases/Transpiler/OperatorMacroPlanCases.cs", method: "Ops.Widen", outcome: "Equal", differences: "", count: 1}
 - {file: "TestCases/Transpiler/PendingBugs/SharedMemoryDeclarationAndTypeMismatchKernels.cu.cs", method: "SharedMemoryDeclarationAndTypeMismatchKernels.IdentitySharedMemory", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallOps.Trace", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallTarget.Never", outcome: "Equal", differences: "", count: 1}
+- {file: "TestCases/Transpiler/RemovedCallCases.cs", method: "RemovedCallTarget.OptionOn", outcome: "Equal", differences: "", count: 1}
 - {file: "Transpiler/TranspilerInfrastructureKernels.cu.cs", method: "TranspilerInfrastructureKernels.MultiplyAdd", outcome: "Equal", differences: "", count: 2}

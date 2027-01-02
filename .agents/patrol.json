@@ -13,7 +13,7 @@
         ".agents/skills/form-coverage-matrix/SKILL.md",
         ".agents/skills/cross-path-parity/SKILL.md"
     ],
-    "definition": "C# as .NET runs it, with the exceptions in .agents/rules/semantics-charter.md section 2",
+    "definition": "The result that .agents/rules/semantics-charter.md section 2 gives: the C# standard, or the GPU where the table says so. A value .NET gives is evidence, not the definition; its known differences are in docs/spec/en/01_language/06_semantics.md section 6.2",
     "coveredElsewhere": "Differences in value between CUDA, the native CPU build and the managed path for code that a kernel can contain: the differential tests and the differential fuzzer compare them. Widen those instead.",
     "issues": "gh issue list --state all --limit 10000 --json number,state,title,labels --jq '.[] | \"#\\(.number)\\t\\(.state)\\t\\(.title)\\t\\([.labels[].name] | join(\",\"))\"'",
     "probeRules": [".agents/rules/job-queue.md", ".agents/rules/tmp-policy.md"],

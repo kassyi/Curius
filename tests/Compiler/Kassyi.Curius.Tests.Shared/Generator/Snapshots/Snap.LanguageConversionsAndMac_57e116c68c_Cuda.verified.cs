@@ -437,6 +437,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class LanguageConversionsAndMacrosDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum __curius_managed_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__MakeOperandWithStep(ref int trace, int stepId, int val)
 {
@@ -449,7 +451,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LanguageConversionsAndMacrosDiff
 new global::Kassyi.Curius.Core.ManagedRaceSite("LanguageConversionsAndMacrosDifferentialKernels.cs", 149, 18, "MakeOperandWithStep", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__MakeOperandWithStep = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__MakeOperandWithStep);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__EvalMacrosInDeviceFunction(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroContext ctx, int x, int y)
 {
@@ -458,7 +463,7 @@ var b = new global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum(y);
 global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum sum = default;
 global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum diff = default;
 global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNumOps.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__DiffMacroNumOps__AddWithContext(ref ctx, out sum, a, b);
-global::Kassyi.Curius.Tests.Shared.Differential.LanguageConversionsAndMacrosDifferentialKernels.__curius_accessor_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__EvalMacrosInDeviceFunction_0.Invoke(ref diff, sum, a);
+global::Kassyi.Curius.Tests.Shared.Differential.LanguageConversionsAndMacrosDifferentialKernels.__curius_holder_public.__curius_accessor_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__EvalMacrosInDeviceFunction_0.Invoke(ref diff, sum, a);
 return diff.Value;
 }
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -467,6 +472,7 @@ private static class __curius_accessor_Kassyi__Curius__Tests__Shared__Differenti
 [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__curius_managed_Kassyi__Curius__Tests__Shared__Differential__DiffMacroSecretOps__PrivateSubtract")]
 private static extern void Target([global::System.Runtime.CompilerServices.UnsafeAccessorType("Kassyi.Curius.Tests.Shared.Differential.DiffMacroSecretOps, SnapshotTest")] object? _, ref global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p0, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p1, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p2);
 internal static void Invoke(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p0, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p1, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p2) => Target(default, ref p0, p1, p2);
+}
 }
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
@@ -554,6 +560,8 @@ private static extern void Target([global::System.Runtime.CompilerServices.Unsaf
 internal static void Invoke(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p0, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p1, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p2) => Target(default, ref p0, p1, p2);
 }
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__SuspendAndCombineMacro(int[] scratch, int localTid, int x, int y, out int totalCalls)
 {
@@ -572,7 +580,7 @@ int neighbor = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(i
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("LanguageConversionsAndMacrosDifferentialKernels.cs(178,9)");
 var n = new global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum(neighbor);
 global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum post = default;
-global::Kassyi.Curius.Tests.Shared.Differential.LanguageConversionsAndMacrosDifferentialKernels.__curius_stackaccessor_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__SuspendAndCombineMacro_0.Invoke(ref post, pre, n);
+global::Kassyi.Curius.Tests.Shared.Differential.LanguageConversionsAndMacrosDifferentialKernels.__curius_holder_public.__curius_stackaccessor_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__SuspendAndCombineMacro_0.Invoke(ref post, pre, n);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_out(out totalCalls, __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__LanguageConversionsAndMacrosDifferentialKernels__SuspendAndCombineMacro + 2) = ctx.Calls;
 return post.Value;
 }
@@ -589,6 +597,7 @@ private static class __curius_stackaccessor_Kassyi__Curius__Tests__Shared__Diffe
 [global::System.Runtime.CompilerServices.UnsafeAccessor(global::System.Runtime.CompilerServices.UnsafeAccessorKind.StaticMethod, Name = "__curius_managed_Kassyi__Curius__Tests__Shared__Differential__DiffMacroSecretOps__PrivateSubtract")]
 private static extern void Target([global::System.Runtime.CompilerServices.UnsafeAccessorType("Kassyi.Curius.Tests.Shared.Differential.DiffMacroSecretOps, SnapshotTest")] object? _, ref global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p0, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p1, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p2);
 internal static void Invoke(ref global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p0, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p1, global::Kassyi.Curius.Tests.Shared.Differential.DiffMacroNum p2) => Target(default, ref p0, p1, p2);
+}
 }
 
 }

@@ -79,6 +79,48 @@ public sealed class KernelBatchRunnerTests : IDisposable
         Assert.EndsWith("see build-logs/build-0010.log", error.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void Run_BuildThatSkipsTheNativeKernels_StopsBeforeItRunsThem()
+    {
+        var runner = new FakeRunner(_workDir) { SkipsNativeKernels = true };
+
+        // mutant: a build that succeeds runs its kernels although only the managed path can
+        var error = Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(2, static _ => 0)));
+        Assert.Equal((1, 0), (runner.Builds, runner.Runs));
+        Assert.EndsWith("see build-logs/build-0001.log", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void Run_NoNativeCompiler_StopsInsteadOfBlamingAKernel()
+    {
+        var runner = new FakeRunner(_workDir) { HasNativeCompiler = false };
+
+        // mutant: the batch that checks the build holds no kernel, so that nothing asks for the native compiler
+        Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(2, static _ => 0)));
+        Assert.Equal([2, 1, 0], runner.BatchSizes);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void BuildPrerequisites_ProjectThatDoesNotBuild_NamesItsLog()
+    {
+        // The directory holds no project, so the first build fails at once
+        var error = Assert.Throws<KernelBatchAbortException>(
+            () => KernelBatchBuild.BuildPrerequisites(_workDir, _workDir));
+
+        string log = Assert.Single(Directory.GetFiles(_workDir, "build-prerequisite-*.log"));
+        Assert.EndsWith($"; see {Path.GetFileName(log)}", error.Message, StringComparison.Ordinal);
+        Assert.Contains("MSB1009", File.ReadAllText(log), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -138,6 +180,13 @@ public sealed class KernelBatchRunnerTests : IDisposable
 
         internal bool FailsAlways { get; init; }
 
+        internal bool HasNativeCompiler { get; init; } = true;
+
+        /// <summary>Whether the build succeeds without the library of the native kernels.</summary>
+        internal bool SkipsNativeKernels { get; init; }
+
+        internal int Runs { get; private set; }
+
         internal string Error { get; set; } = "error: no file";
 
         protected override bool TryRefuse(FakeKernel kernel, out (int Index, string Code) result)
@@ -159,7 +208,9 @@ public sealed class KernelBatchRunnerTests : IDisposable
         protected override KernelProcessResult BuildProject(KernelBatchProject project, bool restored)
         {
             BatchSizes.Add(_batch.Count);
-            if (FailsAlways || _batch.Any(static k => k.Wave == Unlocated))
+            bool hasKernels = _batch.Count > 0 ||
+                File.ReadAllText(_kernelsPath).Contains("GpuKernel]", StringComparison.Ordinal);
+            if (FailsAlways || (hasKernels && !HasNativeCompiler) || _batch.Any(static k => k.Wave == Unlocated))
             {
                 return new KernelProcessResult(1, false, Error, string.Empty);
             }
@@ -167,6 +218,10 @@ public sealed class KernelBatchRunnerTests : IDisposable
             var broken = _batch.Where(static k => k.Wave != 0).ToArray();
             if (broken.Length == 0)
             {
+                string directory = Path.GetDirectoryName(project.OutputDll) ?? workDir;
+                Directory.CreateDirectory(directory);
+                File.WriteAllText(
+                    Path.Combine(directory, SkipsNativeKernels ? "Fake.dll" : "Kassyi.Curius.Kernels_Fake_x64.dll"), "");
                 return new KernelProcessResult(0, false, "ok", string.Empty);
             }
 
@@ -176,9 +231,12 @@ public sealed class KernelBatchRunnerTests : IDisposable
             return new KernelProcessResult(1, false, string.Join('\n', lines), string.Empty);
         }
 
-        protected override KernelProcessResult RunProject(KernelBatchProject project, int first) =>
-            new(0, false, string.Join('\n', Enumerable.Range(first, _batch.Count - first).Select(static i =>
+        protected override KernelProcessResult RunProject(KernelBatchProject project, int first)
+        {
+            Runs++;
+            return new(0, false, string.Join('\n', Enumerable.Range(first, _batch.Count - first).Select(static i =>
                 string.Create(CultureInfo.InvariantCulture, $$"""{"index":{{i}}}"""))), string.Empty);
+        }
 
         protected override (int Index, string Code) ReadResult(FakeKernel kernel, JsonObject line) =>
             (kernel.Index, "ran");

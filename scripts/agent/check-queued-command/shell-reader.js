@@ -13,6 +13,24 @@
 //
 // Usage: require('./shell-reader.js').createReader(dialect) returns a reader bound to 'bash', 'pwsh' or 'cmd'.
 
+const os = require('os');
+const path = require('path');
+
+/**
+ * The full path of a path argument (of cd, --body-file, git -C), as the program that gets it sees it. On Windows, Git
+ * Bash turns /c/x into C:/x and /tmp/x into a path in the temporary folder before it starts a program; PowerShell and
+ * cmd do not, and there /c/x is a folder "c" on the current drive. Other Git Bash mounts (/home, /usr) are not read.
+ */
+function resolvePath(dialect, directory, text) {
+  let native = text;
+  if (dialect === 'bash' && process.platform === 'win32') {
+    native = /^\/tmp(?=\/|$)/.test(text)
+      ? path.join(os.tmpdir(), text.slice('/tmp'.length))
+      : text.replace(/^\/([A-Za-z])(?=\/|$)/, '$1:/');
+  }
+  return path.resolve(directory, native);
+}
+
 function escapeCharacter(dialect) {
   return dialect === 'bash' ? '\\' : dialect === 'pwsh' ? '`' : '';
 }
@@ -539,6 +557,7 @@ function createReader(dialect = 'bash') {
     splitSegments: (command, found = null) => splitSegments(dialect, command, found),
     words: (segment) => words(dialect, segment),
     argumentText: (word) => argumentText(dialect, word),
+    resolvePath: (directory, text) => resolvePath(dialect, directory, text),
     substitutions: (segment) => substitutions(dialect, segment),
     scopedSegments: (text) => scopedSegments(dialect, text),
     dropPrefixes,

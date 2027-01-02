@@ -18,7 +18,16 @@ internal static class SemanticModelExtensions
             return -1;
         }
 
-        return Array.IndexOf(GetSyntaxTrees(compilation), tree);
+        var trees = GetSyntaxTrees(compilation);
+        var ordinal = Array.IndexOf(trees, tree);
+
+        // A place of the user in the opened compilation: the opened copy has the position of the tree it was made from
+        for (var i = 0; ordinal < 0 && i < trees.Length; i++)
+        {
+            ordinal = OpenedOrigins.GetUserTree(trees[i]) == tree ? i : -1;
+        }
+
+        return ordinal;
     }
 
     /// <summary>
@@ -284,7 +293,9 @@ internal static class SemanticModelExtensions
     // The location of <node>, a node of a compilation tree, in the user's source: a node of a closed copy goes back to
     // the generic declaration
     private static Location GetUserLocation(SyntaxNode node) =>
-        GenericCopyOrigins.TryGetLocation(node, out var location) ? location : node.GetLocation();
+        OpenedOrigins.ToUser(GenericCopyOrigins.TryGetLocation(node, out var location)
+            ? location
+            : node.GetLocation());
 
     /// <summary>
     /// Gets the location at which a diagnostic about <paramref name="node"/> is reported: its own location when it is in

@@ -184,6 +184,21 @@ public class NativeStacksLineTests
         Assert.Equal(MachineKernelTrees(machineTrees), MachineKernelTrees(mixedTrees));
     }
 
+    // The prelude is chosen from the device code of the module, and here only the kernel names the wait
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CpuModule_KernelOnlyStructThatWaits_DefinesTheWaitWithoutStacks()
+    {
+        var module = GenerateModule("Cpu", ".g.cpp", new Dictionary<string, string>
+        {
+            ["build_property.CuriusNativeBarrierModel"] = "StateMachine"
+        }, out _, RoslynTestUtility.ReadTestCase("Generator/NativeStacksLine_KernelOnlyWaitingStruct.cu.cs"));
+
+        Assert.Equal(NativeStacksLine.Format(false), LinesOf(module)[1] + "\n");
+        Assert.Contains("__curius_stack_member_barrier();", module, StringComparison.Ordinal);
+        Assert.Contains("inline void __curius_stack_member_barrier() {", module, StringComparison.Ordinal);
+    }
+
     private static string GenerateUnderAuto(string source, out GeneratorDriverRunResult trees)
     {
         var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
@@ -251,7 +266,8 @@ public class NativeStacksLineTests
         GenerateModule(dialect, extension, options, out _);
 
     private static string GenerateModule(
-        string dialect, string extension, Dictionary<string, string> options, out string? emittedPrelude)
+        string dialect, string extension, Dictionary<string, string> options, out string? emittedPrelude,
+        string? source = null)
     {
         var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
@@ -260,7 +276,7 @@ public class NativeStacksLineTests
             options["build_property.IntermediateOutputPath"] = ".";
             options["build_property.MSBuildProjectDirectory"] = directory;
             var (driver, _, diagnostics) = GeneratorTestRunner.RunGenerator(
-                RoslynTestUtility.CreateCompilation(s_source), dialect, options);
+                RoslynTestUtility.CreateCompilation(source ?? s_source), dialect, options);
             var path = Path.Combine(directory, $"Kassyi.Curius.Kernels_{AssemblyName}{extension}");
             Assert.True(File.Exists(path),
                 "The generator wrote " + string.Join(", ", Directory.GetFiles(directory)) + "; diagnostics: " +

@@ -27,6 +27,7 @@
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ManagedMemberCopies (Transpiler/Managed/ManagedMemberCopies.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ManagedRewriteClassifier (Transpiler/Managed/ManagedRewriteClassifier.cs)"
 - "ManagedVersionAnalysis (Analysis/ManagedVersionAnalysis.cs) -> ManagedStateMachineAvailability (Transpiler/Managed/ManagedStateMachineAvailability.cs)"
+- "OpenedOrigins (Opening/OpenedOrigins.cs) -> LoweringAnnotations (Lowering/LoweringAnnotations.cs)"
 - "ReferenceHandOffs (Analysis/ReferenceHandOffs.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"
 - "ReferenceHandOffs (Analysis/ReferenceHandOffs.cs) -> ImportedDeviceRecord (Transpiler/ImportedDeviceRecord.cs)"
 - "ReferenceWrites (Analysis/ReferenceWrites.cs) -> DeviceExportTable (Transpiler/DeviceExportTable.cs)"

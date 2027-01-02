@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFile, execFileSync } = require('child_process');
+const { findDrafts } = require('./drafts.js');
 const rules = require('./rules.js');
 
 const deadlineMs = 20000;
@@ -14,7 +15,7 @@ const usage = 'Usage: check-batch-merge.js (--hook | --pr <n> | allow <n> --kind
 
 const openQuery = `query($owner:String!,$name:String!,$after:String){repository(owner:$owner,name:$name){
   pullRequests(states:OPEN,first:50,after:$after){pageInfo{hasNextPage endCursor} nodes{
-    number title isDraft mergeable baseRefName headRefOid
+    number title isDraft mergeable baseRefName headRefOid headRefName headRepository{nameWithOwner}
     labels(first:100){nodes{name}}
     commits(first:100){totalCount nodes{commit{oid}}}
     last:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
@@ -69,12 +70,14 @@ async function readOpen(repo, signal, run = gh) {
     return Promise.all(nodes.map(async node => {
         const at = `repos/${repo}/pulls/${node.number}`;
         let unreadable;
+        let commitsCut = false;
         const whole = async (first, total, endpoint, filter) => {
             if (total <= first.length) return first;
             try {
                 return await restList(`${at}/${endpoint}`, filter, total, signal, run);
             } catch (error) {
                 unreadable = error.message;
+                if (endpoint === 'commits') commitsCut = true;
                 return first;
             }
         };
@@ -85,11 +88,47 @@ async function readOpen(repo, signal, run = gh) {
         ]);
         return {
             number: node.number, title: node.title, draft: node.isDraft, mergeable: node.mergeable,
-            base: node.baseRefName, head: node.headRefOid, commits, files, unreadable,
+            base: node.baseRefName, head: node.headRefOid, commits, files, unreadable, commitsCut,
             failing: rules.hasFailedCheck(node.last.nodes[0]?.commit.statusCheckRollup?.contexts.nodes || []),
+            branch: node.headRepository === null ? null : { repo: node.headRepository.nameWithOwner, ref: node.headRefName },
             reviewed: node.labels.nodes.some(l => l.name === 'agent-reviewed' || l.name === 'human-reviewed'),
         };
     }));
+}
+
+// What findDrafts (drafts.js) asks GitHub, each question once.
+function createHistory(repo, signal, run = gh) {
+    const asked = new Map();
+    const lines = (endpoint, filter) => {
+        if (!asked.has(endpoint)) {
+            asked.set(endpoint, run(['api', endpoint, '--paginate', '--jq', filter], signal)
+                .then(text => text.split('\n').filter(line => line !== '').map(line => JSON.parse(line))));
+        }
+        return asked.get(endpoint);
+    };
+    return {
+        activity: async ({ branch }) => {
+            if (branch === null) throw new Error('the fork with its branch is gone');
+            const ref = encodeURIComponent(`refs/heads/${branch.ref}`);
+            const events = await lines(`repos/${branch.repo}/activity?ref=${ref}&per_page=100`,
+                '.[]|{at:.timestamp,before,after}|tojson');
+            return [...events].reverse(); // GitHub gives the newest first
+        },
+        commitsSinceMain: async oid => {
+            const rows = await lines(`repos/${repo}/compare/main...${oid}?per_page=100`,
+                '.total_commits,(.commits[]|[.sha,[.parents[].sha]])|tojson');
+            const commits = new Map(rows.filter(Array.isArray));
+            if (commits.size !== rows[0]) throw new Error(`GitHub returned ${commits.size} of ${rows[0]} commits of ${oid}`);
+            return commits;
+        },
+    };
+}
+
+// The verdict of rules.js on a merge, with the drafts in it looked up.
+async function judge(number, open, history) {
+    const pr = open.find(p => p.number === number);
+    const found = pr === undefined || pr.base !== 'main' ? [] : await findDrafts(pr, open, history);
+    return rules.judgeMerge(number, open, found);
 }
 
 // The records of exceptions: one JSON object per line, { event: 'allow' | 'used', number, head, ... }.
@@ -134,7 +173,24 @@ function defaultEnvironment() {
         if (!origins.has(dir)) origins.set(dir, originRepo(dir));
         return origins.get(dir);
     };
-    return { repo, originRepo: originOnce, currentName, readOpen, isManager, log: defaultLog() };
+    return { repo, originRepo: originOnce, currentName, readOpen, createHistory, isManager, log: defaultLog() };
+}
+
+// The denial of a merge that contains drafts, or for which nobody can tell.
+function draftText(pr, { why, drafts }) {
+    const commits = ({ shared, whole }) => (whole ? 'all its commits' : shared.length === 0 ? 'no commit that can be seen'
+        : `${shared.slice(0, 3).map(oid => oid.slice(0, 10)).join(', ')}${shared.length > 3 ? ` and ${shared.length - 3} more` : ''}`);
+    return [
+        `#${pr.number} (${pr.title}) is not merged: ${why}. A recorded exception does not count here.`,
+        ...drafts.map(entry => `- #${entry.draft.number} (${entry.draft.title}): ${commits(entry)}`
+            + `${entry.unread === undefined ? '' : `; not read: ${entry.unread}`}`),
+        ...(drafts.length > 0 && drafts.every(entry => entry.unread === undefined) ? [] : ['Try again; if it stays, ask the user.']),
+        ...(drafts.length === 0 ? [] : [
+            `A draft is unfinished, or the user wants to see or hold it. ${drafts.some(entry => entry.shared.length > 0)
+                ? 'Build the batch again without it, or ask the user. ' : ''}When the user decides that the merge may go in, the `
+                + 'user merges on the page of the pull request on GitHub. Do not mark the draft ready and do not close it to get '
+                + 'past this check.']),
+    ].join('\n');
 }
 
 function denialText(pr, verdict) {
@@ -169,14 +225,19 @@ async function mergeProblem(all, session, env, signal) {
             + 'the number itself, not a variable, a branch name or a GraphQL ID.';
     }
     const open = await env.readOpen(env.repo, signal);
+    const history = env.createHistory(env.repo, signal);
     const problems = [];
     const used = [];
     for (const number of new Set(merges.map(merge => merge.number))) {
-        const verdict = rules.judgeMerge(number, open);
+        const verdict = await judge(number, open, history);
         if (verdict.allow) continue;
         const pr = open.find(p => p.number === number);
         if (pr === undefined) {
             problems.push(`#${number} is not an open pull request of ${env.repo}. Name another repository with -R.`);
+            continue;
+        }
+        if (verdict.drafts !== undefined) {
+            problems.push(draftText(pr, verdict));
             continue;
         }
         const exception = env.log.read().find(r => r.event === 'allow' && r.number === number && r.head === pr.head);
@@ -277,15 +338,17 @@ async function runHook(text) {
 
 async function runPr(number) {
     const env = defaultEnvironment();
-    const open = await env.readOpen(env.repo, AbortSignal.timeout(deadlineMs));
-    const verdict = rules.judgeMerge(number, open);
+    const signal = AbortSignal.timeout(deadlineMs);
+    const open = await env.readOpen(env.repo, signal);
+    const verdict = await judge(number, open, env.createHistory(env.repo, signal));
     const pr = open.find(p => p.number === number);
     console.log(`#${number}: ${verdict.allow ? 'may be merged alone' : 'denied'}: ${verdict.why}`);
+    if (verdict.drafts !== undefined) console.log(draftText(pr, verdict));
     for (const partner of verdict.partners) console.log(`- ${rules.describePartner(pr, partner)}`);
     return verdict.allow ? 0 : 1;
 }
 
-async function runAllow(args) {
+async function runAllow(args, createEnv = defaultEnvironment) {
     const value = name => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
     const number = Number(args[0]);
     const kind = value('--kind');
@@ -294,10 +357,17 @@ async function runAllow(args) {
         console.error(`allow needs a number, a kind and a reason.\n${usage}`);
         return 1;
     }
-    const env = defaultEnvironment();
-    const pr = (await env.readOpen(env.repo, AbortSignal.timeout(deadlineMs))).find(p => p.number === number);
+    const env = createEnv();
+    const signal = AbortSignal.timeout(deadlineMs);
+    const open = await env.readOpen(env.repo, signal);
+    const pr = open.find(p => p.number === number);
     if (pr === undefined) {
         console.error(`#${number} is not an open pull request of ${env.repo}.`);
+        return 1;
+    }
+    const verdict = await judge(number, open, env.createHistory(env.repo, signal));
+    if (verdict.drafts !== undefined) {
+        console.error(`Nothing recorded.\n${draftText(pr, verdict)}`);
         return 1;
     }
     env.log.add({ event: 'allow', number, head: pr.head, kind, reason });
@@ -308,7 +378,9 @@ async function runAllow(args) {
 // `payload` is the standard input of the hook.
 async function main(argv, payload) {
     if (argv[0] === '--hook') return runHook(payload);
-    if (argv[0] === '--self-test') return require('./self-test.js').run({ hookAnswer, fileLog, readOpen, deadlineMs });
+    if (argv[0] === '--self-test') {
+        return require('./self-test.js').run({ hookAnswer, fileLog, readOpen, createHistory, judge, runAllow, deadlineMs });
+    }
     if (argv[0] === '--pr' && /^\d+$/.test(argv[1] || '')) return runPr(Number(argv[1]));
     if (argv[0] === 'allow') return runAllow(argv.slice(1));
     (argv[0] === '--help' ? console.log : console.error)(usage);

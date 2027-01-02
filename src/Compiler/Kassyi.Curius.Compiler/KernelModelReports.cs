@@ -21,7 +21,7 @@ internal static class KernelModelReports
             results[result.Host.KernelName] = result;
         }
 
-        foreach (var entry in KernelCallClosure.GetKernels(compilation))
+        foreach (var entry in KernelCallClosure.GetKernels(OpenedSources.Of(compilation)))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
             if (!results.TryGetValue(entry.Key, out var result) || result.InternalError is not null)
@@ -53,7 +53,7 @@ internal static class KernelModelReports
 
         context.ReportDiagnostic(Diagnostic.Create(
             CuriusDiagnostics.CpuStateMachineCannotKeepKernel,
-            kernel.Declaration.Identifier.GetLocation(),
+            OpenedOrigins.ToUser(kernel.Declaration.Identifier.GetLocation()),
             KernelHostNames.GetMessageName(kernel.Method),
             Describe(finding),
             SourcePlace.Format(finding.Location)));
@@ -90,7 +90,7 @@ internal static class KernelModelReports
 
         context.ReportDiagnostic(Diagnostic.Create(
             CuriusDiagnostics.CpuStacksCannotRunKernel,
-            kernel.Declaration.Identifier.GetLocation(),
+            OpenedOrigins.ToUser(kernel.Declaration.Identifier.GetLocation()),
             KernelHostNames.GetMessageName(kernel.Method),
             fromAttribute ? "specifies CpuExecutionModel.Stack" : "needs CPU stacks",
             path == CpuPath.Native ? "native" : "managed",
@@ -121,6 +121,7 @@ internal static class KernelModelReports
             $"a ref struct value across the call of '{finding.Name}'",
         StateMachineOnlyForm.SplitPointInUnsplitStatement =>
             $"the place of the thread at the call of '{finding.Name}', in a statement that it does not split,",
+        StateMachineOnlyForm.CallOfSuspendingStructMember => $"the barrier in the struct member '{finding.Name}'",
         _ => throw new ArgumentOutOfRangeException(nameof(finding), finding.Form, null)
     };
 }

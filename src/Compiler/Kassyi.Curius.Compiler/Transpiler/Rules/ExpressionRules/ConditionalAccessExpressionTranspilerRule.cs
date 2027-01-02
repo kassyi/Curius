@@ -19,6 +19,13 @@ public sealed class ConditionalAccessExpressionTranspilerRule
     public override void Transpile(ConditionalAccessExpressionSyntax node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
+        // As for a removed call without ?. (InvocationExpressionTranspilerRule); the receiver goes with it
+        if (RemovedCalls.IsRemovedCall(node, model))
+        {
+            context.Emitter.Writer.Append("((void)0)");
+            return;
+        }
+
         var plan = ConditionalAccess.Plan(node, model);
         if (!IsSupported(node, plan, ref context))
         {

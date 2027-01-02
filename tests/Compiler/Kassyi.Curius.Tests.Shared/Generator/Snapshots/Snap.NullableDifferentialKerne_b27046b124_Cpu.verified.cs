@@ -260,6 +260,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class NullableDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int? __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(int hasVal, int val, ref int counter)
 {
@@ -277,7 +279,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableDifferentialKernels.cs", 87, 9, "ProduceNullableWithSideEffect", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(int fallback, ref int counter)
 {
@@ -289,6 +294,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("NullableDifferentialKernels.cs", 100, 9, "ProduceFallbackWithSideEffect", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect);
+}
 
 }
 }
@@ -1215,7 +1221,7 @@ int f = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in fallb
 // 1. Null-coalescing `a ?? fallback` with side effects in both `a` and `fallback`:
 //    `a` must be evaluated exactly once; `fallback` must be evaluated only when `!a.HasValue`.
 int sideCounter = 0;
-int coalesced1 = global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in hasA[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__NullableCoalesceAndSideEffects + 1), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in valsA[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__NullableCoalesceAndSideEffects + 2), ref sideCounter) ?? global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(f, ref sideCounter);
+int coalesced1 = global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceNullableWithSideEffect(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in hasA[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__NullableCoalesceAndSideEffects + 1), global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in valsA[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__NullableCoalesceAndSideEffects + 2), ref sideCounter) ?? global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(f, ref sideCounter);
 // 2. Chained `a ?? b ?? f` where `a` and `b` are `int?`:
 int? a = default;
 if (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in hasA[tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__NullableCoalesceAndSideEffects + 3) != 0)
@@ -1239,8 +1245,8 @@ Second = b,
 Tag = 5
 };
 int assignCounter = 0;
-holder.First ??= global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(f + 1, ref assignCounter);
-holder.Second ??= global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(f + 2, ref assignCounter);
+holder.First ??= global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(f + 1, ref assignCounter);
+holder.Second ??= global::Kassyi.Curius.Tests.Shared.Differential.NullableDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__ProduceFallbackWithSideEffect(f + 2, ref assignCounter);
 int hasFlags = (a.HasValue ? 1 : 0) | (b.HasValue ? 2 : 0) | (chainedNullable.HasValue ? 4 : 0) | (holder.First.HasValue ? 8 : 0) | (holder.Second.HasValue ? 16 : 0);
 int o = tid * 7;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref r[o + 0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__NullableDifferentialKernels__NullableCoalesceAndSideEffects + 7) = coalesced1;

@@ -11,18 +11,25 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// The walk does not enter a block (the body of a lambda), whose statements write their own prelude; it enters an
-/// expression-bodied lambda. Only the declarations are written here: a storage is zeroed or filled where its expression
-/// is evaluated, so that each evaluation (in a loop condition, for example) starts from a new block as in C#, and so that
-/// the elements of an initializer keep their C# order among the other operands.
+/// expression-bodied lambda. It does not enter a call that C# removes: <see cref="EmitVariablesOfRemovedCall"/> writes
+/// the variables that the call leaves. Only the declarations are written here: a storage is zeroed or filled where its
+/// expression is evaluated, so that each evaluation (in a loop condition, for example) starts from a new block as in
+/// C#, and so that the elements of an initializer keep their C# order among the other operands.
 /// </remarks>
 internal static class StatementPrelude
 {
     public static void Emit(SyntaxNode node, ref TranspileContext context)
     {
+        var model = context.Query.SemanticModel;
+        if (RemovedCalls.IsRemovedCall(node as ExpressionSyntax, model))
+        {
+            return;
+        }
+
         // The walk below starts at the children, so a creation that is the node itself is declared here
         SharedMemoryCreationLift.DeclareStorage(node, ref context);
         ReceiverCopyStorage.DeclareStorage(node, ref context);
-        foreach (var desc in node.DescendantNodes(n => n == node || n is not BlockSyntax))
+        foreach (var desc in node.DescendantNodes(n => n == node || Enters(n, model)))
         {
             if (desc is DeclarationExpressionSyntax { Designation: SingleVariableDesignationSyntax singleVar } declExpr)
             {
@@ -93,6 +100,52 @@ internal static class StatementPrelude
             SharedMemoryCreationLift.DeclareStorage(desc, ref context);
         }
     }
+
+    /// <summary>
+    /// Writes <c>&lt;type&gt; &lt;name&gt;;</c> for each variable that <paramref name="removed"/>, a call that C#
+    /// removes, leaves to the statements after it (<see cref="RemovedCallVariables"/>), unless its scope declares it
+    /// earlier. A variable that can be read (<see cref="RemovedCallVariables.IsReadable"/>) is set to <c>{}</c>.
+    /// </summary>
+    public static void EmitVariablesOfRemovedCall(ExpressionStatementSyntax removed, ref TranspileContext context) =>
+        EmitVariables(RemovedCallVariables.Find(removed, context.Query.SemanticModel), ref context);
+
+    /// <summary>
+    /// Writes the variables that the removed calls in the initializers and incrementors of <paramref name="loop"/>
+    /// leave, as <see cref="EmitVariablesOfRemovedCall"/> does for a statement.
+    /// </summary>
+    public static void EmitVariablesOfRemovedCalls(ForStatementSyntax loop, ref TranspileContext context) =>
+        EmitVariables(RemovedCallVariables.FindInLoopLists(loop, context.Query.SemanticModel), ref context);
+
+    private static void EmitVariables(ImmutableArray<SingleVariableDesignationSyntax> variables,
+        ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        foreach (var variable in variables)
+        {
+            var isReadable = RemovedCallVariables.IsReadable(variable, model);
+            if (!SwitchSectionSharedNames.IsDeclaredBeforeSwitch(variable, model) &&
+                !JumpedOverDeclarations.IsDeclaredAtScopeStart(variable, model))
+            {
+                var type = RemovedCallVariables.GetLocal(variable, model).Type;
+                StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
+                context.Emitter.Dialect.AppendType(ref context, type);
+                context.Emitter.Writer.Append(' ');
+            }
+            else if (!isReadable)
+            {
+                continue;
+            }
+
+            CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
+            context.Emitter.Writer.AppendLine(isReadable ? " = {};" : ";");
+        }
+    }
+
+    // A block writes its own prelude. A removed call can only be the expression body of a lambda here
+    private static bool Enters(SyntaxNode node, SemanticModel model) =>
+        node is not BlockSyntax &&
+        (node.Parent is not AnonymousFunctionExpressionSyntax ||
+         !RemovedCalls.IsRemovedCall(node as ExpressionSyntax, model));
 
     /// <summary>
     /// Whether <paramref name="designation"/> is a variable of a deconstruction declaration (<c>var (a, b) = ...</c>).

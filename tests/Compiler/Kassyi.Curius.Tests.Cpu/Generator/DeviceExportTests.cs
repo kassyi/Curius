@@ -450,7 +450,7 @@ public class DeviceExportTests
     [Scenario(TestScenario.Boundary)]
     public void CurrentFormatVersion_PropertiesOfTheRecord_ChangeTogether()
     {
-        const string versionAndProperties = "10 7af8d025430a021a";
+        const string versionAndProperties = "11 9d8bfc89db4a5157";
         var attribute = RoslynTestUtility.SharedCompilation
                             .GetTypeByMetadataName("Kassyi.Curius.Core.GpuDeviceExportAttribute")
                         ?? throw new InvalidOperationException("GpuDeviceExportAttribute symbol not found");
