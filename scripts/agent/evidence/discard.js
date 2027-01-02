@@ -110,7 +110,6 @@ function digestOf(plan) {
 const planFolder = context => path.join(context.stateDir, 'plans');
 const count = (n, noun) => `${n} ${noun}${n === 1 ? '' : 's'}`;
 
-const entryOf = (index, name) => index.entries.find(entry => isInside(name, entry.folder));
 
 function conditionState(context, condition) {
     if (condition.kind === 'owner') return 'the owner decides';
@@ -132,7 +131,7 @@ function describePlan(plan, index) {
     for (const item of plan.folders) {
         const only = item.files.filter(file => file.copy === null);
         const copied = item.files.filter(file => file.copy !== null);
-        lines.push(`## ${item.folder}`, '', ...describeEntry(entryOf(index, item.folder), item.condition), '');
+        lines.push(`## ${item.folder}`, '', ...describeEntry(store.entryOver(index, item.folder), item.condition), '');
         lines.push(`${count(item.files.length, 'file')}: ${only.length} only here, `
             + `${copied.length} with a copy whose SHA-256 is the same.`, '', `Only here (${only.length}):`, '',
         ...only.map(file => `- ${file.path} (${file.size} bytes)`), '', `With a copy (${copied.length}):`, '',
@@ -174,7 +173,7 @@ function plan(context, inputs, copyFolders) {
     };
     const folders = walked.map(item => ({
         folder: item.name,
-        condition: conditionState(context, entryOf(index, item.name).condition),
+        condition: conditionState(context, store.entryOver(index, item.name).condition),
         subfolders: item.folders,
         files: item.files.map(file => {
             const sha256 = hashFile(path.join(context.root, item.name, file.path));
@@ -232,7 +231,7 @@ function verify(context, plan, index, names, includeUnique) {
     const walks = plan.folders.map((item, i) => {
         // A junction put in the place of the folder would lead the move to another one
         if (names[i] !== item.folder) throw new Error(`nothing was moved: ${item.folder} now leads to ${names[i]}`);
-        const state = conditionState(context, entryOf(index, item.folder).condition);
+        const state = conditionState(context, store.entryOver(index, item.folder).condition);
         if (item.condition === 'met' && state !== 'met') {
             problems.push(`its condition was met when the plan was made, now it is ${state}: ${item.folder}`);
         }
@@ -297,7 +296,7 @@ function apply(context, input, includeUnique) {
                 if (JSON.stringify(walk(to)) !== JSON.stringify(walks[i])) throw new Error(`${name} changed during the move`);
             });
             const discarded = names.map(folder => ({
-                date, folder, why: describe(entryOf(index, folder).condition), trash: `${store.trashName}/${date}/${plan.id}`,
+                date, folder, why: describe(store.entryOver(index, folder).condition), trash: `${store.trashName}/${date}/${plan.id}`,
             }));
             store.save(context, {
                 ...index,

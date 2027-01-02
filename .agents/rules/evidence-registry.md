@@ -12,6 +12,8 @@ What counts as evidence and where it goes is in [tmp-policy.md](tmp-policy.md).
   --why <text> --owner <chat> --discard-when <condition>`. Without a condition it is refused.
 - The condition is `closed:#1,#2` (all closed for 7 days; `+14d` changes that), `date:YYYY-MM-DD` (that day has passed)
   or `owner:<reason>` (the user decides).
+- Move a folder only with `node scripts/agent/evidence.js move <folder> <new path>`, which takes its entry along, and only
+  after its owner agreed. Then correct the paths that handoffs and other notes name: the command does not.
 - A met condition deletes nothing. `list --due` shows the folders that may be discarded now.
 - Discard only with `discard plan <folder>...` and then `discard apply <plan>`, which checks every file and its copy
   again before it moves the folder to `tmp/evidence/.trash/`. Get the user's approval on the list that `plan` prints, never on
