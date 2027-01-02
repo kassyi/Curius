@@ -5,6 +5,7 @@ using System.Numerics;
 using Kassyi.Curius.Compiler.NativeApi;
 using Kassyi.Curius.Core;
 using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Runtime.Aot;
 
 namespace Kassyi.Curius.Tests.Shared.Core;
 
@@ -52,6 +53,24 @@ public class CoreIntrinsicsTests
         Assert.Throws<GpuOnlyException>(() => Gpu.GridStrideLoop(ref ctx, 10, (ref int c, int i) => { }));
         Assert.Throws<GpuOnlyException>(() => Gpu.SingleThread(() => { }));
 #pragma warning restore CURI0018, CURI0042
+    }
+
+    // The managed path runs a thread without a stack of its own only where the wait is made outside the call
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void GpuSyncThreads_ManagedThreadWithoutItsOwnStack_Returns()
+    {
+        ManagedThreadContext.Set(new GpuThreadContext(0, 0, 0, 0, 0, 0, 2, 1, 1, 1, 1, 1));
+        try
+        {
+#pragma warning disable CURI0018, CURI0042 // The call outside a kernel is what this test checks
+            Assert.Null(Record.Exception(static () => Gpu.SyncThreads()));
+#pragma warning restore CURI0018, CURI0042
+        }
+        finally
+        {
+            ManagedThreadContext.Clear();
+        }
     }
 
     [Fact]

@@ -121,6 +121,7 @@ internal static class KernelModelReports
             $"a ref struct value across the call of '{finding.Name}'",
         StateMachineOnlyForm.SplitPointInUnsplitStatement =>
             $"the place of the thread at the call of '{finding.Name}', in a statement that it does not split,",
+        StateMachineOnlyForm.CallOfSuspendingStructMember => $"the barrier in the struct member '{finding.Name}'",
         _ => throw new ArgumentOutOfRangeException(nameof(finding), finding.Form, null)
     };
 }

@@ -10,6 +10,8 @@ namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 /// <c>Warp.ActiveMask()</c> or <c>Gpu.SyncGrid()</c>, is CURI0062 at the call, with or without
 /// <c>[GpuDeviceFunction]</c> on the member, and once however many GPU methods use the struct. Members that only the
 /// host calls, a struct that no device code uses, a class and a static device function of a struct are not reported.
+/// The kernels run where native stacks are available: the state machine also reports the call of a member that waits
+/// (StructMemberBarrierDiagnosticsTests).
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SuspendingCallInStructMemberDiagnosticsTests
@@ -27,7 +29,8 @@ public class SuspendingCallInStructMemberDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task StructMemberBody_SuspendingCall_ReportsCuri0062OnceAtEachCall(string dialect)
     {
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect,
+            KernelDiagnostics.NativeStacksAvailable);
 
         Assert.Equal(
             [
@@ -65,7 +68,8 @@ public class SuspendingCallInStructMemberDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task StructMemberBody_KindOfMember_NamesTheMemberInTheMessage(string dialect)
     {
-        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect,
+            KernelDiagnostics.NativeStacksAvailable);
 
         Assert.Equal(
             [112, 117, 144, 146, 160, 165],
@@ -99,7 +103,8 @@ public class SuspendingCallInStructMemberDiagnosticsTests
     {
         var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(TestCase));
 
-        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect,
+            KernelDiagnostics.NativeStacksAvailable);
 
         var stated = KernelDiagnostics.FindStatedFailures(run);
         Assert.Equal(21, stated.Count);

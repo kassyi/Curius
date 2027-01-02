@@ -553,28 +553,23 @@ internal static class SuspensionAnalysis
     }
 
     /// <summary>
-    /// Whether <paramref name="body"/> directly calls a member of an emitted struct (not a <c>[GpuDeviceFunction]</c>)
-    /// that reaches a split point (block barrier, grid barrier, warp collective, or suspending device function).
+    /// Whether <paramref name="body"/> directly calls a member of an emitted struct that has no frame and reaches a
+    /// split point other than a block barrier, which no CPU model runs (<see cref="SuspendingStructMembers"/>).
     /// </summary>
     internal static bool HasStructMemberSplit(SyntaxNode body, TypeArgumentMap typeArguments, Compilation compilation) =>
         HasStructMemberSplit(DirectCallees.Of([body], typeArguments, compilation), compilation);
 
     /// <summary>
-    /// Whether <paramref name="callees"/> contains a direct call to a member of an emitted struct (not a
-    /// <c>[GpuDeviceFunction]</c>) that reaches a split point (block barrier, grid barrier, warp collective, or
-    /// suspending device function).
+    /// Whether <paramref name="callees"/> contains a direct call to a member of an emitted struct that has no frame and
+    /// reaches a split point other than a block barrier, which no CPU model runs
+    /// (<see cref="SuspendingStructMembers"/>).
     /// </summary>
     internal static bool HasStructMemberSplit(ImmutableArray<CalleeSite> callees, Compilation compilation) =>
         callees
             .AsStackEnumerable()
             .Any(compilation, static (site, c) =>
-                !site.Callee.HasDeviceFunctionAttribute() &&
-                IsEmittedStructMember(site.Callee) &&
-                !DirectCallees.IsMethodGroupSite(
-                    site.Site,
-                    site.Callee,
-                    c.GetCachedSemanticModel(site.Site.SyntaxTree)) &&
-                IsSuspendingFunction(site.Callee, c)
+                SuspendingStructMembers.IsSite(site, c) &&
+                !SuspendingStructMembers.WaitsAtBlockBarriersOnly(site.Callee, c)
             );
 
     private static bool Reaches(IMethodSymbol method, BarrierQuery query, Compilation compilation)
@@ -636,22 +631,40 @@ internal static class SuspensionAnalysis
     }
 
     // A device function of another assembly: what its assembly recorded. A member of a struct of another assembly that
-    // runs the code its struct's record brings, for a query that takes such code as reaching
-    private static bool ImportedReaches(IMethodSymbol method, BarrierQuery query, Compilation compilation) =>
-        DeviceExportTable.TryFindFunction(method, compilation, out var imported)
-            ? query.Imported(imported.Record.Traits, imported.IsCompatible)
-            : query.ImportedStructCodeReaches && RunsImportedStructCode(method, compilation);
+    // runs the code its struct's record brings: the record lists the members that wait at a block barrier, the only
+    // split that a struct member can have, and a query may take all such code as reaching
+    private static bool ImportedReaches(IMethodSymbol method, BarrierQuery query, Compilation compilation)
+    {
+        if (DeviceExportTable.TryFindFunction(method, compilation, out var imported))
+        {
+            return query.Imported(imported.Record.Traits, imported.IsCompatible);
+        }
+
+        return RunsImportedStructCode(method, compilation, out var type) &&
+               (query.ImportedStructCodeReaches ||
+                (IsListedAsWaiting(method, type) && query.Imported(s_waitingMember, type.IsCompatible)));
+    }
+
+    private static readonly DeviceExportRecord.FunctionTraits s_waitingMember =
+        DeviceExportRecord.FunctionTraits.None with { Suspends = true, ReachesBlockBarrier = true };
+
+    private static bool IsListedAsWaiting(IMethodSymbol method, ImportedDeviceRecord type) =>
+        type.Record.Traits.WaitingMembers is { IsDefaultOrEmpty: false } members &&
+        DeviceFunctionEffects.GetDefinition(method).GetDocumentationCommentId() is { } id &&
+        members.AsImmutableArray().Contains(id);
 
     // [WHY] A computed accessor, a constructor, an operator or a method of a struct of another assembly has no body here
     // and no function record: the struct's record brings its C++ text, which runs on the receiver all the same and which
     // no record classifies. An auto-property accessor reads or writes its field, and the implicit parameterless
     // constructor zeroes the struct; neither runs code. The record of a generic struct is the record of one construction
     // (Box<int>), so it is looked up from the member as constructed, not from its definition
-    private static bool RunsImportedStructCode(IMethodSymbol method, Compilation compilation)
+    private static bool RunsImportedStructCode(IMethodSymbol method, Compilation compilation,
+        out ImportedDeviceRecord type)
     {
+        type = default;
         var definition = DeviceFunctionEffects.GetDefinition(method);
         if (definition.IsImplicitlyDeclared || !DeviceExportTable.IsOutside(definition, compilation) ||
-            !DirectCallees.TryFindImportedStruct(method.ReducedFrom ?? method, out _))
+            !DirectCallees.TryFindImportedStruct(method.ReducedFrom ?? method, out type))
         {
             return false;
         }
@@ -702,7 +715,7 @@ internal static class SuspensionAnalysis
             var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
             if (IsFollowedCallee(callee, compilation)
                     ? ReachesBarrier(callee, query, compilation, nextCaller, visited)
-                    : query.ImportedStructCodeReaches && RunsImportedStructCode(callee, compilation))
+                    : ImportedReaches(callee, query, compilation))
             {
                 return true;
             }
@@ -919,7 +932,7 @@ internal static class SuspensionAnalysis
 
     // Local functions are excluded explicitly even when declared inside an emitted struct: their bodies live inside
     // their enclosing member's bodies and are never standalone device functions
-    private static bool IsEmittedStructMember(IMethodSymbol method) =>
+    internal static bool IsEmittedStructMember(IMethodSymbol method) =>
         method.MethodKind != MethodKind.LocalFunction &&
         !method.HasAttribute(KnownAttributes.GpuKernel) &&
         method.ContainingType is { } type &&

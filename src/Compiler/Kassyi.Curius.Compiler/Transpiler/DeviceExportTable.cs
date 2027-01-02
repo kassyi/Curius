@@ -353,7 +353,8 @@ internal sealed class DeviceExportTable
                         recorded.Value is false),
             StaticSharedMemorySites: GetArray(named, AttributeNames.Traits.StaticSharedMemorySites),
             MembersWithoutManagedCopy: GetArray(named, AttributeNames.Traits.MembersWithoutManagedCopy),
-            RunsMemberWithoutManagedCopy: GetBool(named, AttributeNames.Traits.RunsMemberWithoutManagedCopy));
+            RunsMemberWithoutManagedCopy: GetBool(named, AttributeNames.Traits.RunsMemberWithoutManagedCopy),
+            WaitingMembers: GetArray(named, AttributeNames.Traits.WaitingMembers));
 
         var record = new DeviceExportRecord(
             kind,

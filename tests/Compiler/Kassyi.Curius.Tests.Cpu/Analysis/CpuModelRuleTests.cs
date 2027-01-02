@@ -262,7 +262,7 @@ public class CpuModelRuleTests
             .ToArray();
         Assert.Contains(messages, static m => m.Contains("the native CPU path", StringComparison.Ordinal));
         Assert.Contains(messages, static m => m.Contains("the managed CPU path", StringComparison.Ordinal));
-        Assert.All(messages, static m => Assert.Contains("struct member", m, StringComparison.Ordinal));
+        Assert.All(messages, static m => Assert.Contains("visit counts", m, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public class CpuModelRuleTests
         var keep = Assert.Single(machine, d => d.Id == Curi0136).GetMessage(CultureInfo.InvariantCulture);
         Assert.Contains("RuleKernels.HeldRunsKernel", keep, StringComparison.Ordinal);
         Assert.Contains("element", keep, StringComparison.Ordinal);
-        Assert.Contains("struct member",
+        Assert.Contains("visit counts",
             stack.First(d => d.Id == Curi0137).GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
@@ -290,7 +290,7 @@ public class CpuModelRuleTests
 
         var message = reported.First(d => d.Id == Curi0039).GetMessage(CultureInfo.InvariantCulture);
         Assert.Contains("is CpuExecutionModel.Auto and cannot run on CPU stacks", message, StringComparison.Ordinal);
-        Assert.Contains("struct member", message, StringComparison.Ordinal);
+        Assert.Contains("visit counts", message, StringComparison.Ordinal);
     }
 
     // The attribute of the one kernel under test is written over; the others keep theirs

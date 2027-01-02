@@ -128,7 +128,7 @@ internal static class SwitchSectionSharedNames
         // Most switches share no expression variable, so the builders are made when the first one is found
         ImmutableArray<SingleVariableDesignationSyntax>.Builder? variables = null;
         ImmutableArray<SingleVariableDesignationSyntax>.Builder? unsupported = null;
-        foreach (var (section, designation) in ExpressionVariables(switchStatement))
+        foreach (var (section, designation) in ExpressionVariables(switchStatement, model))
         {
             var identity = SwitchSectionLocals.LocalIdentity.Of(designation, designation.Identifier.ValueText, model);
             if (!IsReferencedByOtherSection(switchStatement, section, identity) &&
@@ -226,9 +226,10 @@ internal static class SwitchSectionSharedNames
             .OfType<LocalFunctionStatementSyntax>()
             .ToArray();
 
-    // Each expression variable of an expression statement or a local declaration directly in a section
+    // Each expression variable of an expression statement or a local declaration directly in a section. Only its
+    // declaration is left of a pattern in a call that C# removes, so any pattern counts there (x is var v, x is { } v)
     private static ImmutableArray<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>
-        ExpressionVariables(SwitchStatementSyntax switchStatement)
+        ExpressionVariables(SwitchStatementSyntax switchStatement, SemanticModel model)
     {
         // Most switches declare no expression variable, so the builder is made when the first one is found
         ImmutableArray<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>.Builder? found =
@@ -241,7 +242,8 @@ internal static class SwitchSectionSharedNames
                 {
                     if (node is SingleVariableDesignationSyntax designation &&
                         (designation.Parent is DeclarationExpressionSyntax or DeclarationPatternSyntax ||
-                         StatementPrelude.IsDeconstructionVariable(designation)) &&
+                         StatementPrelude.IsDeconstructionVariable(designation) ||
+                         RemovedCalls.IsInRemovedCall(designation, model)) &&
                         TryGetSection(designation, out var own) &&
                         own == section)
                     {

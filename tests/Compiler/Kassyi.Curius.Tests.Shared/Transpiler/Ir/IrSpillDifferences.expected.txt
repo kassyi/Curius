@@ -451,6 +451,10 @@
     ir:     spill(result) spill(tid) spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
     syntax: spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
 #991 a part of a target location that the split may change
+  StructMemberBarrierDifferentialKernels.cu.cs StructMemberBarrierDifferentialKernels.OnlyImportedInFunctionKernel: dst[cells.Cell] = ReadImportedNeighbor(cells);
+    ir:     spill(cells.Cell) split(ReadImportedNeighbor(cells))
+    syntax: split(ReadImportedNeighbor(cells))
+#991 a part of a target location that the split may change
   WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantEightForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))] = Warp.ActiveMask();
     ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -498,6 +502,10 @@
   IrElementBindingCases.cs Cases.ArrayCompound: a[t] += (a = log).Length * Warp.ShuffleSync(Full, 5, 0);
     ir:     spill(a) spill(a[t]) spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
     syntax: spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a part of a target location that the split may change + #991 the read of a compound assignment target
+  RemovedCallDifferentialKernels.cu.cs RemovedCallDifferentialKernels.SuspendingArgumentKernel: dst[col + 2] += CountAfterBarrier(dst, col + 1);
+    ir:     spill(dst) spill(col + 2) spill(dst[col + 2]) spill(dst) spill(col + 1) split(CountAfterBarrier(dst, col + 1))
+    syntax: spill(dst) spill(col + 1) split(CountAfterBarrier(dst, col + 1))
 #991 a part of a target location that the split may change + #991 the read of a compound assignment target
   TupleSplitOrderDifferentialKernels.cu.cs TupleSplitOrderDifferentialKernels.CompoundValueKernel: other[i] += Join((p, Warp.ShuffleSync(Full, i = 0, t) + 7));
     ir:     spill(i) spill(other[i]) spill(i = 0) split(Warp.ShuffleSync(Full, i = 0, t))

@@ -347,7 +347,8 @@ internal static class DeviceExportEmitter
                 // No consumer can use a struct without a text in either dialect (CURI0088), often one for the host only
                 MembersWithoutManagedCopy = cuda.Failed && cpp.Failed
                     ? default
-                    : ManagedMemberCopies.ListMembersWithoutCopy(type, compilation)
+                    : ManagedMemberCopies.ListMembersWithoutCopy(type, compilation),
+                WaitingMembers = SuspendingStructMembers.ListWaitingMembers(type, compilation)
             },
             internalError);
     }
@@ -585,6 +586,7 @@ internal static class DeviceExportEmitter
                 traits.MembersWithoutManagedCopy);
             AppendBoolProperty(writer, AttributeNames.Traits.RunsMemberWithoutManagedCopy,
                 traits.RunsMemberWithoutManagedCopy);
+            AppendArrayProperty(writer, AttributeNames.Traits.WaitingMembers, traits.WaitingMembers);
         }
 
         writer.AppendLine("]");

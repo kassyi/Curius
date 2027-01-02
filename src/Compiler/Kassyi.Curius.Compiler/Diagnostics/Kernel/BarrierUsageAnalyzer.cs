@@ -185,6 +185,21 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        // CURI0062: a struct member that waits, called where the state machine would have to split it
+        if (GpuExecutionSpace.IsGpuFunction(methodSymbol) &&
+            StateMachineOnlyFormFinder.FindSuspendingMembers(methodDecl, semanticModel) is { IsEmpty: false } members)
+        {
+            var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
+            if (models.BuildsCpuPaths && !CpuModelChoice.RunsOnStacksOnEveryPath(
+                    methodSymbol, methodDecl, semanticModel, models, CpuAnalysisStage.Source))
+            {
+                foreach (var finding in members)
+                {
+                    ReportFrameUnholdable(context, finding);
+                }
+            }
+        }
+
         // The control flow graph and the uniformity analysis, built once for the validators that need them
         var flow = new MethodFlowGraph(semanticModel, methodDecl);
         if (methodSymbol.HasAttribute(KnownAttributes.GpuDeviceFunction))

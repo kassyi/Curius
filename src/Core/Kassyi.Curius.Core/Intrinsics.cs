@@ -52,6 +52,8 @@ public static partial class Gpu
         {
             GpuOnlyException.Throw();
         }
+
+        ManagedGpuContext.WaitInStructMember();
     }
 
     /// <summary>
