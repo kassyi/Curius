@@ -574,6 +574,11 @@ const draftCases = {
     'the same drafts are found in the histories of a git repository': async () => {
         assert.deepStrictEqual(await checkAllWithGit(), []);
     },
+    'a denial for a gap names the commits that were seen': async () => {
+        const row = unreadRows.find(([name]) => name === 'the first push of a rebased draft that the batch took is missing');
+        const { found } = await checkRow(row, memoryCommits());
+        assert.strictEqual(found[0].shared.length, 1);
+    },
     'a draft that has nothing in the merge costs one question': async () => {
         const calls = async history => (await checkRow(['calls', [], history], memoryCommits())).calls;
         const unrelated = async w => { await readyBatch(w); await w.start(2, { draft: true }); };

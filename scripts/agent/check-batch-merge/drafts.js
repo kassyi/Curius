@@ -6,7 +6,8 @@
 // The one rule: a commit that the merge shares with a draft is work of the draft, unless the draft took it from another
 // open pull request. It did when its first push with that commit also brought a whole head that the other one already had,
 // with the commit in it. So a draft stacked on a pull request is free, whatever that one does later, and a draft does not
-// get free by merging, rebasing or moving after the merge took its work. What cannot be read counts as work of the draft.
+// get free by merging, rebasing or moving after the merge took its work. What cannot be read counts as work of the draft,
+// except a gap in the history of a draft, or a fork that is gone, when nothing of the draft is seen in the merge.
 //
 // The lists of commits alone cannot tell a draft that is stacked on #1 from one whose work #1 took before the draft merged
 // #1 back; the pushes of the branches can. The forms are in the table of self-test-drafts.js.
@@ -50,6 +51,7 @@ async function workOf(draft, pr, open, github) {
     const inMerge = new Set(pr.commits);
     if (inMerge.has(draft.head)) return { shared: draft.commits.filter(oid => inMerge.has(oid)), whole: true };
     const listed = draft.commits.filter(oid => inMerge.has(oid));
+    let seen = listed;
     // Nobody can push to a fork that is gone, and a draft left over from one must not stop every merge
     if (listed.length === 0 && draft.branch === null) return { shared: [] };
     try {
@@ -57,9 +59,9 @@ async function workOf(draft, pr, open, github) {
         // opened, and by a change of its base
         const activity = await github.activity(draft);
         // A gap in the history of a draft that has nothing in the merge must not stop every merge: it stays
-        if (listed.length === 0 && !activity.some(({ before, after }) => inMerge.has(before) || inMerge.has(after))) {
-            return { shared: [] };
-        }
+        const heads = activity.flatMap(({ before, after }) => [before, after]);
+        seen = [...new Set([...listed, ...heads.filter(oid => inMerge.has(oid))])];
+        if (seen.length === 0) return { shared: [] };
         const { pushes, gap } = readHistory(activity, draft.head);
         if (gap !== null) throw new Error(`the history of its branch is not complete: ${gap}`);
         const latest = await github.commitsSinceMain(draft.head);
@@ -75,7 +77,7 @@ async function workOf(draft, pr, open, github) {
         const failed = others.find(({ status }) => status === 'rejected');
         return work.length > 0 && failed !== undefined ? { shared: work, unread: failed.reason.message } : { shared: work };
     } catch (error) {
-        return { shared: listed, unread: error.message };
+        return { shared: seen, unread: error.message };
     }
 }
 
