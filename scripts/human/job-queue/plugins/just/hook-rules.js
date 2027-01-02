@@ -144,7 +144,7 @@ function judgeSelfQueueing(list, recipeIndex, recipe, engine, prefixes, args, re
   let directory = engine.cwd();
   if (engine.directoryChanged()) {
     const leading = typeof engine.leadingCdDirectory === 'function' ? engine.leadingCdDirectory() : null;
-    directory = leading === null ? null : path.resolve(engine.cwd(), leading);
+    directory = leading === null ? null : reader.resolvePath(engine.cwd(), leading);
     if (directory === null || !fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) {
       return { allowed: false };
     }
