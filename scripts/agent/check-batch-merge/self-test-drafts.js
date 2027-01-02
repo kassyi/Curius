@@ -12,6 +12,7 @@ const { execFile } = require('child_process');
 const { findDrafts } = require('./drafts.js');
 
 const none = '0'.repeat(40);
+const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
 // Commits as a map to their parents
 function memoryCommits() {
@@ -57,21 +58,16 @@ function gitCommits(dir) {
             else resolve(stdout.trim());
         });
     });
-    const add = async () => {
-        await git('commit', '-q', '--allow-empty', '-m', 'x');
-        return git('rev-parse', 'HEAD');
-    };
+    const add = (...from) => git('commit-tree', emptyTree, '-m', 'x', ...from.flatMap(oid => ['-p', oid]));
     const at = head => git('update-ref', '--no-deref', 'HEAD', head); // every tree is empty
     return {
         root: async () => {
             await git('init', '-q');
-            await git('checkout', '-q', '--orphan', 'x');
+            fs.writeFileSync(path.join(dir, 'no-config'), '');
+            await git('hash-object', '-t', 'tree', '-w', 'no-config'); // an empty file
             return add();
         },
-        commit: async head => {
-            await at(head);
-            return add();
-        },
+        commit: head => add(head),
         merge: async (head, other) => {
             await at(head);
             await git('merge', '-q', '--no-ff', '-m', 'x', other);
@@ -94,8 +90,9 @@ async function createWorld(commits) {
     const prs = new Map();
     const calls = [];
     let time = 0;
+    const now = () => String(time).padStart(3, '0');
     const world = {
-        broken: {}, // what fails: gap, activity, lost (commits that are gone)
+        broken: {}, // what fails: gap, late, twice, gone, activity, lost (commits that cannot be read)
         calls,
         at: branch => heads[branch],
         branch: (name, from = 'main') => { heads[name] = heads[from] || from; },
@@ -109,15 +106,22 @@ async function createWorld(commits) {
         push: async (...branches) => {
             time++;
             for (const branch of branches) {
-                const before = pushed.get(branch) || { events: [], listed: new Map(), forced: false };
+                const before = pushed.get(branch) || { events: [] };
                 const after = heads[branch];
                 const last = before.events.length === 0 ? none : before.events[before.events.length - 1].after;
                 const listed = await commits.since(after, heads.main);
-                pushed.set(branch, {
-                    events: [...before.events, { at: String(time).padStart(3, '0'), before: last, after }], listed,
-                    forced: before.forced || (last !== none && (await commits.since(last, after)).size > 0),
-                });
+                pushed.set(branch, { events: [...before.events, { at: now(), before: last, after }], listed });
             }
+        },
+        remove: branch => {
+            time++;
+            const { events, listed } = pushed.get(branch);
+            const before = events[events.length - 1].after;
+            pushed.set(branch, { events: [...events, { at: now(), before, after: none }], listed });
+        },
+        // The list of a pull request with another base holds no commit of that base
+        listAgainst: async (branch, base) => {
+            pushed.get(branch).listed = await commits.since(heads[branch], heads[base]);
         },
         // A branch with one commit, pushed, and its pull request
         start: async (number, { draft = false, from = 'main', push = true } = {}) => {
@@ -136,21 +140,23 @@ async function createWorld(commits) {
             await world.push(`b${number}`);
             prs.set(number, { draft: false, ...options });
         },
-        propose: number => prs.set(number, { draft: false }),
+        propose: (number, draft = false) => prs.set(number, { draft }),
         close: number => prs.delete(number),
         open: () => [...prs].map(([number, { draft }]) => {
-            const { events, listed, forced } = pushed.get(`b${number}`);
+            const { events, listed } = pushed.get(`b${number}`);
             return {
-                number, title: `change ${number}`, draft, forced, base: 'main', head: events[events.length - 1].after,
-                commits: [...listed.keys()].reverse(), branch: { repo: 'o/n', ref: `b${number}` },
+                number, title: `change ${number}`, draft, base: 'main', head: events[events.length - 1].after,
+                commits: [...listed.keys()].reverse(), branch: world.broken.gone === number ? null : { repo: 'o/n', ref: `b${number}` },
             };
         }),
         github: {
             activity: async ({ number }) => {
                 calls.push(`activity ${number}`);
-                if (world.broken.activity === number) throw new Error('HTTP 502');
+                if (world.broken.activity === number || world.broken.gone === number) throw new Error('HTTP 502');
                 const { events } = pushed.get(`b${number}`);
-                return world.broken.gap === number ? events.slice(1) : events;
+                if (world.broken.twice === number) return [events[0], ...events];
+                if (world.broken.gap === number) return events.slice(1);
+                return world.broken.late === number ? events.slice(0, -1) : events;
             },
             commitsSinceMain: async oid => {
                 calls.push('commits');
@@ -180,6 +186,23 @@ async function takenThroughReady(w) {
     await w.take(9, ['b1', 'b3']);
 }
 
+// The ready #1 took the first of two commits that the draft #2, which began at #1, pushed together; then #2 dropped both
+async function takenFromTheMiddle(w) {
+    await w.start(1);
+    w.branch('first', 'b1');
+    w.branch('b2', 'b1');
+    await w.push('b2');
+    await w.commit('b2');
+    w.branch('middle', 'b2');
+    await w.work('b2');
+    w.branch('old', 'b2');
+    await w.merge('b1', 'middle');
+    await w.push('b1');
+    w.branch('b2', 'first');
+    await w.work('b2');
+    w.propose(2, true);
+}
+
 // A batch #9 of the ready #1 and #3
 async function readyBatch(w) {
     await w.start(1);
@@ -204,7 +227,11 @@ const rows = [
         await w.push('b2');
         await w.work('b2');
     }],
-    ['merged another pull request of the batch', [2], async w => { await taken(w); await w.merge('b2', 'b1'); await w.push('b2'); }],
+    ['merged another pull request of the batch', [2], async w => {
+        await taken(w);
+        await w.merge('b2', 'b1');
+        await w.push('b2');
+    }],
     ['was rebased', [2], async w => { await taken(w); await w.rebase('b2'); await w.push('b2'); }],
     ['got a commit and was rebased', [2], async w => {
         await taken(w);
@@ -219,6 +246,25 @@ const rows = [
         await w.rebase('b2');
         await w.push('b2');
     }, 1],
+    ['was rebased, then opened again as a draft', [2], async w => {
+        await taken(w);
+        w.close(2);
+        await w.rebase('b2');
+        await w.push('b2');
+        w.propose(2, true);
+    }],
+    ['got a commit, its branch was deleted and pushed again from main', [2], async w => {
+        await taken(w);
+        w.remove('b2');
+        w.branch('b2');
+        await w.work('b2');
+    }],
+    ['got a commit and the batch as its base', [2], async w => {
+        await taken(w);
+        await w.work('b2');
+        await w.listAgainst('b2', 'b9');
+    }],
+    ['lost a commit from the middle of a push that a ready one took', [2], takenFromTheMiddle, 1],
     // The merge has it through a ready pull request
     ['taken by a ready one, stayed', [2], takenThroughReady],
     ['taken by a ready one, got a commit', [2], async w => { await takenThroughReady(w); await w.work('b2'); }],
@@ -277,6 +323,28 @@ const rows = [
         await w.work('b1');
         await w.work('b2');
     }, 1],
+    ['has a ready one as its base, which took an older head', [2], async w => {
+        await w.start(1);
+        await w.start(2, { draft: true, from: 'b1' });
+        await w.merge('b1', 'b2');
+        await w.push('b1');
+        await w.work('b2');
+        await w.listAgainst('b2', 'b1');
+    }, 1],
+    // The same histories as when the ready one is stacked on the draft, so nobody can tell
+    ['stacked on a commit in the middle of a ready one', [2], async w => {
+        w.branch('b1');
+        await w.commit('b1');
+        await w.start(2, { draft: true, from: 'b1', push: false });
+        await w.work('b1');
+        await w.push('b2');
+        w.propose(1);
+    }, 1],
+    ['stacked on a ready one and pushed first', [2], async w => {
+        await w.start(1, { push: false });
+        await w.start(2, { draft: true, from: 'b1' });
+        await w.push('b1');
+    }, 1],
     // The draft is stacked on what is merged: its own work stays out
     ['stacked on a ready one', [], async w => { await readyBatch(w); await w.start(2, { draft: true, from: 'b1' }); }],
     ['stacked on a ready one with several commits that took other work', [], async w => {
@@ -315,6 +383,12 @@ const rows = [
         await w.merge('b2', 'b1');
         await w.push('b2');
     }],
+    ['stacked on a ready one, its branch was deleted and pushed again', [], async w => {
+        await w.start(1);
+        await w.start(2, { draft: true, from: 'b1' });
+        w.remove('b2');
+        await w.push('b2');
+    }, 1],
     ['stacked on the batch', [], async w => { await readyBatch(w); await w.start(2, { draft: true, from: 'b9' }); }],
     ['stacked on another draft in the batch', [4], async w => {
         await w.start(1);
@@ -393,6 +467,24 @@ const unreadRows = [
         await w.work('b2');
         w.broken.gap = 2;
     }, 1],
+    ['the last push of a rebased draft is not listed yet', [2], async w => {
+        await readyBatch(w);
+        await w.start(2, { draft: true });
+        await w.rebase('b2');
+        await w.push('b2');
+        w.broken.late = 2;
+    }],
+    ['a push of the draft is listed twice', [], async w => {
+        await w.start(1);
+        await w.start(2, { draft: true, from: 'b1' });
+        w.broken.twice = 2;
+    }, 1],
+    ['the history of an unrelated ready one cannot be read', [], async w => {
+        await w.start(1);
+        await w.start(7);
+        await w.start(2, { draft: true, from: 'b1' });
+        w.broken.activity = 7;
+    }, 1],
     ['the history of a rebased draft cannot be read', [2], async w => {
         await readyBatch(w);
         await w.start(2, { draft: true });
@@ -410,6 +502,20 @@ const unreadRows = [
         await w.start(2, { draft: true, from: 'b1' });
         w.broken.lost = [w.at('b2')];
     }, 1],
+    ['lost such a commit, and that push cannot be read', [2], async w => {
+        await takenFromTheMiddle(w);
+        w.broken.lost = [w.at('old')];
+    }, 1],
+    ['its fork is gone, and it has nothing in the merge', [], async w => {
+        await readyBatch(w);
+        await w.start(2, { draft: true });
+        w.broken.gone = 2;
+    }],
+    ['its fork is gone, and it is stacked on a ready one', [2], async w => {
+        await w.start(1);
+        await w.start(2, { draft: true, from: 'b1' });
+        w.broken.gone = 2;
+    }, 1],
     ['an old head of the draft is gone', [2], async w => {
         await w.start(1);
         await w.start(2, { draft: true });
@@ -419,13 +525,16 @@ const unreadRows = [
     }, 1],
 ];
 
-async function checkRow([name, expected, history, number = 9], commits) {
+async function checkRow(row, commits) {
+    const [name, expected, history, number = 9] = row;
     const world = await createWorld(commits);
     await history(world);
     const open = world.open();
     const found = await findDrafts(open.find(pr => pr.number === number), open, world.github);
     assert.deepStrictEqual(found.map(entry => entry.draft.number), expected, name);
-    return { open, number, found, calls: world.calls };
+    // A row that only ends well because something could not be read tests nothing
+    assert.ok(found.every(entry => (entry.unread !== undefined) === unreadRows.includes(row)), `${name}: ${found[0]?.unread}`);
+    return { found, calls: world.calls };
 }
 
 async function checkWithGit(row) {
@@ -454,10 +563,10 @@ const draftCases = {
     'the same drafts are found in the histories of a git repository': async () => {
         assert.deepStrictEqual(await checkAllWithGit(), []);
     },
-    'the history is read only for a draft that shares commits or was pushed by force': async () => {
+    'a draft that has nothing in the merge costs one question': async () => {
         const calls = async history => (await checkRow(['calls', [], history], memoryCommits())).calls;
         const unrelated = async w => { await readyBatch(w); await w.start(2, { draft: true }); };
-        assert.deepStrictEqual(await calls(unrelated), []);
+        assert.deepStrictEqual(await calls(unrelated), ['activity 2']);
         assert.deepStrictEqual(await calls(async w => { await unrelated(w); await w.rebase('b2'); await w.push('b2'); }),
             ['activity 2']);
     },

@@ -5,8 +5,7 @@
 // one batch. Titles, branch names and message wording decide nothing.
 //
 // A pull request here is { number, title, draft, mergeable, base, reviewed, failing, head, commits: [oid],
-// files: [[path, lines]], branch: { repo, ref } (null when its fork is gone), forced (whether a push took commits out of it) },
-// with `unreadable` (why) when its commits or files are not complete, and `commitsCut` when its
+// files: [[path, lines]], branch: { repo, ref } (null when its fork is gone) }, with `unreadable` (why) when its commits or files are not complete, and `commitsCut` when its
 // commits are not.
 
 const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');

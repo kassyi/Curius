@@ -16,7 +16,6 @@ const usage = 'Usage: check-batch-merge.js (--hook | --pr <n> | allow <n> --kind
 const openQuery = `query($owner:String!,$name:String!,$after:String){repository(owner:$owner,name:$name){
   pullRequests(states:OPEN,first:50,after:$after){pageInfo{hasNextPage endCursor} nodes{
     number title isDraft mergeable baseRefName headRefOid headRefName headRepository{nameWithOwner}
-    forced:timelineItems(itemTypes:[HEAD_REF_FORCE_PUSHED_EVENT],first:1){nodes{__typename}}
     labels(first:100){nodes{name}}
     commits(first:100){totalCount nodes{commit{oid}}}
     last:commits(last:1){nodes{commit{statusCheckRollup{contexts(first:100){nodes{
@@ -92,7 +91,6 @@ async function readOpen(repo, signal, run = gh) {
             base: node.baseRefName, head: node.headRefOid, commits, files, unreadable, commitsCut,
             failing: rules.hasFailedCheck(node.last.nodes[0]?.commit.statusCheckRollup?.contexts.nodes || []),
             branch: node.headRepository === null ? null : { repo: node.headRepository.nameWithOwner, ref: node.headRefName },
-            forced: node.forced.nodes.length > 0,
             reviewed: node.labels.nodes.some(l => l.name === 'agent-reviewed' || l.name === 'human-reviewed'),
         };
     }));
@@ -379,7 +377,9 @@ async function runAllow(args, createEnv = defaultEnvironment) {
 // `payload` is the standard input of the hook.
 async function main(argv, payload) {
     if (argv[0] === '--hook') return runHook(payload);
-    if (argv[0] === '--self-test') return require('./self-test.js').run({ hookAnswer, fileLog, readOpen, createHistory, judge, runAllow, deadlineMs });
+    if (argv[0] === '--self-test') {
+        return require('./self-test.js').run({ hookAnswer, fileLog, readOpen, createHistory, judge, runAllow, deadlineMs });
+    }
     if (argv[0] === '--pr' && /^\d+$/.test(argv[1] || '')) return runPr(Number(argv[1]));
     if (argv[0] === 'allow') return runAllow(argv.slice(1));
     (argv[0] === '--help' ? console.log : console.error)(usage);

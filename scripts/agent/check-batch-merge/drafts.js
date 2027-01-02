@@ -12,13 +12,14 @@
 // #1 back; the pushes of the branches can. The forms are in the table of self-test-drafts.js.
 
 // The pushes of a branch, oldest first, without its deletions; `gap` says why they are not its whole history up to `head`.
+// The order says nothing about a gap: GitHub can list an event twice, and events of one second in any order.
 function readHistory(activity, head) {
-    const none = /^0*$/;
-    const gap = activity.length === 0 ? 'it has no pushes'
-        : !none.test(activity[0].before) ? 'its first push is missing'
-            : activity.some((event, i) => i > 0 && event.before !== activity[i - 1].after) ? 'a push in between is missing'
-                : activity[activity.length - 1].after !== head ? 'its last push is missing' : null;
-    return { pushes: activity.filter(event => !none.test(event.after)), gap };
+    const isCommit = oid => !/^0*$/.test(oid);
+    const pushes = activity.filter(event => isCommit(event.after));
+    const known = new Set(pushes.map(event => event.after));
+    const gap = !known.has(head) ? 'its last push is missing'
+        : activity.some(event => isCommit(event.before) && !known.has(event.before)) ? 'an earlier push is missing' : null;
+    return { pushes, gap };
 }
 
 // The part of `commits`, a map of commits to their parents, that `oid` holds: itself and its ancestors.
@@ -34,10 +35,9 @@ function withAncestors(oid, commits) {
 }
 
 // Whether the draft took `commit` from another pull request. `pushes` are those of the draft, each with `commits`, what it
-// brought that is not in main (null when unknown); `others` are the pushes of the other open pull requests.
+// brought that is not in main; `others` are the pushes of the other open pull requests.
 function isTaken(commit, pushes, others) {
-    const first = pushes.find(push => push.commits === null || push.commits.has(commit));
-    if (first === undefined || first.commits === null) return false;
+    const first = pushes.find(push => push.commits.has(commit));
     // At the same time, two branches with the same head may have got it from each other
     return others.some(({ at, after }) => (after === first.after ? at < first.at : at <= first.at)
         && withAncestors(after, first.commits).has(commit));
@@ -50,23 +50,26 @@ async function workOf(draft, pr, open, github) {
     const inMerge = new Set(pr.commits);
     if (inMerge.has(draft.head)) return { shared: draft.commits.filter(oid => inMerge.has(oid)), whole: true };
     const listed = draft.commits.filter(oid => inMerge.has(oid));
-    // Only a forced push takes commits out of the list of a pull request, so the pushes of the others need no look
-    if (listed.length === 0 && !draft.forced) return { shared: [] };
+    // Nobody can push to a fork that is gone, and a draft left over from one must not stop every merge
+    if (listed.length === 0 && draft.branch === null) return { shared: [] };
     try {
+        // Read for every draft: a commit leaves the list of a pull request by a forced push, also by one before it was
+        // opened, and by a change of its base
         const { pushes, gap } = readHistory(await github.activity(draft), draft.head);
         if (gap !== null) throw new Error(`the history of its branch is not complete: ${gap}`);
         if (listed.length === 0 && !pushes.some(push => inMerge.has(push.after))) return { shared: [] };
         const latest = await github.commitsSinceMain(draft.head);
         const brought = await Promise.all(pushes.map(async push => ({
             ...push,
-            commits: latest.has(push.after) ? withAncestors(push.after, latest)
-                : await github.commitsSinceMain(push.after).catch(() => null), // gone after a forced push
+            commits: latest.has(push.after) ? withAncestors(push.after, latest) : await github.commitsSinceMain(push.after),
         })));
-        const shared = new Set(brought.flatMap(push => (push.commits === null ? [push.after] : [...push.commits.keys()]))
-            .filter(oid => inMerge.has(oid)));
-        if (shared.size === 0) return { shared: [] };
-        const others = await Promise.all(open.filter(other => other !== draft).map(other => github.activity(other)));
-        return { shared: [...shared].filter(oid => !isTaken(oid, brought, others.flat())) };
+        const shared = [...new Set(brought.flatMap(push => [...push.commits.keys()]))].filter(oid => inMerge.has(oid));
+        if (shared.length === 0) return { shared };
+        const others = await Promise.allSettled(open.filter(other => other !== draft).map(other => github.activity(other)));
+        const work = shared.filter(oid => !isTaken(oid, brought, others.flatMap(({ value }) => value || [])));
+        // The pushes of another one can only take commits away from the draft
+        const failed = others.find(({ status }) => status === 'rejected');
+        return work.length > 0 && failed !== undefined ? { shared: work, unread: failed.reason.message } : { shared: work };
     } catch (error) {
         return { shared: listed, unread: error.message };
     }

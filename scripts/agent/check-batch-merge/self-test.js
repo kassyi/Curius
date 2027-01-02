@@ -242,7 +242,7 @@ const commandCases = [
 
 // The hook with everything outside replaced: `open` is what GitHub gives (an Error is thrown, null never answers)
 function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAllow, deadlineMs }) {
-    const answer = async (payload, open, { log = { read: () => [], add: () => {} }, signal, manager = true, env } = {}) => {
+    const answer = async (payload, open, { log = { read: () => [], add: () => {} }, signal, manager = true, env, history = unread } = {}) => {
         const create = env || (() => ({
             repo: 'o/n',
             originRepo: () => 'o/n',
@@ -252,7 +252,7 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
                 if (name === 'o/gone' || !name.startsWith('o/')) throw new Error('HTTP 404');
                 return name === 'o/former' ? 'o/n' : name;
             },
-            createHistory: () => unread,
+            createHistory: () => history,
             isManager: session => manager && session === 's',
             log,
         }));
@@ -264,8 +264,10 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
     const reasonOf = a => (a === null ? null : a.reason || a.hookSpecificOutput.permissionDecisionReason);
     const context = a => a.hookSpecificOutput.additionalContext;
     const pair = [small(1, 10), small(2, 20)];
-    // No history can be read, so that every shared commit counts as work of the draft
+    // No history can be read, so that every draft counts as one in the merge
     const unread = { activity: async () => { throw new Error('HTTP 502'); } };
+    // Every branch has one push with its head
+    const readable = { activity: async ({ head }) => [{ at: '1', before: '0', after: head }] };
     // Runs the hook on a merge in a process of its own, after the code `preload`
     const hookAfter = preload => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'check-batch-merge-'));
@@ -378,7 +380,8 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
             open[2] = { ...open[2], head: 'n', commits: ['h2', 'n'] };
             assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /- #2 \(change 2\): h2; not read: HTTP 502\nTry again/);
             open[0] = { ...open[0], commits: ['h1', 'h9'], commitsCut: true, unreadable: 'too long' };
-            assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /not read in full \(too long\)[^\n]*\nTry again; if it stays, ask the user\.$/);
+            const cut = await answer(bash(`${merge} 9`), open, { log, history: readable });
+            assert.match(reasonOf(cut), /not read in full \(too long\)[^\n]*\nTry again; if it stays, ask the user\.$/);
         },
         'an exception is recorded only where it counts': async () => {
             const draft = { ...small(2, 10), draft: true };
@@ -388,7 +391,7 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
                 const { log, error } = console;
                 console.log = console.error = text => printed.push(text);
                 try {
-                    const env = { repo: 'o/n', readOpen: async () => open, createHistory: () => unread, log: { add: r => added.push(r) } };
+                    const env = { repo: 'o/n', readOpen: async () => open, createHistory: () => readable, log: { add: r => added.push(r) } };
                     const status = await runAllow(['1', '--kind', 'urgent', '--reason', 'main is red'], () => env);
                     return [status, added.length, printed.join('\n')];
                 } finally {
@@ -468,7 +471,7 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
         'the pull requests are read over pages, with the rest of long lists': async () => {
             const node = (number, change = {}) => ({
                 number, title: 't', isDraft: false, mergeable: 'MERGEABLE', baseRefName: 'main', headRefOid: `h${number}`,
-                headRefName: 'b', headRepository: { nameWithOwner: 'o/n' }, forced: { nodes: [] },
+                headRefName: 'b', headRepository: { nameWithOwner: 'o/n' },
                 labels: { nodes: [] }, commits: { totalCount: 1, nodes: [{ commit: { oid: `h${number}` } }] },
                 files: { totalCount: 1, nodes: [{ path: 'src/a.cs', additions: 2, deletions: 1 }] },
                 last: { nodes: [{ commit: { statusCheckRollup: null } }] }, ...change,
@@ -477,7 +480,7 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
             const red = { nodes: [{ commit: { statusCheckRollup: { contexts: { nodes: [{ conclusion: 'FAILURE' }] } } } }] };
             const pages = [
                 [node(1, { labels: { nodes: [{ name: 'human-reviewed' }] }, last: red }), node(2, { files: long })],
-                [node(3, { commits: long, headRepository: null }), node(4, { forced: { nodes: [{}] }, files: { totalCount: 4, nodes: [] } })],
+                [node(3, { commits: long, headRepository: null }), node(4, { files: { totalCount: 4, nodes: [] } })],
             ];
             const run = async args => {
                 if (args[1] === 'graphql') {
@@ -493,8 +496,8 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
             assert.deepStrictEqual(open.map(p => p.files.length), [1, 3, 1, 0]);
             assert.deepStrictEqual(open.map(p => p.unreadable !== undefined), [false, false, true, true]);
             assert.deepStrictEqual(open.map(p => p.commitsCut), [false, false, true, false]);
-            assert.deepStrictEqual(open.map(p => [p.branch && `${p.branch.repo} ${p.branch.ref}`, p.forced]),
-                [['o/n b', false], ['o/n b', false], [null, false], ['o/n b', true]]);
+            assert.deepStrictEqual(open.map(p => p.branch && `${p.branch.repo} ${p.branch.ref}`),
+                ['o/n b', 'o/n b', null, 'o/n b']);
             const verdict = judgeMerge(3, open);
             assert.strictEqual(verdict.allow, false);
             assert.match(verdict.why, /not read in full \(GitHub returned 2 of 3/);

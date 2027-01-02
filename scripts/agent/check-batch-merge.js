@@ -12,7 +12,8 @@
 // documents or scripts, fills a batch by itself, or when no ready pull request of its area fits into a batch with it.
 // One with a failed check is not ready; one whose checks still run is.
 // One that contains work of a draft is denied, also with a recorded exception. So is one for which nobody can tell, because
-// GitHub cut a list of commits or did not give the pushes of a branch. Whose work a shared commit is follows from who
+// GitHub did not give the pushes or the commits of a branch, or cut the list of commits of the merge, or that of a draft while
+// the merge contains another pull request. Whose work a shared commit is follows from who
 // pushed it first (check-batch-merge/drafts.js); when it came from a pull request that is closed now, the merge is denied.
 // Otherwise it is denied with the ones that fit. The rules are in check-batch-merge/rules.js and drafts.js, the
 // reading of GitHub and the answers in check-batch-merge/main.js.
@@ -23,7 +24,8 @@
 // Not seen: a merge in a script that another command wrote, and one kept as text in a variable or in the arguments of
 // another program (eval "$cmd", node -e); a merge on the pages of GitHub, which is how the user lets work of a draft in;
 // work of a draft that was copied into new commits (cherry-pick, squash), that another branch had as its head before the
-// draft was pushed, or that was taken from the middle of a push which the draft has rebased since. Of the scripts a command itself writes, only a heredoc of bash is read, when it
+// draft was pushed, or that was taken from the middle of a push and has left the draft since; and work of a draft that merged
+// the pull request which took it, was closed and opened again on a new branch. Of the scripts a command itself writes, only a heredoc of bash is read, when it
 // goes to a file written out as .sh, .bash or .ps1 or to a shell. A payload that cannot be read lets the command through.
 // GitHub counts a renamed file by its changed lines only, so the count can be lower than that of git --no-renames.
 'use strict';
