@@ -48,8 +48,8 @@ internal static class AotArtifactWriter
         WriteCore(in target, config, files, context.ReportDiagnostic, findImportedFullName, errorSites, partitionJson);
 
     /// <summary>
-    /// Whether the module of <paramref name="target"/> goes to files: not in an IDE design-time compilation, nor without
-    /// an output directory.
+    /// Whether the module of <paramref name="target"/> goes to files: not in an IDE design-time compilation, nor
+    /// without an output directory.
     /// </summary>
     public static bool WritesFiles(in AotTarget target, GeneratorConfig config) =>
         !target.IsDesignTimeCompilation && config.IntermediateOutputPath is { Length: > 0 };

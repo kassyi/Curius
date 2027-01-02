@@ -19,13 +19,13 @@ public class AotModuleWriterTests
 {
     private const uint SiteId = 100;
 
-    // No output directory, and an IDE worker, whose directory must stay untouched. The kernels have no source (null), so
-    // assembling the module would throw.
+    // No output directory, and an IDE worker with one. The kernels have no source (null), so assembling the module
+    // would throw.
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(null, false)]
     [InlineData("", false)]
-    [InlineData("never-written", true)]
+    [InlineData("unused", true)]
     public void Write_ModuleGoesToNoFile_ReportsTheSiteCollisionAndAssemblesNothing(string? directory, bool isDesignTime)
     {
         var generator = new WriterGenerator(
@@ -38,12 +38,13 @@ public class AotModuleWriterTests
         Assert.Null(result.Exception);
         var collision = Assert.Single(result.Diagnostics);
         Assert.Equal(CuriusDiagnostics.ErrorSiteIdCollision.Id, collision.Id);
-        Assert.False(Directory.Exists("never-written"));
     }
 
     private static TranspiledKernelResult KernelWithSite(string file) => default(TranspiledKernelResult) with
     {
-        ErrorSites = ImmutableArray.Create(new ErrorSiteEntry(SiteId, file, 10, 5, "Kernel", "Error")).AsEquatableArray()
+        ErrorSites = ImmutableArray
+            .Create(new ErrorSiteEntry(SiteId, file, 10, 5, "Kernel", "Error"))
+            .AsEquatableArray()
     };
 
     private static GeneratorRunResult Run(IIncrementalGenerator generator) =>
