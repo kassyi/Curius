@@ -3,6 +3,7 @@ using Kassyi.Curius.Compiler.Ir.Building;
 using Kassyi.Curius.Compiler.Ir.Classifying;
 using Kassyi.Curius.Compiler.Ir.Splitting;
 using Kassyi.Curius.Compiler.Ir.Statements;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Lowering;
 
@@ -74,6 +75,17 @@ internal sealed class IrSplitStatements
             var nested = IrBuilder.TryBuildNested(plan.Statement, method.Symbol, compilation, CancellationToken.None);
             if (nested is not null)
             {
+                if (plan.Statement is IrOpaqueStatement
+                    {
+                        Operation: IUsingDeclarationOperation or IUsingOperation
+                    })
+                {
+                    // [WHY] The declarations of a using belong to the same statement of the source as the opaque
+                    // statement, which has no plan of its own
+                    _bySource.Remove(StatementOf(Root, plan.Statement.Source.Span).Span);
+                    _plans.Remove(plan.Statement);
+                }
+
                 AddPlanned(nested, compilation, form);
             }
         }

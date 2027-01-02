@@ -45,10 +45,8 @@ public class BranchRewriter(SemanticModel? semanticModel = null) : SplitPointBlo
             return base.VisitSwitchStatement(node);
         }
 
-        // The dispatch compares the temporary with == against each constant, which a Nullable<T> does not support as
-        // C# tests it (HasValue, then the value). Until the state machine goes (#2105), the transpiler reports the form
-        if (semanticModel != null &&
-            SwitchGoverningType.IsNullable(node, semanticModel) &&
+        // A switch on a Nullable value: until the state machine goes (#2105), the transpiler reports the form
+        if (SwitchStatementFlattener.IsKept(node, semanticModel) &&
             base.VisitSwitchStatement(node) is SwitchStatementSyntax unflattened)
         {
             return unflattened

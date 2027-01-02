@@ -220,6 +220,8 @@
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.Split", reason: "None", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreShort", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.WaitWith", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.WaitWith", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.CastInDeviceFunction", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
@@ -2508,6 +2510,23 @@
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Open", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.FailIfOne", reason: "OpaqueNode", detail: "UnsupportedOperation/ThrowExpression", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Join", reason: "None", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Log", reason: "None", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.LogOut", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.LogOut", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Wait", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.WaitOut", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.WaitOut", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.WaitOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.JoinAfterSwitch", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.SumInUsing", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.UsingInCheckedScope", reason: "OpaqueNode", detail: "UnsupportedShape/CheckedStatement", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.UsingInScope", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.WaitAt", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitDifferentialKernels.WaitAt", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
@@ -7617,6 +7636,8 @@
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GridBarrier", reason: "Macro", count: 1}
@@ -7681,6 +7702,14 @@
 - {file: "TestCases/Diagnostics/UnsafeMallocWarning.cu.cs", method: "UnsafeMallocWarningKernels.MallocInDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "TestCases/Diagnostics/UnsupportedSyntaxNodes.cu.cs", method: "UnsupportedSyntaxNodeKernels.CallPointer", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/UserNameofMethodGroup.cu.cs", method: "UserNameofMethodGroupKernels.nameof", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Join", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.SwitchBeforeSplit", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.WaitAfterWrite", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitInitializer.cu.cs", method: "UsingSplitInitializerKernels.WaitAfterWrite", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitPattern.cu.cs", method: "UsingSplitPatternKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/UsingSplitPattern.cu.cs", method: "UsingSplitPatternKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/WithExpressionUnsupported.cu.cs", method: "WithExpressionUnsupportedKernels.ClassRecord", reason: "OpaqueNode", detail: "UnsupportedOperation/WithExpression", count: 1}
 - {file: "TestCases/Extensions/DeviceFunctionPartialCases.cs", method: "Functions.OnDefinition", reason: "None", count: 1}
 - {file: "TestCases/Extensions/DeviceFunctionPartialCases.cs", method: "Functions.OnImplementation", reason: "None", count: 1}

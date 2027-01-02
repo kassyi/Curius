@@ -1898,6 +1898,13 @@
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrConstant/Named", count: 1}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrElementReference/None", count: 2}
 - {file: "Differential/UsingScopeDifferentialKernels.cu.cs", method: "UsingScopeDifferentialKernels.Meet", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Log", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Log", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.Log", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.LogOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.LogOut", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.LogOut", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/UsingSplitDifferentialKernels.cu.cs", method: "UsingSplitCalls.LogOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Managed:IrFieldReference/-", count: 2}

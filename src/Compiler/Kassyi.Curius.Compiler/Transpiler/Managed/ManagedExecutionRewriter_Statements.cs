@@ -331,6 +331,12 @@ internal sealed partial class ManagedExecutionRewriter
     // file, for an assignment to the variable that the user's source already reports
     public override SyntaxNode? VisitUsingStatement(UsingStatementSyntax node)
     {
+        if (node.Expression is { } declared &&
+            (UsingAcrossStates.IsFailureOnly(node) || UsingAcrossStates.IsScope(node)))
+        {
+            return RewriteDeclaredUsing(node, declared);
+        }
+
         if (RewriteCopiedUsing(node) is { } copied)
         {
             return copied.WithTriviaFrom(node);
@@ -343,6 +349,151 @@ internal sealed partial class ManagedExecutionRewriter
 
         return ScopeDispose(node, DeclareHiddenResource(node, visited));
     }
+
+    // The levels of the usings around the statement being written that some jump keeps open
+    private readonly List<int> _keptLevels = [];
+
+    // <kept> = <value>;
+    private static StatementSyntax SetKept(int level, bool value) =>
+        SyntaxFactory.ParseStatement(
+            $"{CuriusInternalNames.Using.KeptPrefix}{level} = {(value ? "true" : "false")};");
+
+    // { <kept> = true; ... <jump> } for each open variable that the jump keeps open
+    private SyntaxNode? KeepOpen(StatementSyntax node, SyntaxNode? jump)
+    {
+        if (_keptLevels.Count == 0 || jump is not StatementSyntax rewritten)
+        {
+            return jump;
+        }
+
+        var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
+        foreach (var level in _keptLevels)
+        {
+            if (UsingAcrossStates.KeepsOpen(node, level))
+            {
+                statements.Add(SetKept(level, value: true));
+            }
+        }
+
+        if (statements.Count == 0)
+        {
+            return jump;
+        }
+
+        statements.Add(rewritten);
+        return SyntaxFactory.Block(statements);
+    }
+
+    public override SyntaxNode? VisitGotoStatement(GotoStatementSyntax node) =>
+        KeepOpen(node, base.VisitGotoStatement(node));
+
+    private static bool KeepsOpenSomewhere(SyntaxNode body, int level) =>
+        body.DescendantNodes()
+            .AsStackEnumerable()
+            .Any(level, static (node, l) => UsingAcrossStates.KeepsOpen(node, l));
+
+    // try { <body> } finally { <variable>.Dispose(); }, or catch { <variable>.Dispose(); throw; } on a failure only
+    // A body that some jumps leave for good and others for another state of the scope has a flag that the latter set
+    private StatementSyntax RewriteDeclaredUsing(UsingStatementSyntax node, ExpressionSyntax declared)
+    {
+        var resource = Visit(declared) as ExpressionSyntax ??
+                       throw new InvalidOperationException("The variable of a using has no expression.");
+        var level = UsingAcrossStates.GetLevel(node);
+        var isScope = UsingAcrossStates.IsScope(node);
+        var leaves = isScope
+            ? KeepsOpenSomewhere(node.Statement, level)
+            : UsingExitPlan.Create(node, node.Statement, node.Statement, semanticModel, null).Exits.Length > 0;
+        if (leaves)
+        {
+            _keptLevels.Add(level);
+        }
+
+        var body = Visit(node.Statement) as BlockSyntax ??
+                   throw new InvalidOperationException("The body of a using is no block.");
+        if (leaves)
+        {
+            _keptLevels.RemoveAt(_keptLevels.Count - 1);
+        }
+
+        var dispose = DisposeInPlace(resource,
+            UsingAcrossStates.GetResourceType(declared, semanticModel) ??
+            throw new InvalidOperationException($"The variable of a using has no type: {declared}."));
+        if (leaves)
+        {
+            // { bool <kept> = false; try { <body> <kept> = true; } catch { <kept> = false; throw; }
+            //   finally { if (!<kept>) { <dispose> } } }
+            // [WHY] A jump that keeps the variable open can still fail: the Dispose of an inner variable that it leaves
+            // runs after the flag is set, and its exception leaves this scope too
+            // The end of the scope leaves the flag as it is, so that it disposes
+            var kept = $"{CuriusInternalNames.Using.KeptPrefix}{level}";
+            var disposeUnlessKept = SyntaxFactory.IfStatement(
+                SyntaxFactory.ParseExpression("!" + kept),
+                SyntaxFactory.Block(dispose)
+            );
+            var onFailure = SyntaxFactory.CatchClause()
+                .WithBlock(SyntaxFactory.Block(SetKept(level, value: false), SyntaxFactory.ThrowStatement()));
+            return SyntaxFactory.Block(
+                SyntaxFactory.ParseStatement($"bool {kept} = false;"),
+                SyntaxFactory.TryStatement(
+                    isScope ? body : body.AddStatements(SetKept(level, value: true)),
+                    SyntaxFactory.SingletonList(onFailure),
+                    SyntaxFactory.FinallyClause(SyntaxFactory.Block(disposeUnlessKept))
+                )
+            );
+        }
+
+        return isScope
+            ? SyntaxFactory.TryStatement(body, default, SyntaxFactory.FinallyClause(SyntaxFactory.Block(dispose)))
+            : SyntaxFactory.TryStatement(body,
+                SyntaxFactory.SingletonList(SyntaxFactory.CatchClause()
+                    .WithBlock(SyntaxFactory.Block(dispose, SyntaxFactory.ThrowStatement()))),
+                null);
+    }
+
+    // new <disposer>(ref <resource>).Dispose() for a copied Dispose, <resource>.Dispose() for a method of that name,
+    // and <context>.__curius_dispose_in_place(ref <resource>) for an explicit implementation. In a type-key scope when
+    // the Dispose needs one:
+    // using (<context>.EndTypeKeyScopeAfterDispose())
+    // {
+    //     using (<context>.BeginTypeKeyScopeBeforeDispose<<S>>()) { }
+    //     <dispose>
+    // }
+    private StatementSyntax DisposeInPlace(ExpressionSyntax resource, ITypeSymbol type)
+    {
+        var argument = SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
+            SyntaxFactory.Argument(resource).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword))));
+        var dispose = type is INamedTypeSymbol named
+            ? UsingDisposeLookup.Find(named, semanticModel.Compilation)
+            : null;
+        InvocationExpressionSyntax call;
+        if (TryGetDisposer(type, out _, out var disposer))
+        {
+            call = CallDispose(SyntaxFactory.ObjectCreationExpression(SyntaxFactory.ParseTypeName(disposer))
+                .WithArgumentList(argument));
+        }
+        else if (dispose is { Name: nameof(IDisposable.Dispose) })
+        {
+            call = CallDispose(resource);
+        }
+        else
+        {
+            call = SyntaxFactory.InvocationExpression(
+                ManagedNames.CreateMemberAccess(CuriusInternalNames.ManagedVersion.DisposeInPlace), argument);
+        }
+
+        var statement = SyntaxFactory.ExpressionStatement(call);
+        return dispose is not null &&
+               ManagedTypeKeyedMembers.GetDisposeStruct(dispose, semanticModel.Compilation) is { } scope
+            ? SyntaxFactory.UsingStatement(null, EndTypeKeyScopeAfterDispose(), SyntaxFactory.Block(
+                SyntaxFactory.UsingStatement(null, BeginTypeKeyScopeBeforeDispose(scope), SyntaxFactory.Block()),
+                statement))
+            : statement;
+    }
+
+    private static InvocationExpressionSyntax CallDispose(ExpressionSyntax receiver) =>
+        SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression, receiver,
+            SyntaxFactory.IdentifierName(nameof(IDisposable.Dispose))));
 
     private UsingStatementSyntax DeclareHiddenResource(UsingStatementSyntax node, UsingStatementSyntax visited)
     {
@@ -520,13 +671,13 @@ internal sealed partial class ManagedExecutionRewriter
 
         if (bodyKind == ManagedBodyKind.SuspendingDeviceFunction && _inLambdaOrLocalFuncCount == 0)
         {
-            return RewriteDeviceFunctionReturn(node);
+            return KeepOpen(node, RewriteDeviceFunctionReturn(node));
         }
 
         if (_inLambdaOrLocalFuncCount != 0 ||
             node.HasAnnotations(LoweringAnnotations.StateMachineReturnAnnotationKind))
         {
-            return base.VisitReturnStatement(node);
+            return KeepOpen(node, base.VisitReturnStatement(node));
         }
 
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>(3);

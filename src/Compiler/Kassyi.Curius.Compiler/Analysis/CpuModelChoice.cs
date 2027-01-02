@@ -256,13 +256,23 @@ internal static class CpuModelChoice
                     : new CpuModelDecision(CpuModel.Stack, null);
 
             case CpuModelRequest.Auto:
-                if ((path == CpuPath.Native && !models.NativeStacksAvailable) ||
-                    StateMachineKeeping.Keeps(kernel, !models.BuildsCpuPaths, stage))
+                var hasStacks = path != CpuPath.Native || models.NativeStacksAvailable;
+                var isKept = !hasStacks || StateMachineKeeping.Keeps(kernel, !models.BuildsCpuPaths, stage);
+                // A using whose order is only not proven moves the kernel to stacks, and is no error without them
+                var prefersStacks = isKept && hasStacks && stage == CpuAnalysisStage.Lowered &&
+                                    StateMachineKeeping.PrefersStacks(kernel);
+                if (isKept && !prefersStacks)
                 {
                     return OnStateMachine(kernel, models, stage, StackOnlyExecution.DefaultStateMachine);
                 }
 
-                return (FindStackObstacle(kernel, path) ?? FindNoBarrierObstacle(kernel, path)) is { } obstacle
+                var stackObstacle = FindStackObstacle(kernel, path) ?? FindNoBarrierObstacle(kernel, path);
+                if (isKept && stackObstacle is not null)
+                {
+                    return OnStateMachine(kernel, models, stage, StackOnlyExecution.DefaultStateMachine);
+                }
+
+                return stackObstacle is { } obstacle
                     ? new CpuModelDecision(CpuModel.Error, obstacle with
                     {
                         Lead = $"kernel '{KernelHostNames.GetMessageName(kernel.Method)}' is CpuExecutionModel.Auto " +
