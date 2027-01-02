@@ -113,6 +113,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class TupleLiteralDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick(ref int trace, int digit)
 {
@@ -125,6 +127,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.
 new global::Kassyi.Curius.Core.ManagedRaceSite("TupleLiteralDifferentialKernels.cs", 43, 17, "Tick", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__TupleLiteralDifferentialKernels__Tick);
+}
 
 }
 }

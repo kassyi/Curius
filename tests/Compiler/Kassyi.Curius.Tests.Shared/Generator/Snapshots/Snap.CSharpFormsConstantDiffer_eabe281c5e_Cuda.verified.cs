@@ -336,6 +336,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class CSharpFormsConstantDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step(ref int k)
 {
@@ -348,7 +350,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialK
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 84, 16, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(int v)
 {
@@ -364,7 +369,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 150, 24, "PointerSwitch", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(int v)
 {
@@ -382,7 +390,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 165, 40, "PointerArmsSwitch", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int? __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref int k)
 {
@@ -395,7 +406,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialK
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 296, 16, "StepNullable", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe double __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(ref int k)
 {
@@ -407,6 +421,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 302, 9, "StepNotANumber", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber);
+}
 
 }
 }

@@ -44,6 +44,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class TypeTestDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref int k)
 {
@@ -56,6 +58,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("TypeTestDifferentialKernels.cs",
 new global::Kassyi.Curius.Core.ManagedRaceSite("TypeTestDifferentialKernels.cs", 35, 16, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step);
+}
 
 }
 }
@@ -313,7 +316,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 3, 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 4, v is int? ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 5);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 5, point is global::Kassyi.Curius.Tests.Shared.Differential.DiffTypeTestPoint ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 6);
 // The operand is evaluated, as in C#
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 6, (global::Kassyi.Curius.Tests.Shared.Differential.TypeTestDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) is int ? 100 : 0) + k, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 7);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 6, (global::Kassyi.Curius.Tests.Shared.Differential.TypeTestDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) is int ? 100 : 0) + k, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__TypeTestKernel + 7);
 __curius_ctx.__curius_state = -1;
 return;
 }
@@ -683,7 +686,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 6, 
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 7, maybe is long ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 8);
 // The variable gets the value when the pattern holds; the operand is evaluated once
 int k = 0;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 8, ((global::Kassyi.Curius.Tests.Shared.Differential.TypeTestDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) > 0 ? inputs : inputs)is int[] seen) ? seen.Length + k : -1, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 9);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 8, ((global::Kassyi.Curius.Tests.Shared.Differential.TypeTestDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__Step(ref k) > 0 ? inputs : inputs)is int[] seen) ? seen.Length + k : -1, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 9);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 9, maybe is int unwrapped ? unwrapped + 1 : -1, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 10);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(r, o + 10, v is int plain ? plain + 2 : -1, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__TypeTestDifferentialKernels__NullTypeTestKernel + 11);
 if (maybe is not int absent)

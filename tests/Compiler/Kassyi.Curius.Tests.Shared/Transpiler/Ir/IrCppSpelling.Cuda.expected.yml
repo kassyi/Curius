@@ -65894,6 +65894,34 @@
     "IrAssignment/Element": {unobservable: 1}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generators/GeneratedCopyWarningCases.cs":
+  "HolderBase.OfBase":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HolderDerived.OfDerived":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IHolderBase.OfBase":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IHolderDerived.OfDerived":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ParameterAttributes.Pick":
+    "IrAssignment/RefVariable": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ParameterAttributes.Read":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ParameterAttributes.ReadOmits":
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generators/GeneratedWarningPragmaBrokenCases.cs":
   "DisableBlockComment.After":
     "IrAssignment/Element": {unobservable: 1}
@@ -71367,6 +71395,87 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Opening/DeconstructionForms.cu.cs":
+  "FormPair.Deconstruct":
+    "IrAssignment/RefVariable": {matched: 2}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "Holder.InstanceMethod":
+    "IrAssignment/Field": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ListedDeconstructions.InsideABranch":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ListedDeconstructions.MakePair":
+    "IrVariableReference/Parameter": {matched: 2}
+  "ListedDeconstructions.Suspend":
+    "IrVariableReference/Parameter": {matched: 1}
+  "OtherDeconstructions.InTheHeadOfALoop":
+    "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "OtherDeconstructions.Labeled":
+    "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "OtherDeconstructions.ReferenceLocal":
+    "IrVariableReference/Parameter": {matched: 1}
+  "OtherDeconstructions.Select":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OtherDeconstructions.WithoutBraces":
+    "IrBinary/Plain": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Opening/DeconstructionValues.cu.cs":
+  "DeconstructionValues.ConvertedKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrConversion/Cast": {matched: 1}
+    "IrConversion/FloatToInteger": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.GetLine":
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.IndexBeforeValueKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.LineOfEachCallKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {matched: 4}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.Note":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DeconstructionValues.RangeBeforeValuesKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.Suspend":
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.SwapKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DeconstructionValues.ValueBeforeLaterWriteKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {matched: 4}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Runtime/ErrorSiteLineEndingCases.cs":
   "ErrorSiteLineEndingKernels.SitesOnSeveralLinesKernel":
     "IrAssignment/Element": {unobservable: 3}

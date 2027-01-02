@@ -91,6 +91,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class GenericPhantomDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<T0>(int a, int b, ref int s) => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref s, __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1) = (a * 3) + b;
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1 = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -98,6 +100,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("GenericPhantomDifferentialKernels.cs", 16, 64, "Phantom", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1);
+}
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public class __curius_frame_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 {
@@ -146,14 +149,19 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("GenericPhantomDifferentialKernel
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2);
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomForward_a2<T0, T1>(int a, int b)
 {
 int kept = a;
-global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<T0>(a, b, ref kept);
+global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<T0>(a, b, ref kept);
 return kept;
 }
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static void __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2<T0, T1>(int a, int b, out int s)
 {
@@ -166,6 +174,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("GenericPhantomDifferentialKernels.cs", 23, 9, "PhantomSync", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2 = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomSync_a2);
+}
 
 }
 }
@@ -389,9 +398,9 @@ case 0:
 __curius_ctx.tid = (global::Kassyi.Curius.Core.BlockIndex.X * global::Kassyi.Curius.Core.BlockDimension.X) + global::Kassyi.Curius.Core.ThreadIndex.X;
 __curius_ctx.x = __curius_ctx.tid < __curius_ctx.xs.Length ? global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.xs[__curius_ctx.tid], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomKernel) & 0xFFFF : 0;
 __curius_ctx.s = 0;
-global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<int>(__curius_ctx.x, 1, ref __curius_ctx.s);
+global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<int>(__curius_ctx.x, 1, ref __curius_ctx.s);
 __curius_ctx.t = 0;
-global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<byte>(__curius_ctx.x, 2, ref __curius_ctx.t);
+global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__Phantom_a1<byte>(__curius_ctx.x, 2, ref __curius_ctx.t);
 goto case 1;
 }
 
@@ -403,7 +412,7 @@ __curius_ctx.__curius_state = 1;
 return;
 }
 
-int v = global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomForward_a2<short, byte>(__curius_ctx.x, 4);
+int v = global::Kassyi.Curius.Tests.Shared.Differential.GenericPhantomDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomForward_a2<short, byte>(__curius_ctx.x, 4);
 if (__curius_ctx.tid < __curius_ctx.xs.Length)
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.r[__curius_ctx.tid * 4], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__GenericPhantomDifferentialKernels__PhantomKernel + 1) = __curius_ctx.s;

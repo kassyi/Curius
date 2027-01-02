@@ -87,6 +87,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class ReceiverGetterOrderDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__ReceiverGetterOrderDifferentialKernels__BumpAt(int[] data, int index)
 {
@@ -98,6 +100,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("ReceiverGetterOrderDifferentialKernels.cs", 137, 9, "BumpAt", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__ReceiverGetterOrderDifferentialKernels__BumpAt = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__ReceiverGetterOrderDifferentialKernels__BumpAt);
+}
 
 }
 }

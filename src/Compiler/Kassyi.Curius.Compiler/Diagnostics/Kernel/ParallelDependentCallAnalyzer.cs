@@ -34,6 +34,11 @@ public class ParallelDependentCallAnalyzer : DiagnosticAnalyzer
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context,
         ConcurrentDictionary<IMethodSymbol, bool> inferenceCache)
     {
+        if (OpenedAnalysis.TryMove(context, out var moved))
+        {
+            context = moved;
+        }
+
         var methodDeclaration = (MethodDeclarationSyntax)context.Node;
         var methodSymbol = context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(methodDeclaration);
         if (methodSymbol == null)

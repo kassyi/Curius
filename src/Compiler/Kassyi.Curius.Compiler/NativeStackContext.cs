@@ -12,6 +12,10 @@ internal readonly struct NativeStackContext(
     CpuBarrierModels models,
     bool exportsDeviceCode = false)
 {
+    // The method as the compiler translates it, with its deconstructing assignments opened
+    private readonly (SyntaxNode Node, SemanticModel Model) _opened =
+        OpenedSources.Map(syntax.TargetNode, syntax.SemanticModel);
+
     /// <summary>What the project asks of the CPU paths, which <see cref="Analysis.CpuModelChoice"/> reads.</summary>
     public CpuBarrierModels Models { get; } = models;
 
@@ -21,9 +25,11 @@ internal readonly struct NativeStackContext(
     /// </summary>
     public bool ExportsDeviceCode { get; } = exportsDeviceCode;
 
-    public SyntaxNode TargetNode => syntax.TargetNode;
+    public SyntaxNode TargetNode => _opened.Node;
 
-    public ISymbol TargetSymbol => syntax.TargetSymbol;
+    public ISymbol TargetSymbol => _opened.Model == syntax.SemanticModel
+        ? syntax.TargetSymbol
+        : _opened.Model.GetDeclaredSymbol(_opened.Node) ?? syntax.TargetSymbol;
 
-    public SemanticModel SemanticModel => syntax.SemanticModel;
+    public SemanticModel SemanticModel => _opened.Model;
 }

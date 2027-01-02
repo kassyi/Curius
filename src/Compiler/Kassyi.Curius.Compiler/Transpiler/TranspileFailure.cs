@@ -22,7 +22,7 @@ public readonly struct TranspileFailure(DiagnosticDescriptor descriptor, Locatio
 
     public DiagnosticDescriptor Descriptor { get; } = descriptor;
 
-    public Location Location { get; } = location;
+    public Location Location { get; } = OpenedOrigins.ToUser(location);
 
     public object?[] MessageArgs { get; } = messageArgs;
 

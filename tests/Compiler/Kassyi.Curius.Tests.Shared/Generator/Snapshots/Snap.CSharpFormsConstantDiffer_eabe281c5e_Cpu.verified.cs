@@ -295,6 +295,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential
 {
 public partial class CSharpFormsConstantDifferentialKernels
 {
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step(ref int k)
 {
@@ -307,7 +309,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialK
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 84, 16, "Step", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(int v)
 {
@@ -323,7 +328,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 150, 24, "PointerSwitch", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(int v)
 {
@@ -341,7 +349,10 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 165, 40, "PointerArmsSwitch", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe int? __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref int k)
 {
@@ -354,7 +365,10 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialK
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 296, 16, "StepNullable", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable);
+}
 
+public static partial class __curius_holder_public
+{
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static unsafe double __curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(ref int k)
 {
@@ -366,6 +380,7 @@ private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_ra
 new global::Kassyi.Curius.Core.ManagedRaceSite("CSharpFormsConstantDifferentialKernels.cs", 302, 9, "StepNotANumber", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber);
+}
 
 }
 }
@@ -678,7 +693,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col +
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 5, maybe is Two ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 6);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 6, d is NotANumber ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 7);
 // The operand is evaluated once, as in C#
-int once = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step(ref k) is Two ? 100 : 0;
+int once = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step(ref k) is Two ? 100 : 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 7], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 8) = once + k;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 8, b is BoolTrue ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 9);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 9, (w - 4) is MinusTwo ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 10);
@@ -687,7 +702,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col +
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 12, f is OneAndAHalf ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 13);
 // The operand is evaluated before the k that is added to it, as in C#
 int order = w;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 13, (global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step(ref order) is Two ? 100 : 0) + order, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 14);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 13, (global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__Step(ref order) is Two ? 100 : 0) + order, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantNameKernel + 14);
 __curius_ctx->__curius_state = -1;
 return;
 }
@@ -1385,9 +1400,9 @@ return;
 
 int x = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in a[t], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel) & 255;
 int col = t * 3;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 0, global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(x), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 1);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 1, global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(x + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 2);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 2, global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(x), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 3);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 0, global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(x), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 1);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 1, global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitch(x + 1), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 2);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 2, global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerArmsSwitch(x), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__PointerSwitchKernel + 3);
 __curius_ctx->__curius_state = -1;
 return;
 }
@@ -2176,9 +2191,9 @@ var flags = (global::Kassyi.Curius.Tests.Shared.Differential.FormsFlags)(w & 7);
 int col = t * 14;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 1) = w % 3 == 0 ? global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringIsEmpty(null) : (w % 3 == 1 ? global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringIsEmpty("") : global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringIsEmpty("a"));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 2) = w % 3 == 0 ? global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringIsA(null) : (w % 3 == 1 ? global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringIsA("") : global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringIsA("a"));
-int onceNullable = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref k) is Two ? 100 : 0;
+int onceNullable = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref k) is Two ? 100 : 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 2], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 3) = onceNullable + k;
-int onceNotANumber = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(ref j) is NotANumber ? 100 : 0;
+int onceNotANumber = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(ref j) is NotANumber ? 100 : 0;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 3], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 4) = onceNotANumber + j;
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 4, maybeNotANumber is NotANumber ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 5);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 5, d is Two ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 6);
@@ -2187,8 +2202,8 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col +
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 8, flags is ZeroValue ? 1 : 0, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 9);
 int orderK = w;
 int orderJ = w;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 9, (global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref orderK) is Two ? 100 : 0) + orderK, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 10);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 10, (global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(ref orderJ) is NotANumber ? 100 : 0) + orderJ, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 11);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 9, (global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNullable(ref orderK) is Two ? 100 : 0) + orderK, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 10);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(dst, col + 10, (global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.__curius_holder_public.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__StepNotANumber(ref orderJ) is NotANumber ? 100 : 0) + orderJ, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 11);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 11], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 12) = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringConditionalIsA(w % 2 == 0);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 12], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 13) = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringCoalesceIsA(w % 3 == 0 ? null : (w % 3 == 1 ? "" : "a"));
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col + 13], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__IsConstantExtraKernel + 14) = global::Kassyi.Curius.Tests.Shared.Differential.CSharpFormsConstantDifferentialKernels.StringConditionalParameterIsA(w % 3 == 0 ? null : (w % 3 == 1 ? "" : "a"), w % 2 == 0);
