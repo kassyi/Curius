@@ -48,6 +48,13 @@ internal static class AotArtifactWriter
         WriteCore(in target, config, files, context.ReportDiagnostic, findImportedFullName, errorSites, partitionJson);
 
     /// <summary>
+    /// Whether the module of <paramref name="target"/> goes to files: not in an IDE design-time compilation, nor
+    /// without an output directory.
+    /// </summary>
+    public static bool WritesFiles(in AotTarget target, GeneratorConfig config) =>
+        !target.IsDesignTimeCompilation && config.IntermediateOutputPath is { Length: > 0 };
+
+    /// <summary>
     /// Writes <paramref name="files"/> and reports I/O failures through <paramref name="reportDiagnostic"/>.
     /// </summary>
     internal static void WriteCore(in AotTarget target, GeneratorConfig config, NativeModuleFiles files,
@@ -55,7 +62,7 @@ internal static class AotArtifactWriter
         IReadOnlyList<CuriusNameEncoding.SymbolErrorSiteRecord>? errorSites = null,
         string? partitionJson = null)
     {
-        if (target.IsDesignTimeCompilation || config.IntermediateOutputPath is not { Length: > 0 } directory)
+        if (!WritesFiles(in target, config) || config.IntermediateOutputPath is not { } directory)
         {
             return;
         }
@@ -133,7 +140,7 @@ internal static class AotArtifactWriter
     /// <param name="context">The output context.</param>
     public static void WriteEmptyManifest(in AotTarget target, GeneratorConfig config, SourceProductionContext context)
     {
-        if (target.IsDesignTimeCompilation || config.IntermediateOutputPath is not { Length: > 0 } directory)
+        if (!WritesFiles(in target, config) || config.IntermediateOutputPath is not { } directory)
         {
             return;
         }
