@@ -93,12 +93,8 @@ internal sealed class AliasWalk(Compilation compilation)
             case PrefixUnaryExpressionSyntax addressOf when addressOf.IsKind(SyntaxKind.AddressOfExpression):
                 AddRoot(addressOf.Operand);
                 break;
-            case MemberAccessExpressionSyntax buffer when IsBufferAddress(buffer, _model):
-                AddRoot(buffer);
-                break;
-            case IdentifierNameSyntax { Parent: not (MemberAccessExpressionSyntax or ElementAccessExpressionSyntax) }
-                buffer when _model.GetSymbolInfo(buffer).Symbol is IFieldSymbol { IsFixedSizeBuffer: true }:
-                AddRoot(buffer);
+            case IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax:
+                AddNamed((ExpressionSyntax)node);
                 break;
             case RefExpressionSyntax reference:
                 AddRoot(reference.Expression);
@@ -157,11 +153,25 @@ internal sealed class AliasWalk(Compilation compilation)
                 AddCaptured(localFunction);
                 break;
         }
+    }
 
-        if (node is IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax &&
-            _model.GetSymbolInfo(node).Symbol is IPropertySymbol property)
+    // A member that is used without a call: a fixed-size buffer gives its address, a property runs its accessors
+    private void AddNamed(ExpressionSyntax expression)
+    {
+        // The name of s.P is a part of the access, which is visited by itself
+        if (expression.Parent is MemberAccessExpressionSyntax access && access.Name == expression)
         {
-            AddProperty(property, (ExpressionSyntax)node);
+            return;
+        }
+
+        switch (_model.GetSymbolInfo(expression).Symbol)
+        {
+            case IFieldSymbol { IsFixedSizeBuffer: true } when IsBufferAddress(expression):
+                AddRoot(expression);
+                break;
+            case IPropertySymbol property:
+                AddProperty(property, expression);
+                break;
         }
     }
 
@@ -195,9 +205,8 @@ internal sealed class AliasWalk(Compilation compilation)
     // Both accessors: which of them runs depends on where the property stands
     private void AddProperty(IPropertySymbol property, ExpressionSyntax expression)
     {
-        // The name of s.P is a part of the access, that of P: an assignment of an initializer, which writes a new object
-        if (expression.Parent is MemberAccessExpressionSyntax access && access.Name == expression ||
-            expression.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
+        // new S { P = 1 } writes a new object
+        if (expression.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
             assignment.Left == expression)
         {
             return;
@@ -457,10 +466,13 @@ internal sealed class AliasWalk(Compilation compilation)
 
     // A fixed-size buffer is the address of its first element (int* p = s.Buffer, Set(s.Buffer)), except where it is
     // indexed (s.Buffer[i])
-    private static bool IsBufferAddress(MemberAccessExpressionSyntax access, SemanticModel model) =>
-        access.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
-        access.Parent is not ElementAccessExpressionSyntax &&
-        model.GetSymbolInfo(access).Symbol is IFieldSymbol { IsFixedSizeBuffer: true };
+    private static bool IsBufferAddress(ExpressionSyntax buffer) => buffer switch
+    {
+        MemberAccessExpressionSyntax access => access.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+                                               access.Parent is not ElementAccessExpressionSyntax,
+        IdentifierNameSyntax => buffer.Parent is not (MemberAccessExpressionSyntax or ElementAccessExpressionSyntax),
+        _ => false
+    };
 
     // The lambda of a Gpu macro (Gpu.ForUnroll, Gpu.GridStrideLoop ...), whose body the transpiler expands in place: it
     // is not a closure, so what it names is not captured

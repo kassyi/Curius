@@ -55,7 +55,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
             operation = applied;
         }
 
-        if (FindMember(bound.GetEnclosingSymbol(operation.Syntax.SpanStart)) is not { } method)
+        if (GetEnclosingMember(operation.Syntax, bound) is not { } method)
         {
             return DeviceFunctionEffect.Memory;
         }
@@ -104,6 +104,44 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         return effect;
     }
 
+    // [WHY] Every expression asks, and Roslyn finds the binder of the position again each time
+    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, StrongBox<IMethodSymbol?>>>
+        s_members = new();
+
+    // The function that runs the code of node, asked once for the body of each function
+    private static IMethodSymbol? GetEnclosingMember(SyntaxNode node, SemanticModel model)
+    {
+        if (GetFunctionBody(node) is not { } body)
+        {
+            return FindMember(model.GetEnclosingSymbol(node.SpanStart));
+        }
+
+        var members = s_members.GetValue(model.Compilation, static _ => new());
+        return members.TryGetValue(body, out var known)
+            ? known.Value
+            : members.GetOrAdd(body, new StrongBox<IMethodSymbol?>(
+                FindMember(model.GetEnclosingSymbol(node.SpanStart)))).Value;
+    }
+
+    // The body of the innermost function around node; null outside a body (an initializer, a default value, an attribute)
+    private static SyntaxNode? GetFunctionBody(SyntaxNode node)
+    {
+        for (var current = node; current.Parent is { } parent; current = parent)
+        {
+            switch (parent)
+            {
+                case AnonymousFunctionExpressionSyntax lambda:
+                    return lambda.Body == current ? current : null;
+                case LocalFunctionStatementSyntax or BaseMethodDeclarationSyntax or AccessorDeclarationSyntax:
+                    return current is BlockSyntax or ArrowExpressionClauseSyntax ? current : null;
+                case MemberDeclarationSyntax:
+                    return null;
+            }
+        }
+
+        return null;
+    }
+
     // The function that runs the code at a place; a member initializer runs in the constructors
     private static IMethodSymbol? FindMember(ISymbol? enclosing)
     {
@@ -117,7 +155,7 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
         // Parentheses have no operation of their own
         place = place.UnwrapParentheses();
         if (model.GetOperation(place) is not { } operation ||
-            FindMember(model.GetEnclosingSymbol(place.SpanStart)) is not { } method)
+            GetEnclosingMember(place, model) is not { } method)
         {
             return DeviceFunctionEffect.Memory;
         }
@@ -140,19 +178,39 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
 
     private DeviceFunctionEffect ClassifyReplacements(SyntaxNode copy, SyntaxNode original, SemanticModel model)
     {
+        // A part that lowering left alone
+        if (copy.IsIncrementallyIdenticalTo(original))
+        {
+            return DeviceFunctionEffect.None;
+        }
+
         if (copy.RawKind == original.RawKind && copy is not IdentifierNameSyntax)
         {
-            var (copies, parts) = (copy.ChildNodes().ToImmutableArray(), original.ChildNodes().ToImmutableArray());
+            var (copies, parts) = (copy.ChildNodesAndTokens(), original.ChildNodesAndTokens());
             // Which part became which is not known: the walk sees all of them
-            if (copies.Length != parts.Length)
+            if (CountNodes(copies) != CountNodes(parts))
             {
                 return ClassifyParts(copy, model);
             }
 
+            // [WHY] No array of the nodes: every expression that lowering asks about comes here, at every level
             var effect = DeviceFunctionEffect.None;
-            for (var i = 0; i < parts.Length; i++)
+            var remaining = parts.GetEnumerator();
+            foreach (var child in copies)
             {
-                effect |= ClassifyReplacements(copies[i], parts[i], model);
+                if (child.AsNode() is not { } copied)
+                {
+                    continue;
+                }
+
+                while (remaining.MoveNext())
+                {
+                    if (remaining.Current.AsNode() is { } part)
+                    {
+                        effect |= ClassifyReplacements(copied, part, model);
+                        break;
+                    }
+                }
             }
 
             return effect;
@@ -165,6 +223,17 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
 
         replaced.Add(original);
         return ClassifyExpression(replacement, model);
+    }
+
+    private static int CountNodes(ChildSyntaxList children)
+    {
+        var count = 0;
+        foreach (var child in children)
+        {
+            count += child.IsNode ? 1 : 0;
+        }
+
+        return count;
     }
 
     // The part itself; a conversion of its value has the same syntax and is not the operation of it

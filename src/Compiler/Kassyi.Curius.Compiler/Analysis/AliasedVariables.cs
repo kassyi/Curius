@@ -24,10 +24,21 @@ internal static class AliasedVariables
         ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, HashSet<(SyntaxTree Tree, TextSpan Span)>>>
         s_aliased = new();
 
+    // [WHY] Every read of a variable asks, and Roslyn makes a new list of declarations each time it is asked for one
+    private static readonly PerCompilationSymbolCache<ISymbol, StrongBox<bool>> s_answers = new();
+
     /// <summary>
     /// Whether <paramref name="variable"/>, a local or parameter declared in source, has another name.
     /// </summary>
     public static bool Contains(ISymbol variable, Compilation compilation)
+    {
+        var answers = s_answers.For(compilation);
+        return answers.TryGetValue(variable, out var known)
+            ? known.Value
+            : answers.GetOrAdd(variable, new StrongBox<bool>(Find(variable, compilation))).Value;
+    }
+
+    private static bool Find(ISymbol variable, Compilation compilation)
     {
         if (GetDeclaration(variable) is not { } reference ||
             !compilation.ContainsSyntaxTree(reference.SyntaxTree))
