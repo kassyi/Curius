@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Analysis;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Semantics;
@@ -13,12 +14,15 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// write. The launcher may copy two read-only arguments apart only when neither of them escapes. The rule is a
 /// whitelist, so that a form the analysis does not know is an escape: every use of the parameter must be a chain of
 /// element and member accesses that ends in a plain value (an unmanaged type that holds no pointer) which is used as a
-/// value, or a <c>foreach</c> over it. A property or indexer with a body, and a <c>GetEnumerator</c>, <c>MoveNext</c> or
+/// value (<see cref="VariableUses"/> lists what reads or writes it), or a <c>foreach</c> over it. A property or indexer
+/// with a body, and a <c>GetEnumerator</c>, <c>MoveNext</c> or
 /// <c>Current</c> of a <c>foreach</c>, that the user wrote is a call like a device function, and its body may pin the
 /// memory and write through the pointer: it is an escape. So are a device function that receives the parameter, a slice
 /// of it, a <c>MemoryMarshal</c> or <c>Unsafe</c> call on it and a pattern over it, as the callee and the view that it
 /// returns are not followed. Only an auto-property, and a member of <c>System</c>, <c>Microsoft</c> or
-/// <c>Kassyi.Curius</c> (the types that the library owns), are known to do no more than read.
+/// <c>Kassyi.Curius</c> (the types that the library owns), are known to do no more than read. An assembly that exports
+/// device code is not such a library, whatever its namespaces are called: a getter that it exports is code of a user,
+/// which may write an array that its struct holds.
 /// </remarks>
 internal static class ParameterPointerEscape
 {
@@ -26,11 +30,24 @@ internal static class ParameterPointerEscape
     /// Whether <paramref name="parameter"/> of a kernel escapes (see the type remarks). Without a semantic model, or
     /// without the kernel's source, every parameter escapes.
     /// </summary>
-    public static bool Escapes(IParameterSymbol parameter, SemanticModel? model)
+    public static bool Escapes(IParameterSymbol parameter, SemanticModel? model) =>
+        !EveryUse(parameter, model, static (name, model) => TryGetPlainUse(name, model, out _));
+
+    /// <summary>
+    /// Whether the kernel may write memory that it reaches through <paramref name="parameter"/>, also an array that an
+    /// element of a read-only view holds: the parameter escapes, or a chain of accesses that starts at it is written.
+    /// </summary>
+    public static bool MayWriteThrough(IParameterSymbol parameter, SemanticModel? model) =>
+        !EveryUse(parameter, model,
+            static (name, model) => TryGetPlainUse(name, model, out var isWritten) && !isWritten);
+
+    // Whether <isHarmless> holds for every use of the parameter in the kernel; false without a model or the source
+    private static bool EveryUse(IParameterSymbol parameter, SemanticModel? model,
+        Func<IdentifierNameSyntax, SemanticModel, bool> isHarmless)
     {
         if (model is null || parameter.ContainingSymbol is not IMethodSymbol method)
         {
-            return true;
+            return false;
         }
 
         // The attribute of a partial kernel may be on the defining part, which has no body. The body of the
@@ -43,7 +60,7 @@ internal static class ParameterPointerEscape
 
         if (method.DeclaringSyntaxReferences.IsEmpty)
         {
-            return true;
+            return false;
         }
 
         foreach (var reference in method.DeclaringSyntaxReferences)
@@ -58,14 +75,14 @@ internal static class ParameterPointerEscape
                 if (node is IdentifierNameSyntax name &&
                     name.Identifier.ValueText == parameter.Name &&
                     IsParameter(name, parameter, treeModel) &&
-                    !IsOnlyRead(name, treeModel))
+                    !isHarmless(name, treeModel))
                 {
-                    return true;
+                    return false;
                 }
             }
         }
 
-        return false;
+        return true;
     }
 
     // An unresolved name counts as the parameter: a wrong "not it" would be a silent miss
@@ -73,10 +90,13 @@ internal static class ParameterPointerEscape
         model.GetSymbolInfo(name).Symbol is not { } symbol || SymbolEqualityComparer.Default.Equals(symbol, parameter);
 
     // The use is the start of a chain of element and member accesses (a[i], s.X, bag.Data.Span[i], a.Length) whose end
-    // is a plain value that is read, or the expression of a foreach
-    private static bool IsOnlyRead(IdentifierNameSyntax name, SemanticModel model)
+    // is a plain value that is used as a value or assigned (<isWritten>), or the expression of a foreach
+    private static bool TryGetPlainUse(IdentifierNameSyntax name, SemanticModel model, out bool isWritten)
     {
+        isWritten = false;
         SyntaxNode end = name;
+        // The end without the parentheses and the ! around it, which have no operation of their own
+        SyntaxNode value = name;
         while (true)
         {
             var parent = end.Parent;
@@ -89,7 +109,7 @@ internal static class ParameterPointerEscape
                     return false;
                 }
 
-                end = member;
+                value = end = member;
             }
             else if (parent is ElementAccessExpressionSyntax element && ReferenceEquals(element.Expression, end))
             {
@@ -102,16 +122,18 @@ internal static class ParameterPointerEscape
                     return false;
                 }
 
-                end = element;
+                value = end = element;
             }
             else if (parent is ConditionalAccessExpressionSyntax conditional && ReferenceEquals(conditional.Expression, end))
             {
                 // a?.X is not followed
                 return false;
             }
-            else if (parent is ParenthesizedExpressionSyntax parenthesized)
+            else if (parent is ParenthesizedExpressionSyntax or
+                     PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression })
             {
-                end = parenthesized;
+                // ref a[0]! passes a[0] by reference
+                end = parent;
             }
             else
             {
@@ -122,14 +144,15 @@ internal static class ParameterPointerEscape
         if (end.Parent is ForEachStatementSyntax loop && ReferenceEquals(loop.Expression, end))
         {
             // The variable is a copy of the element when it is no ref variable; the enumerator that the user wrote is
-            // a call, like a property
+            // a call, like a property, and so is a conversion of the element, which may take it by reference
             var info = model.GetForEachStatementInfo(loop);
-            return loop.Type is not RefTypeSyntax &&
+            return !HasReferenceParameter(info.CurrentConversion.MethodSymbol) &&
+                !HasReferenceParameter(info.ElementConversion.MethodSymbol) &&
                 IsPlainMember(info.GetEnumeratorMethod) &&
                 IsPlainMember(info.MoveNextMethod) &&
                 IsPlainMember(info.CurrentProperty) &&
                 IsPlainMember(info.DisposeMethod) &&
-                model.GetDeclaredSymbol(loop) is { } variable &&
+                model.GetDeclaredSymbol(loop) is { RefKind: RefKind.None } variable &&
                 IsPlainValue(variable.Type);
         }
 
@@ -141,18 +164,63 @@ internal static class ParameterPointerEscape
 
         return end.Parent switch
         {
-            // &a[0], &s.X: the pointer is no value that the analysis follows
-            PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } => false,
             RefExpressionSyntax => false,
+            // fixed (int* p = cell) pins what GetPinnableReference of the cell returns
+            EqualsValueClauseSyntax { Parent.Parent.Parent: FixedStatementSyntax } => false,
             ArgumentSyntax { RefKindKeyword.RawKind: not (int)SyntaxKind.None } => false,
-            // A plain argument still takes an element by reference when the parameter is an in parameter
-            ArgumentSyntax argument => model.GetOperation(argument) is IArgumentOperation
+            // A plain argument still takes an element by reference when the parameter is an in parameter, and so does a
+            // conversion of the argument
+            ArgumentSyntax argument when model.GetOperation(argument) is not IArgumentOperation
             {
                 Parameter.RefKind: RefKind.None
-            },
-            _ => true
+            } => false,
+            _ => IsReadOrAssigned(value, model, out isWritten)
         };
     }
+
+    // Whether what stands around the value reads it or assigns to it. The closed table decides, so that a form that it
+    // does not list (and &a[0], fixed (int* p = cell), a span over an inline array) is an escape
+    private static bool IsReadOrAssigned(SyntaxNode value, SemanticModel model, out bool isWritten)
+    {
+        isWritten = false;
+        if (model.GetOperation(value) is not { } operation)
+        {
+            return false;
+        }
+
+        var use = VariableUses.Follow(operation, static _ => true, out var last);
+        isWritten = use == VariableUse.Changed;
+        return use is VariableUse.Read or VariableUse.Changed && TakesTheValue(last);
+    }
+
+    // Whether the parent of the value takes a copy of it. The table of variable uses also counts code of the user that
+    // gets a reference which C# calls read-only as a read, but that code may pin the reference and write: an operator, a
+    // conversion or an Add with an in parameter, a view over an inline array, the getters and the Deconstruct that a
+    // pattern or a deconstruction runs. A parent that is not listed here is an escape
+    private static bool TakesTheValue(IOperation value) => value.Parent switch
+    {
+        IConversionOperation conversion => conversion.Type?.IsArrayLikeType() != true &&
+            !HasReferenceParameter(conversion.OperatorMethod),
+        IBinaryOperation binary => !HasReferenceParameter(binary.OperatorMethod),
+        IUnaryOperation unary => !HasReferenceParameter(unary.OperatorMethod),
+        IIncrementOrDecrementOperation increment => !HasReferenceParameter(increment.OperatorMethod),
+        ICompoundAssignmentOperation assignment => !HasReferenceParameter(assignment.OperatorMethod),
+        IArgumentOperation argument => argument.Parameter?.RefKind == RefKind.None,
+        IIsPatternOperation or ISwitchOperation or ISwitchExpressionOperation or IDeconstructionAssignmentOperation =>
+            value.Type is { TypeKind: TypeKind.Enum } or { SpecialType: not SpecialType.None },
+        ISimpleAssignmentOperation or ICoalesceAssignmentOperation or IVariableInitializerOperation or
+            ISymbolInitializerOperation or IArrayInitializerOperation or IArrayCreationOperation or
+            IArrayElementReferenceOperation or IImplicitIndexerReferenceOperation or IRangeOperation or
+            IConditionalOperation or ILoopOperation or ICaseClauseOperation or ISwitchExpressionArmOperation or
+            ITupleOperation or IReturnOperation or INameOfOperation => true,
+        _ => false
+    };
+
+    private static bool HasReferenceParameter(IMethodSymbol? method) =>
+        method is not null &&
+        method.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter.RefKind != RefKind.None);
 
     // A member whose use only reads: no member at all (an array), a field, an auto-property, or a member of a type that the library
     // owns. A property or indexer with a body, and a method (an enumerator), of the user is a call that may pin and write
@@ -167,7 +235,7 @@ internal static class ParameterPointerEscape
         var definition = symbol.OriginalDefinition;
         if (definition.DeclaringSyntaxReferences.IsEmpty)
         {
-            return IsLibraryNamespace(definition.ContainingNamespace);
+            return IsLibrarySymbol(definition);
         }
 
         // A call binds to the defining part of a partial property, which has no body; the implementing part decides
@@ -182,7 +250,12 @@ internal static class ParameterPointerEscape
 
     private static bool IsLibraryType(ITypeSymbol? type) =>
         type is IArrayTypeSymbol || (type is not null && type.DeclaringSyntaxReferences.IsEmpty &&
-            IsLibraryNamespace(type.ContainingNamespace));
+            IsLibrarySymbol(type));
+
+    // Whether a symbol of metadata belongs to .NET or to Curius, whose members only read
+    private static bool IsLibrarySymbol(ISymbol symbol) =>
+        IsLibraryNamespace(symbol.ContainingNamespace) &&
+        symbol.ContainingAssembly?.HasAttribute(KnownAttributes.GpuDeviceExport) != true;
 
     private static bool IsLibraryNamespace(INamespaceSymbol? ns)
     {
@@ -233,7 +306,11 @@ internal static class ParameterPointerEscape
     // (CS0523: G<T> holds G<G<T>>) never repeats a construction, so a set of the types seen does not end the walk
     private const int MaxNestingOfOneDefinition = 8;
 
-    private static bool IsPlainValue(ITypeSymbol type) =>
+    /// <summary>
+    /// Whether a copy of a value of <paramref name="type"/> reaches no memory: an unmanaged type that holds no pointer,
+    /// native integer or function pointer.
+    /// </summary>
+    public static bool IsPlainValue(ITypeSymbol type) =>
         IsPlainValue(type, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default),
             new Dictionary<ITypeSymbol, int>(SymbolEqualityComparer.Default));
 

@@ -1041,7 +1041,7 @@ global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.Unma
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyBytesBack(__curius_aliases, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
 }
 }
-// Skip DtoH copy for [In] array: holders
+// The kernel writes nothing through holders: nothing to copy back
 // Copy back array: o
 if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true) && __curius_device_arrays.TryClaimCopyBack(o))
 {

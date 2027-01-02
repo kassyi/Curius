@@ -1191,6 +1191,17 @@
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrStructCreation/-", count: 1}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddHundred", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddHundred", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddHundred", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddToSecond", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddToSecond", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddToSecond", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddToSecond", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.AddToSecond", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.SetTo", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.SetTo", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/ReadOnlyViewHolderKernels.cu.cs", method: "ReadOnlyViewHolderKernels.SetTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/ReadonlySetterReceiverKernels.cu.cs", method: "ReadonlySetterCell.SetThis", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/ReadonlySetterReceiverKernels.cu.cs", method: "ReadonlySetterCell.SetThis", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/ReadonlySetterReceiverKernels.cu.cs", method: "ReadonlySetterCell.SetThis", unsupported: "Managed:IrPropertyReference/Getter", count: 1}

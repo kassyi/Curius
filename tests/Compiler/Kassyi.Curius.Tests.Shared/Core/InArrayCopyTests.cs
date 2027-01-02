@@ -99,12 +99,12 @@ public class InArrayCopyTests : TranspilerTestBase
         Assert.Equal(0, o[0]);
     }
 
-    // A read-only container keeps its elements; the arrays they hold are the one thing a kernel can write through it
+    // A read-only container keeps its elements; the arrays they hold are the caller's, as in C#, unless it is [In]
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
     [InlineData(true)]
-    public void ReadOnlySpanOfConvertedElements_ArrayFieldWrites_DoNotReachTheCaller(bool forceManaged)
+    public void ReadOnlySpanOfConvertedElements_ArrayFieldWrites_ReachTheCaller(bool forceManaged)
     {
         var bags = new[]
         {
@@ -116,8 +116,8 @@ public class InArrayCopyTests : TranspilerTestBase
         Run(forceManaged, () => InArrayCopyKernels.LaunchReadOnlySpanBagKernel(bags, o, blockDimX: 2));
 
         Assert.Equal([3, 7], o);
-        Assert.Equal([3, 0], bags[0].Data);
-        Assert.Equal([7, 0], bags[1].Data);
+        Assert.Equal([77, 0], bags[0].Data);
+        Assert.Equal([77, 0], bags[1].Data);
     }
 
     // The elements of an array field and the arrays they hold are copied as well

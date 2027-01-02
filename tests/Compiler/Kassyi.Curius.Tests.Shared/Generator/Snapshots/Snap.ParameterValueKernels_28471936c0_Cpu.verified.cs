@@ -1272,18 +1272,6 @@ if (global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.TryGetHostCopy<global:
 holders = global::System.Runtime.InteropServices.ImmutableCollectionsMarshal.AsImmutableArray(__curius_alias_copy_0);
 }
 }
-else
-{
-if (holders.AsSpan().Length > 0)
-{
-global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement[] __curius_copy_0 = holders.AsSpan().ToArray();
-for (int __curius_copy_index_0 = 0; __curius_copy_index_0 < __curius_copy_0.Length; __curius_copy_index_0++)
-{
-global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.CopyArrays_ArrayHolderElement(ref __curius_copy_0[__curius_copy_index_0], __curius_array_copies);
-}
-holders = global::System.Collections.Immutable.ImmutableArray.Create(__curius_copy_0);
-}
-}
 }
 }
 finally
