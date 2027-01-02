@@ -59,6 +59,7 @@ function run(designs) {
             fs.writeFileSync(path.join(root, name), content);
         };
         write(evidence, 'old/v19/design.md', 'text 19');
+        write(evidence, 'old/v19/packet/design.md', 'generated');
         write(evidence, 'ir-designs/deconstruction/design.yaml', text);
         write(workspace, 'work/design.md', 'text 19');
         write(workspace, 'work/packet/design.md', 'generated');
@@ -72,6 +73,7 @@ function run(designs) {
             read: name => fs.readFileSync(path.join(context.root, name), 'utf8'),
             write: (name, content) => write(context.root, name, content),
             work: (name, content) => write(workspace, name, content),
+            names: () => fs.readdirSync(path.join(context.root, 'deconstruction')),
             exists: name => fs.existsSync(path.join(context.root, name)),
         };
     }
@@ -105,6 +107,9 @@ function run(designs) {
                 '"date" must be a date': text => text.replace('date: 2027-01-01', 'date: soon'),
                 'must be a file that "body" or "with" copies': text => text.replace('entry: packet/', 'entry: other/'),
                 'issues 1: needs the number': text => text.replace('issue: 1', 'issue: "#1"'),
+                '"folder" must be a path': text => text.replace('folder: work', 'folder: heldout'),
+                'title: must be one line': text => text.replace('(tuples)', '<tuples>'),
+                'there is no design "./deconstruction"': text => text.replace('pr: 7', 'design: ./deconstruction'),
                 'issues 2: missing "title"': text => text.replace('pr: 2, title: its fix', 'pr: 2'),
             };
             for (const [message, change] of Object.entries(broken)) {
@@ -116,6 +121,9 @@ function run(designs) {
             }
         },
         'the problems of all files are shown at once': () => {
+            const same = setup();
+            same.write('second/design.yaml', good);
+            assert.throws(() => same.call('build'), /cannot tell it from the one of deconstruction/);
             const t = setup(`${good}memo: x\n`);
             t.write('second/design.yaml', `${good}extra: x\n`);
             assert.throws(() => t.call('build'), error => error.message.includes('"memo"') && error.message.includes('"extra"'));
@@ -146,6 +154,111 @@ function run(designs) {
             t.call('save', 'deconstruction', '--state', 'review');
             assert.strictEqual(t.read('deconstruction/v20/design.md'), 'text 20');
             assert.strictEqual(t.read('deconstruction/v21/design.md'), 'text 21');
+        },
+        'save finds the list whatever stands before it, and keeps its indentation': () => {
+            const column0 = good.replace(/versions:\n((?: .*\n)+)/, (_, list) => `versions:\n\n# newest first\n${list.replace(/^  /gm, '')}`);
+            for (const text of [good.replace('# a comment', '# versions: newest first'), good.replace('chat one', "'versions: to use'"), column0]) {
+                const t = setup(text);
+                t.work('work/design.md', 'text 20');
+                t.call('save', 'deconstruction', '--state', 'draft');
+                assert(t.read('README.md').includes('[v20]') && t.read('README.md').includes('[version 19]'), text);
+                assert.strictEqual(t.call('check'), 0);
+            }
+        },
+        'save leaves everything as it was when the new design.yaml would be wrong': () => {
+            const listed = good.replace(/versions:\n(?: .*\n)+/, 'versions:\n  [{ name: a, date: 2027-01-01, state: draft, folder: old/v19, entry: design.md }]\n');
+            for (const [text, note, message] of [[good, '', /"note" must be a text/], [listed, 'x', /design\.yaml/],
+                [good.replace('entry: packet/design.md', 'entry: packet'), 'x', /packet is not a file/],
+                [Buffer.from(good.replace('that must', 'caf\xe9'), 'latin1'), 'x', /not UTF-8/]]) {
+                const t = setup(text);
+                t.work('work/design.md', 'text 20');
+                const before = t.read(yaml);
+                assert.throws(() => t.call('save', 'deconstruction', '--state', 'draft', '--note', note), message);
+                assert.strictEqual(t.read(yaml), before);
+                assert.deepStrictEqual(t.names(), ['design.yaml']);
+            }
+        },
+        'save gives the final name only to a complete copy': () => {
+            const t = setup();
+            t.work('work/design.md', 'text 20');
+            const moved = [];
+            t.context.rename = (from, to) => {
+                moved.push(path.basename(to));
+                assert(!to.endsWith('v20') || !fs.existsSync(to) && fs.existsSync(path.join(from, 'packet/design.md')));
+                store.renameWithRetry(from, to);
+            };
+            t.call('save', 'deconstruction', '--state', 'draft');
+            assert.deepStrictEqual(moved, ['v20', 'design.yaml', 'README.md']);
+            const other = setup();
+            other.work('work/design.md', 'text 20');
+            other.context.rename = (from, to) => {
+                if (to.endsWith('design.yaml')) throw new Error('in use');
+                store.renameWithRetry(from, to);
+            };
+            assert.throws(() => other.call('save', 'deconstruction', '--state', 'draft'), /in use/);
+            assert.deepStrictEqual(other.names(), ['design.yaml']);
+        },
+        'save notices a text that changes while it is copied': () => {
+            const t = setup();
+            t.work('work/design.md', 'text 20');
+            const copy = fs.cpSync;
+            fs.cpSync = (...call) => {
+                copy(...call);
+                t.work('work/design.md', 'text 21');
+            };
+            try {
+                assert.throws(() => t.call('save', 'deconstruction', '--state', 'draft'), /changed while it was copied/);
+            } finally {
+                fs.cpSync = copy;
+            }
+            assert.deepStrictEqual(t.names(), ['design.yaml']);
+        },
+        'save refuses a symbolic link, also one deep in a folder': () => {
+            for (const name of ['design.md', 'packet/deep.md']) {
+                const t = setup();
+                t.work('work/design.md', 'text 20');
+                t.work('elsewhere.md', 'text 20');
+                const place = path.join(t.context.workspace, 'work', name);
+                fs.rmSync(place, { force: true });
+                try {
+                    fs.symlinkSync(path.join(t.context.workspace, 'elsewhere.md'), place);
+                } catch (error) {
+                    if (process.platform !== 'win32' || error.code !== 'EPERM') throw error;
+                    console.log('     not run: this account may not make symbolic links');
+                    return;
+                }
+                assert.throws(() => t.call('save', 'deconstruction', '--state', 'draft'), /is a symbolic link/);
+                assert.deepStrictEqual(t.names(), ['design.yaml']);
+            }
+        },
+        'the commands that write wait for the lock': () => {
+            const t = setup();
+            t.work('work/design.md', 'text 20');
+            store.withLock(t.context, () => {
+                for (const argv of [['build'], ['new', 'loops'], ['save', 'deconstruction', '--state', 'draft']]) {
+                    assert.throws(() => t.call(...argv), /holds the lock/, argv[0]);
+                }
+            });
+            assert.deepStrictEqual(t.names(), ['design.yaml']);
+        },
+        'check reports what no file lists, and every design in spite of a broken one': () => {
+            const t = setup();
+            const second = good.replace('(tuples)', 'two').replace('folder: work', 'folder: other').replace('chat one', 'chat two');
+            t.write('second/design.yaml', second);
+            t.write('third/design.yaml', second.replace('two', 'three').replace('folder: other', 'folder: mistyped')
+                .replace(/versions:\n(?: .*\n)+/, 'versions: []\n'));
+            t.write('fourth/design.yml', good);
+            t.write('deconstruction/v20/design.md', 'x');
+            t.write('deconstruction/v21.7.tmp/design.md', 'x');
+            t.work('other/packet/design.md', 'generated');
+            t.call('build');
+            t.work('work/packet/design.md', 'generated again');
+            assert.strictEqual(t.call('check'), 1);
+            for (const part of ['second: other/design.md does not exist', 'third: no version, and mistyped does not exist',
+                'fourth: has no design.yaml', 'deconstruction/v20: design.yaml does not list it', 'deconstruction/v21.7.tmp: ',
+                'not saved: packet/design.md (chat one); the next version is v21', '3 designs, 6 problems']) {
+                assert(t.output.some(line => line.includes(part)), `${part}\n${t.output.join('\n')}`);
+            }
         },
         'save does nothing when the text is saved already': () => {
             const t = setup();

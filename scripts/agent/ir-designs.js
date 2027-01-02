@@ -8,7 +8,8 @@
 //        copies the files that design.yaml names under "workspace" from tmp/agent-workspace/ to the next v<n>/, adds the
 //        version to design.yaml and builds. Does nothing when the latest version holds the same text
 //   node scripts/agent/ir-designs.js build           checks every design.yaml and writes README.md
-//   node scripts/agent/ir-designs.js check           designs whose text is not saved, and a README.md that is out of date
+//   node scripts/agent/ir-designs.js check           designs whose text is not saved, with the number of the next version,
+//        versions and folders that no file lists, and a README.md that is out of date
 //   node scripts/agent/ir-designs.js --self-test     runs in a temporary folder
 // design.yaml (? = may be missing; paths of versions and history start at tmp/evidence/):
 //   started: 2027-01-03, title, former?, chat, decides, syntax: [text], firstVersion: n
@@ -27,6 +28,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { isDeepStrictEqual } = require('util');
 const { execFileSync } = require('child_process');
 const { mainCheckout } = require('./evidence/main-checkout.js');
 const store = require('./evidence/store.js');
@@ -64,15 +66,28 @@ const defaultLabels = {
 
 const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = value => typeof value === 'string' && value.trim() !== '';
+// A heading: the page links to it, and a table cell holds it
+const isTitle = value => isText(value) && !/[\r\n<|]/.test(value.trim());
 const isCount = value => Number.isInteger(value) && value > 0;
 const isDate = value => isText(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
 // A path that stays below the folder it is joined to, and never names sealed evidence
 const isInner = value => isText(value) && !/^([\\/]|[a-z]:)/i.test(value) && !/heldout/i.test(value)
     && !value.split(/[\\/]/).includes('..');
 
+const isName = value => typeof value === 'string' && /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(value);
+
 const isFile = file => fs.existsSync(file) && fs.statSync(file).isFile();
 
+// What yq made of a text. One save reads the same files twice, and a start of yq is slow on a busy machine.
+const parsed = new Map();
+
 function readYaml(file) {
+    const content = fs.readFileSync(file, 'latin1');
+    if (!parsed.has(content)) parsed.set(content, parseYaml(file));
+    return parsed.get(content);
+}
+
+function parseYaml(file) {
     // JSON.parse keeps the last of two equal keys, so a text would vanish: look for them in the same run
     const expression = '{"twice": [.. | select(tag == "!!map") | select((keys | length) != (keys | unique | length)) | line], '
         + '"value": .}';
@@ -113,15 +128,17 @@ function checker(file) {
     return { need, map, list, texts, done };
 }
 
-function loadDesign(context, name) {
-    const file = path.join(context.root, name, 'design.yaml');
+// save checks its new design.yaml before the files have their final names: `file` is that text, and `locate` gives the
+// place where a file of the evidence folder lies now.
+function loadDesign(context, name, file = path.join(context.root, name, 'design.yaml'), locate = full => full) {
     const design = readYaml(file);
     const { need, map, list, texts, done } = checker(`${name}/design.yaml`);
-    const fileInEvidence = (target, where) => need(isInner(target) && isFile(path.join(context.evidence, target)),
+    const fileInEvidence = (target, where) => need(isInner(target) && isFile(locate(path.join(context.evidence, target))),
         where, `${target} is not a file in tmp/evidence/`);
     map(design, 'design', 'top');
     done();
-    texts(design, ['title', 'former', 'chat', 'decides'], 'top');
+    texts(design, ['former', 'chat', 'decides'], 'top');
+    need(isTitle(design.title), 'title', 'must be one line without < and |');
     need(isDate(design.started), 'started', 'must be a date such as 2027-01-03');
     need(isCount(design.firstVersion), 'firstVersion', 'must be a number');
     list(design.issues, 'issues', (entry, where) => {
@@ -151,7 +168,7 @@ function loadDesign(context, name) {
         texts(entry, ['why'], where);
         need((entry.design === undefined) !== (entry.pr === undefined), where, 'needs one of design, pr');
         need(entry.pr === undefined || isCount(entry.pr), where, '"pr" must be a number');
-        need(entry.design === undefined || isInner(entry.design)
+        need(entry.design === undefined || isName(entry.design)
             && fs.existsSync(path.join(context.root, entry.design, 'design.yaml')), where, `there is no design "${entry.design}"`);
     });
     list(design.versions, 'versions', (version, where) => {
@@ -183,7 +200,7 @@ function loadIndex(context) {
     if (need(isMap(labels), 'labels', 'must be a map')) {
         for (const [key, text] of Object.entries(labels)) {
             need(key in defaultLabels, 'labels', `unknown label "${key}"`);
-            need(isText(text), 'labels', `"${key}" must be a text`);
+            need(isTitle(text), 'labels', `"${key}" must be one line without < and |`);
         }
     }
     list(guide, 'guide', (text, where) => need(isText(text), where, 'must be a text'));
@@ -218,12 +235,19 @@ function loadAll(context) {
     const designs = fs.readdirSync(context.root, { withFileTypes: true })
         .filter(entry => entry.isDirectory() && fs.existsSync(path.join(context.root, entry.name, 'design.yaml')))
         .map(entry => attempt(() => loadDesign(context, entry.name)));
+    const known = new Map();
+    for (const { folder, title } of designs.filter(design => design !== null)) {
+        const same = known.get(anchor(title));
+        if (same !== undefined) errors.push(`${folder}/design.yaml: title: the page cannot tell it from the one of ${same}`);
+        known.set(anchor(title), folder);
+    }
     if (errors.length > 0) throw new Error(errors.join('\n'));
     const key = design => `${design.started} ${design.folder}`;
     return { index, designs: designs.sort((a, b) => (key(a) < key(b) ? -1 : 1)) };
 }
 
-const cell = text => String(text).trim().replace(/\s*\r?\n\s*/g, ' ').replace(/\|/g, '\\|');
+const oneLine = text => String(text).trim().replace(/\s*[\r\n]+\s*/g, ' ');
+const cell = text => oneLine(text).replace(/\|/g, '\\|');
 const table = (heads, rows) => [heads, heads.map(() => ':-'), ...rows.map(row => row.map(cell))]
     .map(row => `| ${row.join(' | ')} |`).join('\n');
 const link = (text, target) => `[${text}](<../${target}>)`;
@@ -242,7 +266,7 @@ function render({ index: { labels: l, guide, words, related }, designs }) {
     const overview = ({ versions: [latest], ...design }) => [titles.get(design.folder), design.decides,
         latest ? `${latest.name} (${latest.date})` : l.none, latest ? l[latest.state] : '', design.chat, issues(design)];
     const out = [`<!-- ${l.generated} -->`, `# ${l.heading}`, `> ${l.notice}`,
-        ...guide.length > 0 ? [`## ${l.guide}`, guide.map(text => `- ${text.trim()}`).join('\n')] : [], `## ${l.designs}`,
+        ...guide.length > 0 ? [`## ${l.guide}`, guide.map(text => `- ${oneLine(text)}`).join('\n')] : [], `## ${l.designs}`,
         table([l.design, l.decides, l.latest, l.state, l.chat, l.issues], designs.map(overview)),
         `## ${l.syntaxIndex}`,
         table([l.syntax, l.design], designs.flatMap(design => design.syntax.map(form => [form, titles.get(design.folder)])))];
@@ -251,19 +275,19 @@ function render({ index: { labels: l, guide, words, related }, designs }) {
     };
     for (const design of designs) {
         out.push(`## ${design.title}`, `${l.folder}: \`${design.folder}\`, ${l.former}: ${design.former ?? l.none}`);
-        section(l.issues, design.issues, () => design.issues.map(entry => `- ${reference(entry)}: ${entry.title}`).join('\n'));
+        section(l.issues, design.issues, () => design.issues.map(entry => `- ${reference(entry)}: ${oneLine(entry.title)}`).join('\n'));
         section(l.rule, design.rule, () => design.rule.map(renderRule).join('\n\n'));
         section(l.versions, design.versions, () => table([l.version, l.date, l.state, l.note], design.versions.map(version =>
             [link(version.name, `${version.folder}/${version.entry}`), version.date, l[version.state], version.note ?? ''])));
         section(l.history, design.history, () => table([l.option, l.result, l.reason, l.evidence], design.history.map(entry =>
             [entry.option, entry.result, entry.reason, link(l.evidence, entry.evidence)])));
         section(l.dependsOn, design.dependsOn, () => design.dependsOn.map(entry =>
-            `- ${entry.pr ? `PR #${entry.pr}` : titles.get(entry.design)}: ${entry.why}`).join('\n'));
+            `- ${entry.pr ? `PR #${entry.pr}` : titles.get(entry.design)}: ${oneLine(entry.why)}`).join('\n'));
     }
     if (words.length > 0) out.push(`## ${l.words}`, table([l.word, l.meaning], words.map(entry => [entry.word, entry.meaning])));
     if (related.length > 0) {
         out.push(`## ${l.related}`, related.map(({ folder, entry, text }) =>
-            `- ${entry ? link(folder, `${folder}/${entry}`) : `\`${folder}\``}: ${text}`).join('\n'));
+            `- ${entry ? link(folder, `${folder}/${entry}`) : `\`${folder}\``}: ${oneLine(text)}`).join('\n'));
     }
     return `${out.join('\n\n')}\n`;
 }
@@ -280,17 +304,41 @@ function build(context) {
     context.print(`built README.md from ${all.designs.length} designs`);
 }
 
-// The body files that differ from the latest saved version, or null when the workspace is gone.
+// The files of the text, and the one to read first, that differ from the latest saved version. Null when the workspace is gone.
 function unsaved(context, { workspace, versions: [latest] }) {
     const from = path.join(context.workspace, workspace.folder);
     if (!fs.existsSync(from)) return null;
-    return workspace.body.filter(part => {
+    return [...new Set([...workspace.body, workspace.entry])].filter(part => {
         const written = path.join(from, part);
         if (!fs.existsSync(written)) throw new Error(`${workspace.folder}/${part} does not exist in tmp/agent-workspace/`);
-        if (!fs.statSync(written).isFile()) throw new Error(`${workspace.folder}/${part} is not a file; "body" names files`);
+        if (!fs.statSync(written).isFile()) throw new Error(`${workspace.folder}/${part} is not a file; "body" and "entry" name files`);
         const saved = latest && path.join(context.evidence, latest.folder, part);
         return !saved || !fs.existsSync(saved) || !fs.readFileSync(written).equals(fs.readFileSync(saved));
     });
+}
+
+function nextVersion(context, { folder, firstVersion }) {
+    const used = fs.readdirSync(path.join(context.root, folder)).map(entry => Number(/^v(\d+)$/i.exec(entry)?.[1] ?? 0));
+    return `v${Math.max(firstVersion, ...used.map(number => number + 1))}`;
+}
+
+// A link in a saved version would change, or end, with the file it names.
+function refuseLinks(full, shown) {
+    const stat = fs.lstatSync(full);
+    if (stat.isSymbolicLink()) throw new Error(`${shown} is a symbolic link; put the file itself into the workspace`);
+    if (stat.isDirectory()) for (const entry of fs.readdirSync(full)) refuseLinks(path.join(full, entry), `${shown}/${entry}`);
+}
+
+// The text of design.yaml with the new version at the top of its list, in the indentation of that list.
+function addVersion(name, text, version) {
+    const heads = [...text.matchAll(/^versions:[ \t]*(\[\])?[ \t]*(?=\r?$)/gm)];
+    if (heads.length !== 1) throw new Error(`${name}/design.yaml: "versions:" must stand alone on its line`);
+    const [head] = heads;
+    const rest = text.slice(head.index + head[0].length);
+    const indent = /^(?:[ \t]*(?:#[^\r\n]*)?\r?\n)*( *)- /.exec(rest)?.[1] ?? '  ';
+    const lines = Object.entries(version).filter(([, value]) => value !== undefined)
+        .map(([key, value], i) => `${indent}${i === 0 ? '- ' : '  '}${key}: ${key === 'date' ? value : JSON.stringify(value)}`);
+    return text.slice(0, head.index) + ['versions:', ...lines].join(text.includes('\r\n') ? '\r\n' : '\n') + rest;
 }
 
 function save(context, name, state, note) {
@@ -299,43 +347,53 @@ function save(context, name, state, note) {
     const design = designs.find(entry => entry.folder === name);
     if (design === undefined) throw new Error(`there is no design "${name}"`);
     if (design.workspace === undefined) throw new Error(`${name}/design.yaml has no "workspace" to save from`);
+    const { folder, body, with: more = [], entry } = design.workspace;
     const changed = unsaved(context, design);
-    if (changed === null) throw new Error(`${design.workspace.folder} does not exist in tmp/agent-workspace/`);
+    if (changed === null) throw new Error(`${folder} does not exist in tmp/agent-workspace/`);
     if (changed.length === 0) {
         context.print(`${name}: the latest version (${design.versions[0].name}) holds the same text; nothing saved`);
         return;
     }
     const file = path.join(context.root, name, 'design.yaml');
-    const text = fs.readFileSync(file, 'utf8');
-    const heads = text.match(/^versions:[ \t]*(\[\])?[ \t]*(?=\r?$)/gm) || [];
-    if (heads.length !== 1) throw new Error(`${name}/design.yaml: "versions:" must stand alone on its line`);
+    const bytes = fs.readFileSync(file);
+    const text = bytes.toString('utf8');
+    if (!Buffer.from(text).equals(bytes)) throw new Error(`${name}/design.yaml is not UTF-8`);
 
-    const used = fs.readdirSync(path.join(context.root, name)).map(entry => Number(/^v(\d+)$/.exec(entry)?.[1] ?? 0));
-    const version = `v${Math.max(design.firstVersion, ...used.map(number => number + 1))}`;
-    const target = path.join(context.root, name, version);
+    const number = nextVersion(context, design);
+    const version = { name: number, date: store.localDate(context.now()), state, note, folder: `${folderName}/${name}/${number}`, entry };
+    const target = path.join(context.root, name, number);
     const temporary = `${target}.${process.pid}.tmp`;
-    const from = path.join(context.workspace, design.workspace.folder);
-    const parts = [...design.workspace.body, ...design.workspace.with ?? []];
-    for (const part of [...parts, design.workspace.entry]) if (!fs.existsSync(path.join(from, part))) throw new Error(`${part} does not exist in ${from}`);
+    const newFile = `${file}.${process.pid}.tmp`;
+    const from = path.join(context.workspace, folder);
+    const parts = [...body, ...more];
+    for (const part of parts) if (!fs.existsSync(path.join(from, part))) throw new Error(`${part} does not exist in ${from}`);
+    let placed = temporary;
     try {
-        for (const part of parts) fs.cpSync(path.join(from, part), path.join(temporary, part), { recursive: true });
-        for (const part of design.workspace.body) {
+        for (const part of parts) {
+            fs.cpSync(path.join(from, part), path.join(temporary, part), { recursive: true });
+            refuseLinks(path.join(temporary, part), part);
+        }
+        for (const part of new Set([...body, entry])) {
             if (!fs.readFileSync(path.join(from, part)).equals(fs.readFileSync(path.join(temporary, part)))) {
                 throw new Error(`${part} changed while it was copied; run save again`);
             }
         }
+        // The new text must say what the old one said and the version, before anything gets its final name
+        fs.writeFileSync(newFile, addVersion(name, text, version));
+        const inside = full => (full.startsWith(target + path.sep) ? temporary + full.slice(target.length) : full);
+        const { versions: [added, ...older], ...others } = loadDesign(context, name, newFile, inside);
+        if (!isDeepStrictEqual({ ...others, versions: older }, design) || !isDeepStrictEqual(added, JSON.parse(JSON.stringify(version)))) {
+            throw new Error(`${name}/design.yaml: the version could not be added below "versions:"; nothing saved`);
+        }
         context.rename(temporary, target);
+        placed = target;
+        context.rename(newFile, file);
     } catch (error) {
-        fs.rmSync(temporary, { recursive: true, force: true });
+        for (const made of [placed, newFile]) fs.rmSync(made, { recursive: true, force: true });
         throw error;
     }
 
-    const eol = text.includes('\r\n') ? '\r\n' : '\n';
-    const block = ['versions:', `  - name: ${version}`, `    date: ${store.localDate(context.now())}`, `    state: ${state}`,
-        ...note === undefined ? [] : [`    note: ${JSON.stringify(note)}`],
-        `    folder: ${folderName}/${name}/${version}`, `    entry: ${JSON.stringify(design.workspace.entry)}`];
-    replaceFile(context, file, text.replace(heads[0], () => block.join(eol)));
-    context.print(`${name}: saved ${version} (changed: ${changed.join(', ')})`);
+    context.print(`${name}: saved ${number} (changed: ${changed.join(', ')})`);
     const [previous] = design.versions;
     if (previous && ['draft', 'review', 'accepted'].includes(previous.state)) {
         context.print(`${previous.name} is still "${previous.state}": set it to "replaced" or "rejected", add a history entry `
@@ -344,13 +402,41 @@ function save(context, name, state, note) {
     build(context);
 }
 
+// Folders and files that no design.yaml and no index.yaml lists: a run that was killed, or a misspelt name.
+function unlisted(context, { index, designs }) {
+    const listed = new Set([...index.related, ...designs.flatMap(design => design.versions)].map(entry => entry.folder));
+    const names = new Set(designs.map(design => design.folder));
+    const folders = fs.readdirSync(context.root, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+    return [
+        ...folders.filter(name => !names.has(name) && !listed.has(`${folderName}/${name}`))
+            .map(name => `${name}: has no design.yaml, and index.yaml does not list it under "related"`),
+        ...designs.flatMap(({ folder }) => fs.readdirSync(path.join(context.root, folder))
+            .filter(name => /\.tmp$/.test(name) || /^v\d+$/i.test(name) && !listed.has(`${folderName}/${folder}/${name}`))
+            .map(name => `${folder}/${name}: design.yaml does not list it; was a save stopped?`)),
+    ];
+}
+
 function check(context) {
     const all = loadAll(context);
-    const problems = [];
-    for (const design of all.designs.filter(entry => entry.workspace !== undefined)) {
-        const changed = unsaved(context, design);
-        if (changed === null) context.print(`${design.folder}: its workspace is gone; only the saved versions are left`);
-        else if (changed.length > 0) problems.push(`${design.folder}: not saved: ${changed.join(', ')} (${design.chat})`);
+    const problems = unlisted(context, all);
+    for (const design of all.designs) {
+        const { folder, versions, workspace, chat } = design;
+        if (workspace === undefined) {
+            if (versions.length === 0) context.print(`${folder}: no version, and no "workspace" to save one from`);
+            continue;
+        }
+        try {
+            const changed = unsaved(context, design);
+            if (changed === null && versions.length === 0) {
+                problems.push(`${folder}: no version, and ${workspace.folder} does not exist in tmp/agent-workspace/ (${chat})`);
+            } else if (changed === null) {
+                context.print(`${folder}: its workspace is gone; only the saved versions are left`);
+            } else if (changed.length > 0) {
+                problems.push(`${folder}: not saved: ${changed.join(', ')} (${chat}); the next version is ${nextVersion(context, design)}`);
+            }
+        } catch (error) {
+            problems.push(`${folder}: ${error.message} (${chat})`);
+        }
     }
     const readme = path.join(context.root, 'README.md');
     if (!fs.existsSync(readme) || fs.readFileSync(readme, 'utf8') !== render(all)) {
@@ -362,7 +448,7 @@ function check(context) {
 }
 
 function create(context, name) {
-    if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) throw new Error('a design is named in lower case with hyphens, such as operator-macros');
+    if (!isName(name)) throw new Error('a design is named in lower case with hyphens, such as operator-macros');
     const folder = path.join(context.root, name);
     if (fs.existsSync(folder)) throw new Error(`${name} exists already`);
     fs.mkdirSync(folder);

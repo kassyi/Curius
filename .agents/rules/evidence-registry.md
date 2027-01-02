@@ -25,11 +25,12 @@ What counts as evidence and where it goes is in [tmp-policy.md](tmp-policy.md).
 `tmp/evidence/ir-designs/README.md` is the entry page of every design of the IR: its latest version and state, the chat
 that works on it, why it has its form, and what it depends on. Start there to find a design.
 
-- Write only `<name>/design.yaml` (and `index.yaml`, the words of the page). `README.md` is generated: never edit it. A
-  saved version `v<n>/` never changes; add probes and logs that come later to its `records/`.
+- Write only `<name>/design.yaml` (and `index.yaml`, the words of the page). `README.md` is generated: never edit it. The
+  chats share these files: changing them so is allowed in spite of [tmp-policy.md](tmp-policy.md) §2.
+- The files of a saved version `v<n>/` never change. Probes and logs that come later are added to its `records/`.
 - On the day the text of a design changes, and before the chat is handed over, save it:
-  `node scripts/agent/ir-designs.js save <name> --state <state>`. It gives the next version number. Use that number in
-  the text too, so that a design has one number only.
+  `node scripts/agent/ir-designs.js save <name> --state <state>`. Before that, write the number of the new version into
+  the text, so that a design has one number only: `check` shows it once the text has changed.
 - When a state changes, edit `state` and run `build`. When an option is rejected, add one `history` entry with the
   counterexample or the measurement that rejected it.
 - `check` lists the designs whose text is not saved. The manager runs it once a day and tells the chat of each.
