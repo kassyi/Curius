@@ -17,4 +17,11 @@ public sealed record KernelBatchProject(string ProjectPath, string OutputDll, st
             OutputDll: Path.Combine(
                 workDir, "bin", KernelBatchHostOs.Name, name, KernelBatchBuild.Configuration, "net10.0", name + ".dll"),
             AssetsFile: Path.Combine(workDir, "obj", KernelBatchHostOs.Name, name, "project.assets.json"));
+
+    /// <summary>
+    /// Whether the library of the native kernels stands next to <see cref="OutputDll"/>. Without a C++ compiler a build
+    /// can skip that library and still succeed. Its name ends in <c>.dll</c> on every system.
+    /// </summary>
+    public bool HasNativeKernels() =>
+        Directory.GetFiles(Path.GetDirectoryName(OutputDll) ?? string.Empty, "Kassyi.Curius.Kernels_*.dll").Length > 0;
 }

@@ -83,6 +83,20 @@ public sealed class KernelBatchRunnerTests : IDisposable
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
+    public void Run_BuildThatSkipsTheNativeKernels_StopsBeforeItRunsThem()
+    {
+        var runner = new FakeRunner(_workDir) { SkipsNativeKernels = true };
+
+        // mutant: a build that succeeds runs its kernels although only the managed path can
+        var error = Assert.Throws<KernelBatchAbortException>(() => runner.Run(Kernels(2, static _ => 0)));
+        Assert.Equal((1, 0), (runner.Builds, runner.Runs));
+        Assert.EndsWith("see build-logs/build-0001.log", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
     public void Run_NoNativeCompiler_StopsInsteadOfBlamingAKernel()
     {
         var runner = new FakeRunner(_workDir) { HasNativeCompiler = false };
@@ -168,6 +182,11 @@ public sealed class KernelBatchRunnerTests : IDisposable
 
         internal bool HasNativeCompiler { get; init; } = true;
 
+        /// <summary>Whether the build succeeds without the library of the native kernels.</summary>
+        internal bool SkipsNativeKernels { get; init; }
+
+        internal int Runs { get; private set; }
+
         internal string Error { get; set; } = "error: no file";
 
         protected override bool TryRefuse(FakeKernel kernel, out (int Index, string Code) result)
@@ -199,6 +218,10 @@ public sealed class KernelBatchRunnerTests : IDisposable
             var broken = _batch.Where(static k => k.Wave != 0).ToArray();
             if (broken.Length == 0)
             {
+                string directory = Path.GetDirectoryName(project.OutputDll) ?? workDir;
+                Directory.CreateDirectory(directory);
+                File.WriteAllText(
+                    Path.Combine(directory, SkipsNativeKernels ? "Fake.dll" : "Kassyi.Curius.Kernels_Fake_x64.dll"), "");
                 return new KernelProcessResult(0, false, "ok", string.Empty);
             }
 
@@ -208,9 +231,12 @@ public sealed class KernelBatchRunnerTests : IDisposable
             return new KernelProcessResult(1, false, string.Join('\n', lines), string.Empty);
         }
 
-        protected override KernelProcessResult RunProject(KernelBatchProject project, int first) =>
-            new(0, false, string.Join('\n', Enumerable.Range(first, _batch.Count - first).Select(static i =>
+        protected override KernelProcessResult RunProject(KernelBatchProject project, int first)
+        {
+            Runs++;
+            return new(0, false, string.Join('\n', Enumerable.Range(first, _batch.Count - first).Select(static i =>
                 string.Create(CultureInfo.InvariantCulture, $$"""{"index":{{i}}}"""))), string.Empty);
+        }
 
         protected override (int Index, string Code) ReadResult(FakeKernel kernel, JsonObject line) =>
             (kernel.Index, "ran");
