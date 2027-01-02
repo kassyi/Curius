@@ -15,6 +15,8 @@
 // Fails (exit 1) when a number does not exist, or when a closing keyword (Fixes / Closes / Resolves #n) names a pull
 // request or an issue that is already closed. In --hook mode the same failures deny the command; otherwise the table
 // is passed back to the agent as additional context, and the command goes on to the normal permission check.
+// A body or message file the hook cannot read does not deny (the same command may write it): the answer names the file
+// and says that it was not checked.
 // The hook also denies a `gh issue create` with the `bug` label that has no `found-by:` label (foundByProblem),
 // and a command that closes an issue or a pull request without a comment that says why (closeReasonProblem).
 // --closing fails when the merge would close an issue that the body does not name with a closing keyword (GitHub keeps
@@ -26,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const shellReader = require('./check-queued-command/shell-reader.js');
-const { firstCommandProblem, firstGhProblem, ghArguments } = require('./gh-commands.js');
+const { firstCommandProblem, firstGhProblem, ghArguments, withoutQuotedHeredocs } = require('./gh-commands.js');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 
@@ -416,9 +418,9 @@ function createArguments(list) {
 
 // The first problem `check` finds in a `gh issue create` of a command line, else null.
 function firstIssueCreateProblem(command, dialect, check, cwd) {
-    return firstCommandProblem(command, dialect, (list, dir) => {
+    return firstCommandProblem(command, dialect, (list, dir, reader) => {
         const parts = createArguments(list);
-        return parts === null ? null : check(parts, dir);
+        return parts === null ? null : check(parts, dir, reader);
     }, cwd);
 }
 
@@ -507,45 +509,63 @@ const diagnosticClaim = /\b(?:no|without(?: a| any)?)(?: Curius)? diagnostics?\b
 // A GSH#### ID is what a build from before the Curius rename (#2797) reports, so it counts as evidence too. (curius-rename: keep)
 const analyzerEvidence = /\b(?:CURI|GSH)\d{4}\b|\banalyzers? on\b/i; // curius-rename: keep
 function diagnosticClaimProblem(command, dialect, cwd) {
-    return firstIssueCreateProblem(command, dialect, ({ labels, title, body, bodyFile }, dir) => {
+    return firstIssueCreateProblem(command, dialect, ({ labels, title, body, bodyFile }, dir, reader) => {
         if (!labels.flatMap(l => l.split(',')).some(l => l.trim().toLowerCase() === 'bug')) return null;
-        const file = bodyFile === null || bodyFile === '-' ? '' : readBodyFile(path.resolve(dir, bodyFile));
-        const text = [title || '', body || '', file].join('\n');
+        const file = bodyFile === null || bodyFile === '-' ? null : readBodyFile(reader.resolvePath(dir, bodyFile));
+        const text = [title || '', body || '', file === null ? '' : file.text].join('\n');
+        const unread = file === null || file.problem === null
+            ? ''
+            : `\n${file.problem} If this command writes the file, write it in an earlier command.`;
         return !diagnosticClaim.test(text) || analyzerEvidence.test(text)
             ? null
             : 'The issue says a form gets no diagnostic or works on CUDA or the GPU, but shows no analyzer result. '
                 + 'Analyzers are off under tests/ (.editorconfig [tests/**]), so build the repro outside tests/ with '
                 + 'analyzers on, and quote the CURI diagnostics it reports, or write "Analyzers on: no diagnostic" '
-                + 'in the body. A GSH ID quoted from a build before the Curius rename counts too.'; // curius-rename: keep
+                + 'in the body. A GSH ID quoted from a build before the Curius rename counts too.' // curius-rename: keep
+                + unread;
     }, cwd);
 }
 
-// A body file's text, or '' when it cannot be read (the same command may write it; the reference check reports it).
+// A body file's text, and why it cannot be read, or null. It never denies by itself: the same command may write the file.
 function readBodyFile(full) {
     try {
-        return fs.readFileSync(full, 'utf8');
-    } catch {
-        return '';
+        return { text: fs.readFileSync(full, 'utf8'), problem: null };
+    } catch (error) {
+        return { text: '', problem: `${full} was not read (${error.code || error.message}).` };
     }
 }
 
-// Files a command reads its message or body from: --body-file <f>, -F <f>, --file <f>, -F<f> is not used by gh/git.
-function referencedFiles(command, cwd) {
-    const texts = [];
-    const pattern = /(?:--body-file|--file|-F)\s+("([^"]+)"|'([^']+)'|(\S+))/g;
-    for (const match of command.matchAll(pattern)) {
-        const file = match[2] || match[3] || match[4];
-        if (file === '-') continue;
-        const full = path.resolve(cwd, file);
-        try {
-            texts.push(fs.readFileSync(full, 'utf8'));
-        } catch (error) {
-            // The file may be written by the same command; the command text itself is still checked.
-            texts.push('');
-            console.error(`check-issue-refs: cannot read ${full}: ${error.message}`);
+// The files the gh issue / pr and git commands of a command line read a message or body from (--body-file, --file, -F),
+// each read from the directory its command runs in (after cd and git -C). "-" is standard input.
+function referencedFiles(command, dialect, cwd) {
+    const files = [];
+    firstCommandProblem(withoutQuotedHeredocs(command, dialect), dialect, (list, startDir, reader) => {
+        // gh and git are also found behind other words (xargs gh ..., { git ...)
+        const at = list.findIndex(w => ['gh', 'git'].includes(shellReader.programName(w.replace(/^[({]+/, ''))));
+        if (at < 0) return null;
+        const words = ['gh', ...list.slice(at + 1)];
+        const isGit = shellReader.programName(list[at].replace(/^[({]+/, '')) === 'git';
+        // gh api -F is a field, git grep -F a fixed string
+        const reads = isGit
+            ? words.some(w => ['commit', 'commit-tree', 'tag', 'merge'].includes(w))
+            : ['issue', 'pr'].includes(ghArguments(words)[0]);
+        if (!reads) return null;
+        let dir = startDir;
+        for (let i = 1; i < words.length; i++) {
+            const w = words[i];
+            const attached = /^(?:--(?:body-)?file=|-F=?)([\s\S]+)$/.exec(w);
+            if (isGit && w === '-C' && !words.slice(1, i).includes('commit')) {
+                dir = reader.resolvePath(dir, words[++i] || '');
+            } else if (attached !== null || (/^(?:--(?:body-)?file|-F)$/.test(w) && i + 1 < words.length)) {
+                const file = attached !== null ? attached[1] : words[++i];
+                if (file !== '-') files.push(readBodyFile(reader.resolvePath(dir, file)));
+            } else if (/^(?:--body|-b|--title|-t|--message|-m|--comment|-c)$/.test(w)) {
+                i++; // the text of a flag is no flag
+            }
         }
-    }
-    return texts;
+        return null;
+    }, cwd);
+    return files;
 }
 
 // The directory the command runs in. Claude Code passes `cwd`. Antigravity passes none: its run_command carries `Cwd`
@@ -588,24 +608,34 @@ function hookAnswer(input, env) {
     if (!publishingCommand.test(command)) return null;
     const foundBy = foundByProblem(command, dialect);
     const cwd = commandDirectory(input, antigravity, env.processCwd);
-    const text = [command, ...referencedFiles(command, cwd)].join('\n');
+    const files = referencedFiles(command, dialect, cwd);
+    const text = [command, ...files.map(file => file.text)].join('\n');
+    const unread = [...new Set(files.map(file => file.problem).filter(problem => problem !== null))];
     const repo = env.repo || defaultRepo(cwd);
     const { lines, problems } = check(text, repo, env.lookUp);
     if (foundBy !== null) problems.unshift(foundBy);
     const claim = diagnosticClaimProblem(command, dialect, cwd);
     if (claim !== null) problems.unshift(claim);
-    if (lines.length === 0 && problems.length === 0) return null;
+    if (lines.length === 0 && problems.length === 0 && unread.length === 0) return null;
     const table = lines.length > 0 ? `\nIssue / PR numbers in this command:\n${lines.join('\n')}` : '';
-    const reason = `${problems.join('\n')}${table}\nFix the problem and run the command again.`;
+    const unreadNote = unread.length > 0 ? `\n${unread.join('\n')}` : '';
+    const reason = `${problems.join('\n')}${unreadNote}${table}\nFix the problem and run the command again.`;
     if (problems.length > 0) return denial(reason, antigravity);
-    // An Antigravity "allow" would skip the permission prompt, so an allowed command gets no output.
+    // An Antigravity "allow" would skip the permission prompt, so an allowed command gets no output but standard error.
+    if (antigravity) unread.forEach(problem => console.error(`check-issue-refs: ${problem}`));
+    const notes = [
+        ...unread.map(problem => `${problem} Its numbers and claims were not checked. If this command does not write `
+            + 'it, check the path; otherwise check it afterwards with check-issue-refs.js --file.'),
+        ...(lines.length > 0
+            ? [`Issue / PR numbers in this command:\n${lines.join('\n')}\nCheck that each title is the one you meant.`]
+            : []),
+    ];
     return antigravity
         ? null
         : {
             hookSpecificOutput: {
                 hookEventName: 'PreToolUse',
-                additionalContext: `Issue / PR numbers in this command:\n${lines.join('\n')}\n`
-                    + 'Check that each title is the one you meant.',
+                additionalContext: notes.join('\n'),
             },
         };
 }
@@ -741,6 +771,52 @@ function selfTest() {
             assert.strictEqual(hook(`cd tmp && ${feature} --body-file claim-shown.md`), null);
             assert.ok(claimDenied(`cd tmp && ${feature} --body-file claim.md`));
             assert.ok(claimDenied(`bash -c 'cd tmp'; ${feature} --body-file claim.md; cd tmp`) === false);
+        });
+        // The spellings of the test folder that Git Bash turns into its Windows path: /c/x, /C/x and /tmp/x
+        const slashed = root.replace(/\\/g, '/');
+        const gitBashRoots = process.platform !== 'win32' ? [root] : [
+            slashed.replace(/^([A-Za-z]):/, (_, drive) => '/' + drive.toLowerCase()),
+            slashed.replace(/^([A-Za-z]):/, (_, drive) => '/' + drive.toUpperCase()),
+            '/tmp/' + path.basename(root),
+        ];
+        const context = (command, tool = 'Bash') =>
+            ((hook(command, tool) || {}).hookSpecificOutput || {}).additionalContext || '';
+        test('Git Bash paths: a body file is read after cd /c/x and as --body-file /c/x', () => {
+            for (const dir of gitBashRoots) {
+                const shown = feature + ' --title "No diagnostic for x"';
+                assert.strictEqual(hook('cd ' + dir + '; ' + shown + ' --body-file tmp/claim-shown.md'), null, dir);
+                assert.strictEqual(hook(shown + ' --body-file ' + dir + '/tmp/claim-shown.md'), null, dir);
+                assert.ok(claimDenied('cd ' + dir + ' && ' + feature + ' --body-file tmp/claim.md'), dir);
+                assert.ok(claimDenied(feature + ' --body-file ' + dir + '/tmp/claim.md'), dir);
+            }
+        });
+        test('Git Bash paths: PowerShell does not turn /c/x into C:/x, so the file is not read', () => {
+            if (process.platform !== 'win32') return;
+            const command = 'cd ' + gitBashRoots[0] + '; ' + feature + ' --body-file tmp/claim-shown.md';
+            assert.match(context(command, 'PowerShell'), /claim-shown\.md was not read/);
+        });
+        test('the numbers of a body file are read from the directory after cd and git -C', () => {
+            const commit = ['git', 'commit'].join(' ');
+            for (const command of ['cd tmp && ' + create + ' --title x --body-file body.md',
+                create + ' --title x --body-file=tmp/body.md', create + ' --title x -Ftmp/body.md',
+                'cd tmp && ' + commit + ' -F body.md', commit + '; git commit-tree x -F tmp/body.md',
+                'git switch x; ' + commit.replace(' ', ' -C tmp ') + ' -F body.md']) {
+                const output = (hook(command) || {}).hookSpecificOutput || {};
+                assert.match(output.permissionDecisionReason || '', /does not exist/, command);
+            }
+        });
+        test('a body file that cannot be read is named, and does not deny: the same command may write it', () => {
+            const command = "cat > tmp/new.md <<'EOF'\nSee #1\nEOF\n" + create + ' --title x --body-file tmp/new.md';
+            assert.match(context(command), /new\.md was not read[\s\S]*#1\tissue\tOPEN/);
+            assert.match(context(create + ' --title x --body-file tmp/new.md'), /new\.md was not read/);
+            assert.strictEqual(hook(create + ' --title x --body-file -'), null);
+            assert.strictEqual(hook('grep -F x y; git grep -F x; gh api -F a=b c; ' + create + ' --title x --body y'), null);
+            const quoted = "\"$(cat <<'EOF'\nRun `" + create + " --body-file no.md`\nEOF\n)\"";
+            assert.strictEqual(hook(create + ' --title x --body ' + quoted), null);
+        });
+        test('diagnostic claim: a denial says that the body file was not read', () => {
+            const answer = hook(feature + ' --title "No diagnostic for x" --body-file tmp/new.md');
+            assert.match(answer.hookSpecificOutput.permissionDecisionReason, /new\.md was not read[\s\S]*earlier command/);
         });
         test('diagnostic claim: a cd inside a bash ( ) group stays inside it', () => {
             assert.ok(claimDenied(`(cd tmp && pwd); ${feature} --body-file tmp/claim.md`));
