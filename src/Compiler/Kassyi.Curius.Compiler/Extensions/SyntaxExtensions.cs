@@ -52,6 +52,22 @@ internal static class SyntaxExtensions
     }
 
     /// <summary>
+    /// Whether <paramref name="assignment"/> names a member of the object that an object initializer or a with
+    /// expression makes (<c>new S { X = v }</c>). In any other initializer (<c>stackalloc int[] { x = v }</c>) it is an
+    /// assignment.
+    /// </summary>
+    public static bool IsMemberInitializer(this AssignmentExpressionSyntax assignment) =>
+        assignment.Parent is InitializerExpressionSyntax
+        {
+            RawKind: (int)SyntaxKind.ObjectInitializerExpression or (int)SyntaxKind.WithInitializerExpression
+        };
+
+    /// <summary>Whether <paramref name="name"/> is the member that a member initializer assigns.</summary>
+    public static bool IsInitializedMemberName(this IdentifierNameSyntax name) =>
+        name.Parent is AssignmentExpressionSyntax assignment && assignment.Left == name &&
+        assignment.IsMemberInitializer();
+
+    /// <summary>
     /// Strips outer parentheses and null-forgiving operators (<c>x!</c>) from <paramref name="expression"/>, the
     /// wrappers that change neither the value nor the type of what they enclose.
     /// </summary>

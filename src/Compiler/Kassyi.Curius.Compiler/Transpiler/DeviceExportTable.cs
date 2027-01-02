@@ -354,7 +354,10 @@ internal sealed class DeviceExportTable
             StaticSharedMemorySites: GetArray(named, AttributeNames.Traits.StaticSharedMemorySites),
             MembersWithoutManagedCopy: GetArray(named, AttributeNames.Traits.MembersWithoutManagedCopy),
             RunsMemberWithoutManagedCopy: GetBool(named, AttributeNames.Traits.RunsMemberWithoutManagedCopy),
-            WaitingMembers: GetArray(named, AttributeNames.Traits.WaitingMembers));
+            WaitingMembers: GetArray(named, AttributeNames.Traits.WaitingMembers),
+            EscapingReferences: named.ContainsKey(AttributeNames.Traits.EscapingReferences)
+                ? GetInt(named, AttributeNames.Traits.EscapingReferences)
+                : ReferenceHandOffs.AllReferences);
 
         var record = new DeviceExportRecord(
             kind,

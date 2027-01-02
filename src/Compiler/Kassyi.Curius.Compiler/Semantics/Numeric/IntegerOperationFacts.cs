@@ -144,10 +144,11 @@ internal static class IntegerOperationFacts
         (operation.OperatorKind switch
         {
             BinaryOperatorKind.Remainder =>
-                IntegerSemantics.GetCompoundOperatorType(operation) is
+                IntegerSemantics.GetCompoundOperatorType(operation.OperatorKind,
+                        operation.Target.Type?.UnwrapNullable(), operation.Value.Type?.UnwrapNullable()) is
                     SpecialType.System_Int32 or SpecialType.System_Int64,
             BinaryOperatorKind.LeftShift or BinaryOperatorKind.UnsignedRightShift =>
-                IsNarrowingShift(operation.OperatorKind, operation.Target.Type),
+                IsNarrowingShift(operation.OperatorKind, operation.Target.Type?.UnwrapNullable()),
             _ => false
         } && InCheckedContext(operation));
 
@@ -166,7 +167,7 @@ internal static class IntegerOperationFacts
 
     // int or long (nint, nuint and the unsigned types cannot divide the minimum of their type by -1)
     private static bool IsSignedWord(ITypeSymbol? type) =>
-        IntegerSemantics.Canonical(type?.SpecialType ?? SpecialType.None) is
+        IntegerSemantics.Canonical(type?.UnwrapNullable().SpecialType ?? SpecialType.None) is
             SpecialType.System_Int32 or SpecialType.System_Int64;
 
     /// <summary>

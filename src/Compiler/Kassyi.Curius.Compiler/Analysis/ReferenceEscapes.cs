@@ -39,6 +39,11 @@ internal sealed class ReferenceEscapes
     // meets itself adds nothing to its own answer
     private readonly Dictionary<ISymbol, Dictionary<string, Flow>> _flows = new(SymbolEqualityComparer.Default);
 
+    // [WHY] A walk that meets itself reads an answer that is not final: GivesAway walks again, with the answers so far,
+    // until none of them changes
+    private readonly HashSet<(ISymbol Variable, string Part)> _visited = [];
+    private bool _answersChanged;
+
     private ReferenceEscapes(Compilation compilation)
     {
         _compilation = compilation;
@@ -58,6 +63,29 @@ internal sealed class ReferenceEscapes
         return escapes;
     }
 
+    /// <summary>
+    /// Whether <paramref name="method"/> gives the reference to its <paramref name="variable"/>, or to the struct that it
+    /// runs on when there is none, to its caller or to something out of sight.
+    /// </summary>
+    public static bool GivesAway(IMethodSymbol method, IParameterSymbol? variable, Compilation compilation)
+    {
+        var escapes = new ReferenceEscapes(compilation);
+        while (true)
+        {
+            escapes._answersChanged = false;
+            escapes._visited.Clear();
+            if (escapes.FlowIn(method, variable, FieldPath.Root) == Flow.GivenBack || escapes._parts.Count > 0)
+            {
+                return true;
+            }
+
+            if (!escapes._answersChanged)
+            {
+                return false;
+            }
+        }
+    }
+
     // Of a parameter of the method, or of the struct that it runs on when there is none
     private Flow FlowIn(IMethodSymbol method, IParameterSymbol? parameter, FieldPath path)
     {
@@ -74,13 +102,16 @@ internal sealed class ReferenceEscapes
             _flows.Add(variable, flows);
         }
 
-        if (flows.TryGetValue(path.Key, out var known))
+        var known = flows.TryGetValue(path.Key, out var answer) ? answer : Flow.Ends;
+        if (!_visited.Add((variable, path.Key)))
         {
             return known;
         }
 
-        flows[path.Key] = Flow.Ends;
-        return flows[path.Key] = walk();
+        flows[path.Key] = known;
+        var found = walk();
+        _answersChanged |= found != known;
+        return flows[path.Key] = found;
     }
 
     private Flow Escape(FieldPath path)
@@ -91,9 +122,16 @@ internal sealed class ReferenceEscapes
 
     private Flow ScanBodies(IMethodSymbol definition, ISymbol variable, FieldPath path)
     {
+        if (ReferenceHandOffs.MayRunAnotherBody(definition))
+        {
+            return Escape(path);
+        }
+
         if (!DeviceFunctionBodies.TryGetOperations(definition, _compilation, out var roots))
         {
-            return HasNoWayOut(definition, variable) ? Flow.Ends : Escape(path);
+            return !DeviceFunctionBodies.NamesOtherParameters(definition) && HasNoWayOut(definition, variable)
+                ? Flow.Ends
+                : Escape(path);
         }
 
         var result = Flow.Ends;
@@ -123,6 +161,10 @@ internal sealed class ReferenceEscapes
     // Whether a function without a body in the compilation has nothing to put a reference to <taken> into
     private bool HasNoWayOut(IMethodSymbol method, ISymbol taken)
     {
+        if (ReferenceHandOffs.IsRecorded(method, taken as IParameterSymbol, _compilation) is { } recorded)
+        {
+            return !recorded;
+        }
         if (method.ContainingType is { Name: "Interlocked" or "Volatile", ContainingType: null } type &&
             type.ContainingNamespace.IsSystemThreading())
         {
@@ -204,18 +246,23 @@ internal sealed class ReferenceEscapes
                     IPropertyReferenceOperation property when property.Instance == use =>
                         refersElsewhere ? Flow.Ends : FlowOfAccessors(property.Property, path),
                     ISimpleAssignmentOperation { IsRef: true } rebinding when rebinding.Value == use =>
-                        FollowStore(use, path, root, method),
+                        FollowRebinding(rebinding, use, path, root, method),
                     IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol: var local } }
                         when local.IsRef || refersElsewhere =>
                         local.IsRef ? FollowStore(use, path, root, method) : Flow.Ends,
-                    IBinaryOperation { OperatorMethod: { } called } when !TakesValues(called) => Escape(path),
-                    IUnaryOperation { OperatorMethod: { } called } when !TakesValues(called) => Escape(path),
-                    IConversionOperation { OperatorMethod: { } called } when !TakesValues(called) => Escape(path),
+                    IImplicitIndexerReferenceOperation when refersElsewhere => Flow.Ends,
+                    IDeconstructionAssignmentOperation { Syntax: AssignmentExpressionSyntax syntax } deconstruction
+                        when deconstruction.Value == use && !refersElsewhere && _compilation
+                            .GetCachedSemanticModel(syntax.SyntaxTree)
+                            .GetDeconstructionInfo(syntax).Method is { } deconstruct =>
+                        FlowOfReceiver(deconstruct, path),
+                    // [WHY] The target of an assignment is written, which would hide that the operator also takes it
+                    _ when VariableUses.TakesOperandByReference(parent) => Escape(path),
                     _ => null
                 };
                 if (flow is { } known)
                 {
-                    if (known == Flow.Ends || parent is IReturnOperation or ISimpleAssignmentOperation
+                    if (known == Flow.Ends || parent is IReturnOperation or IAssignmentOperation
                             or IVariableInitializerOperation)
                     {
                         return known;
@@ -235,7 +282,8 @@ internal sealed class ReferenceEscapes
                     continue;
                 case VariableUse.Read or VariableUse.Changed:
                     return Flow.Ends;
-                case VariableUse.Stored:
+                // A ref readonly local is followed as a ref local is; any other holder is out of sight
+                case VariableUse.Stored or VariableUse.TakenReadOnly:
                     return FollowStore(use, path, root, method);
                 default:
                     return Escape(path);
@@ -252,6 +300,15 @@ internal sealed class ReferenceEscapes
         { ContainingSymbol: IMethodSymbol callee } => FlowIn(callee, parameter, path),
         _ => Escape(path)
     };
+
+    // r = ref v gives the reference to r, and is itself one: return ref (r = ref v)
+    private Flow FollowRebinding(ISimpleAssignmentOperation rebinding, IOperation use, FieldPath path, IOperation root,
+        IMethodSymbol method)
+    {
+        var stored = FollowStore(use, path, root, method);
+        var value = Follow(rebinding, path, root, method);
+        return stored == Flow.GivenBack ? stored : value;
+    }
 
     private Flow FollowStore(IOperation use, FieldPath path, IOperation root, IMethodSymbol method)
     {
@@ -320,8 +377,4 @@ internal sealed class ReferenceEscapes
 
         return property.GetMethod is { } getter ? FlowOfReceiver(getter, path) : Flow.Ends;
     }
-
-    private static bool TakesValues(IMethodSymbol method) => method.Parameters
-        .AsStackEnumerable()
-        .All(static parameter => parameter.RefKind == RefKind.None);
 }

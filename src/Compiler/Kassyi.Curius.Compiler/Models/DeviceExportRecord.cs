@@ -87,7 +87,8 @@ internal readonly record struct DeviceExportRecord(
         EquatableArray<string> StaticSharedMemorySites = default,
         EquatableArray<string> MembersWithoutManagedCopy = default,
         bool RunsMemberWithoutManagedCopy = false,
-        EquatableArray<string> WaitingMembers = default)
+        EquatableArray<string> WaitingMembers = default,
+        int EscapingReferences = ReferenceHandOffs.AllReferences)
     {
         /// <summary>
         /// The traits of a record that is not a transpiled function (a struct, or a function that failed): no frame, no
@@ -120,7 +121,7 @@ internal readonly record struct DeviceExportRecord(
     /// finds the records by those names. A change of <c>InternalNames.yml</c> or of a prelude changes
     /// <see cref="CurrentPreludeHash"/> by itself.
     /// </remarks>
-    public const int CurrentFormatVersion = 10;
+    public const int CurrentFormatVersion = 11;
 
     /// <summary>
     /// The hash that this Curius writes into its records and requires of the records it imports

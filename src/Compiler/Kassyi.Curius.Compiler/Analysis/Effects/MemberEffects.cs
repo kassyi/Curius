@@ -43,6 +43,17 @@ internal static class MemberEffects
     {
         walker.AddValue(access.Expression);
         walker.Reads.Memory = true;
+        if (walker.Model.GetSymbol(access) is not IPropertySymbol property || !IsUserAccessorProperty(property))
+        {
+            return;
+        }
+
+        // p->P calls a getter as (*p).P does; the struct that it may change is the memory that p points to
+        walker.AddUserCode(property.GetMethod);
+        if (MayMutateValueTypeReceiver(property, walker.Model.Compilation))
+        {
+            walker.Writes.Memory = true;
+        }
     }
 
     public static void AddInstanceProperty(
@@ -173,9 +184,13 @@ internal static class MemberEffects
     public static bool MayMutateValueTypeReceiver(IPropertySymbol property, Compilation compilation) =>
         !property.IsStatic &&
         property.ContainingType is { } type &&
+        (type is { IsExtension: true, ExtensionParameter.RefKind: RefKind.Ref } or { TypeKind: TypeKind.Interface } ||
+         MayMutateStruct(property, type)) &&
+        property.GetMethod is { IsReadOnly: false } getter &&
+        DeviceFunctionEffects.Classify(getter, compilation).Writes();
+
+    private static bool MayMutateStruct(IPropertySymbol property, INamedTypeSymbol type) =>
         EmittedUserTypes.IsEmittedUserType(type) &&
         !type.IsReadOnly &&
-        (StructAbiMembers.HasAccessorFunctions(property) || property.IsIndexer) &&
-        property.GetMethod is { IsReadOnly: false } getter &&
-        DeviceFunctionEffects.Classify(getter, compilation) != DeviceFunctionEffect.None;
+        (StructAbiMembers.HasAccessorFunctions(property) || property.IsIndexer);
 }

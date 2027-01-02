@@ -47,10 +47,12 @@ internal static class CreationEffects
         {
             switch (expression)
             {
-                case AssignmentExpressionSyntax { Right: InitializerExpressionSyntax nested }:
+                case AssignmentExpressionSyntax { Right: InitializerExpressionSyntax nested } outer:
+                    AddIndices(ref walker, outer.Left);
                     AddInitializer(ref walker, nested);
                     break;
                 case AssignmentExpressionSyntax assignment:
+                    AddIndices(ref walker, assignment.Left);
                     walker.AddValue(assignment.Right);
                     OperatorEffects.AddAccessorCalls(ref walker, assignment.Left, callsGetter: false);
                     break;
@@ -64,6 +66,15 @@ internal static class CreationEffects
 
                     break;
             }
+        }
+    }
+
+    // new T { [i] = v }
+    private static void AddIndices(ref EffectWalker walker, ExpressionSyntax target)
+    {
+        if (target is ImplicitElementAccessSyntax element)
+        {
+            walker.AddArgumentValues(element.ArgumentList.Arguments);
         }
     }
 }

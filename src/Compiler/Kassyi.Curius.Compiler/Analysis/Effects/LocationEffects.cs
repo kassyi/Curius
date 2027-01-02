@@ -11,6 +11,7 @@ internal static class LocationEffects
         ConditionalExpressionSyntax conditional
     )
     {
+        OperatorEffects.AddTruthTest(ref walker, conditional);
         walker.AddValue(conditional.Condition);
         var whenTrue = walker.AddLocation(conditional.WhenTrue);
         var whenFalse = walker.AddLocation(conditional.WhenFalse);
@@ -46,7 +47,9 @@ internal static class LocationEffects
             return new EffectRoot(null);
         }
 
-        if (model.GetTypeSymbol(access.Expression) is { IsValueType: true } &&
+        // Reading a ref field finds a location outside the struct
+        if (member is not IFieldSymbol { RefKind: not RefKind.None } &&
+            model.GetTypeSymbol(access.Expression) is { IsReferenceType: false } &&
             access.Expression is not ThisExpressionSyntax)
         {
             return walker.AddReceiver(access.Expression);
@@ -56,16 +59,13 @@ internal static class LocationEffects
         return new EffectRoot(null);
     }
 
-    // An element of a struct (an inline array) or of its fixed-size buffer is part of the struct; any other element is
-    // memory
+    // An element of a struct (an inline array, a fixed-size buffer) is part of the struct; any other element is memory
     public static EffectRoot AddElement(
         ref EffectWalker walker,
         ElementAccessExpressionSyntax element
     )
     {
-        if (walker.Model.GetTypeSymbol(element.Expression) is { IsValueType: true, IsRefLikeType: false }
-                and not IPointerTypeSymbol &&
-            element.Expression is not ThisExpressionSyntax)
+        if (AliasWalk.IsPartOfReceiver(element, walker.Model) && element.Expression is not ThisExpressionSyntax)
         {
             var receiver = walker.AddReceiver(element.Expression);
             walker.AddArgumentValues(element.ArgumentList.Arguments);
@@ -112,6 +112,12 @@ internal static class LocationEffects
                 return RootOfVariable(ref walker, local);
             case IParameterSymbol { RefKind: RefKind.None } parameter:
                 return RootOfVariable(ref walker, parameter);
+            case IParameterSymbol context when FindMacroContext(context, walker.Model.Compilation) is { } passed:
+                return passed;
+            // Naming a ref field of this reads which location it refers to
+            case IFieldSymbol { IsStatic: false, RefKind: not RefKind.None }:
+                walker.Reads.Memory = true;
+                return new EffectRoot(null);
             default:
                 if (RefBindings.IsReboundInExpression(symbol, walker.Model.Compilation))
                 {
@@ -120,6 +126,45 @@ internal static class LocationEffects
 
                 return new EffectRoot(null);
         }
+    }
+
+    /// <summary>
+    /// <c>Gpu.ForUnroll(ref x, ..., (ref int p, int i) =&gt; ...)</c>: the body is expanded in place, so <c>p</c> is
+    /// <c>x</c>, not some memory. The context of a macro inside another macro is found the same way.
+    /// <see langword="null"/> when <paramref name="parameter"/> is not such a context.
+    /// </summary>
+    public static EffectRoot? FindMacroContext(IParameterSymbol parameter, Compilation compilation)
+    {
+        if (parameter.ContainingSymbol is not IMethodSymbol { MethodKind: MethodKind.AnonymousFunction } ||
+            parameter.DeclaringSyntaxReferences is not [var reference, ..] ||
+            !compilation.ContainsSyntaxTree(reference.SyntaxTree) ||
+            reference.GetSyntax().FirstAncestorOrSelf<AnonymousFunctionExpressionSyntax>() is not
+                { Parent: ArgumentSyntax { Parent.Parent: InvocationExpressionSyntax macro } })
+        {
+            return null;
+        }
+
+        var model = compilation.GetCachedSemanticModel(reference.SyntaxTree);
+        if (model.GetSymbolInfo(macro).Symbol is not IMethodSymbol method || !GpuMacroClassifier.Classify(method).HasBody)
+        {
+            return null;
+        }
+
+        // [WHY] With several references the parameter may be any of them
+        EffectRoot? context = null;
+        foreach (var argument in macro.ArgumentList.Arguments)
+        {
+            if (!argument.RefKindKeyword.IsKind(SyntaxKind.None))
+            {
+                var root = new EffectWalker(model).AddLocation(argument.Expression);
+                context = context is { } other ? EffectRoot.Combine(other, root) : root;
+            }
+        }
+
+        // p = ref *q: from there on p is memory, before it the variable
+        return context is { } variable && RefBindings.IsRebound(parameter)
+            ? EffectRoot.Combine(variable, new EffectRoot(null))
+            : context;
     }
 
     // A local or by-value parameter, or memory when it has another name (AliasedVariables)

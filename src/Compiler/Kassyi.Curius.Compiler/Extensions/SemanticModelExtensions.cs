@@ -501,6 +501,46 @@ internal static class SemanticModelExtensions
     }
 
     /// <summary>
+    /// The nodes of the user's source whose place <paramref name="expression"/> took when lowering put a temporary or the
+    /// argument of a macro there. C# still applies the conversions of that place to the value. Empty for a node that kept
+    /// its place, and for an argument temporary, whose declaration already applied them.
+    /// </summary>
+    public static ImmutableArray<(SemanticModel Model, ExpressionSyntax Place)> GetReplacedPlaces(
+        this SemanticModel semanticModel, ExpressionSyntax expression)
+    {
+        if (IsInSameTree(semanticModel, expression) ||
+            expression.HasAnnotations(LoweringAnnotations.ArgumentTempAnnotationKind))
+        {
+            return ImmutableArray<(SemanticModel, ExpressionSyntax)>.Empty;
+        }
+
+        // The argument of a macro also keeps the span of where it was written, which is another place
+        var kind = expression.HasAnnotations(LoweringAnnotations.MacroParameterSpanAnnotationKind)
+            ? LoweringAnnotations.MacroParameterSpanAnnotationKind
+            : expression.HasAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind)
+                ? null
+                : LoweringAnnotations.SpilledTypeSpanAnnotationKind;
+        if (kind is null)
+        {
+            return ImmutableArray<(SemanticModel, ExpressionSyntax)>.Empty;
+        }
+
+        var places = ImmutableArray.CreateBuilder<(SemanticModel, ExpressionSyntax)>();
+        // Nested macros leave one annotation each
+        foreach (var annotation in expression.GetAnnotations(kind))
+        {
+            var single = SyntaxFactory.IdentifierName("_").WithAdditionalAnnotations(annotation);
+            if (TryFindAnnotatedNode(semanticModel, single, kind, out var model, out var node) &&
+                node is ExpressionSyntax place)
+            {
+                places.Add((model, place));
+            }
+        }
+
+        return places.ToImmutable();
+    }
+
+    /// <summary>
     /// Gets the operation for the specified expression, or null if unresolvable.
     /// </summary>
     public static IOperation? GetSafeOperation(this SemanticModel semanticModel, SyntaxNode node, CancellationToken cancellationToken = default)

@@ -16,7 +16,16 @@ internal struct VariableSet
     /// <summary>Every local: overlaps any set that names a local.</summary>
     public bool AllLocals;
 
-    public readonly bool IsEmpty => !Memory && !AllLocals && _variables is not { Count: > 0 };
+    /// <summary>
+    /// Only of a set of writes: nothing is written, but the expression keeps its place among the reads and writes of
+    /// memory, as if it wrote it (<see cref="DeviceFunctionEffect.Ordered"/>).
+    /// </summary>
+    public bool Ordered;
+
+    public readonly bool IsEmpty => !KeepsPlace && !AllLocals && _variables is not { Count: > 0 };
+
+    /// <summary>Whether the set overlaps any set that holds <see cref="Memory"/>.</summary>
+    public readonly bool KeepsPlace => Memory || Ordered;
 
     private readonly bool HasVariables => AllLocals || _variables is { Count: > 0 };
 
@@ -49,7 +58,12 @@ internal struct VariableSet
     /// <summary>The variables of this set and of <paramref name="other"/>, in a set of its own.</summary>
     public readonly VariableSet Union(in VariableSet other)
     {
-        var union = new VariableSet { Memory = Memory || other.Memory, AllLocals = AllLocals || other.AllLocals };
+        var union = new VariableSet
+        {
+            Memory = Memory || other.Memory,
+            AllLocals = AllLocals || other.AllLocals,
+            Ordered = Ordered || other.Ordered
+        };
         union.AddAll(_variables);
         union.AddAll(other._variables);
         return union;
@@ -71,7 +85,7 @@ internal struct VariableSet
     /// <summary>Whether a variable of this set may be the same as a variable of <paramref name="other"/>.</summary>
     public readonly bool Overlaps(in VariableSet other)
     {
-        if ((Memory && other.Memory) || (AllLocals && other.HasVariables) || (other.AllLocals && HasVariables))
+        if ((KeepsPlace && other.KeepsPlace) || (AllLocals && other.HasVariables) || (other.AllLocals && HasVariables))
         {
             return true;
         }
@@ -94,7 +108,7 @@ internal struct VariableSet
     /// <summary>Whether every variable of this set is a variable of <paramref name="other"/>.</summary>
     public readonly bool IsSubsetOf(in VariableSet other)
     {
-        if ((Memory && !other.Memory) || (AllLocals && !other.AllLocals))
+        if ((Memory && !other.Memory) || (Ordered && !other.KeepsPlace) || (AllLocals && !other.AllLocals))
         {
             return false;
         }
@@ -105,6 +119,20 @@ internal struct VariableSet
                    .AsStackEnumerable()
                    .All(other, static (variable, set) => set.Contains(variable));
     }
+
+    /// <summary>
+    /// Whether the set holds more than variables declared inside <paramref name="scope"/>, which each evaluation of the
+    /// scope has for itself. Of a set of writes: whether something outside the scope is written
+    /// (<see cref="Ordered"/> writes nothing).
+    /// </summary>
+    public readonly bool ReachesOutside(SyntaxNode scope) =>
+        Memory || AllLocals ||
+        (_variables != null &&
+         _variables
+             .AsStackEnumerable()
+             .Any(scope, static (variable, inside) =>
+                 variable is not ILocalSymbol { DeclaringSyntaxReferences: [var declaration] } ||
+                 declaration.SyntaxTree != inside.SyntaxTree || !inside.Span.Contains(declaration.Span)));
 
     /// <summary>The members of the set, for test messages: <c>{memory, all-locals, x, y}</c>.</summary>
     public override readonly string ToString()
@@ -121,6 +149,12 @@ internal struct VariableSet
         if (AllLocals)
         {
             writer.Append($"{separator}all-locals");
+            separator = ", ";
+        }
+
+        if (Ordered)
+        {
+            writer.Append($"{separator}ordered");
             separator = ", ";
         }
 

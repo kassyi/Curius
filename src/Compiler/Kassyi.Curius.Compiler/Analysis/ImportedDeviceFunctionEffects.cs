@@ -18,6 +18,8 @@ internal static class ImportedDeviceFunctionEffects
             {
                 "None" => DeviceFunctionEffect.None,
                 "RefParameters" => DeviceFunctionEffect.RefParameters,
+                "Ordered" => DeviceFunctionEffect.Ordered,
+                "OrderedRefParameters" => DeviceFunctionEffect.RefParameters | DeviceFunctionEffect.Ordered,
                 _ => DeviceFunctionEffect.Memory
             };
         }
@@ -44,7 +46,10 @@ internal static class ImportedDeviceFunctionEffects
 
     private static DeviceFunctionEffect ClassifyDeclaration(IMethodSymbol method)
     {
-        if (DeviceIntrinsicEffects.IsMemoryIntrinsic(method))
+        // What implements an interface or an abstract method may write more than its ref parameters
+        // A member that C# makes for a record calls the members that the user wrote
+        if (method.IsAbstract || DeviceIntrinsicEffects.IsMemoryIntrinsic(method) ||
+            method is { IsImplicitlyDeclared: true, MethodKind: MethodKind.Ordinary or MethodKind.UserDefinedOperator })
         {
             return DeviceFunctionEffect.Memory;
         }
@@ -53,9 +58,13 @@ internal static class ImportedDeviceFunctionEffects
             .AsStackEnumerable()
             .Any(static p => p.RefKind is RefKind.Ref or RefKind.Out))
         {
-            return DeviceFunctionEffect.RefParameters;
+            return DeviceIntrinsicEffects.WritesOnlyReferences(method)
+                ? DeviceFunctionEffect.RefParameters
+                : DeviceFunctionEffect.Memory;
         }
 
-        return DeviceIntrinsicEffects.IsPureIntrinsic(method) ? DeviceFunctionEffect.None : DeviceFunctionEffect.Memory;
+        return DeviceIntrinsicEffects.IsPureIntrinsic(method) || DeviceIntrinsicEffects.IsSystemRead(method)
+            ? DeviceFunctionEffect.None
+            : DeviceFunctionEffect.Memory;
     }
 }

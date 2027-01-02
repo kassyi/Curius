@@ -96,7 +96,7 @@ internal static class PropertyAccessorCallEmitter
         assignment.Parent switch
         {
             ExpressionStatementSyntax => true,
-            InitializerExpressionSyntax => true,
+            InitializerExpressionSyntax => assignment.IsMemberInitializer(),
             ForStatementSyntax forStatement => forStatement.Incrementors.Contains(assignment),
             _ => false
         };

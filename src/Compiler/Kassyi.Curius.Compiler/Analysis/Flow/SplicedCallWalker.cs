@@ -105,7 +105,7 @@ internal static class SplicedCallWalker
         {
             VariableDeclaratorSyntax { Parent.Parent: (UsingStatementSyntax or LocalDeclarationStatementSyntax) and var owner } =>
                 owner,
-            var expr when invocation.TargetMethod is { Name: nameof(IDisposable.Dispose), Parameters.Length: 0, ReturnsVoid: true } =>
+            var expr when invocation.TargetMethod is { Name: nameof(IDisposable.Dispose), ReturnsVoid: true } =>
                 GetEnclosingUsingStatement(expr),
             _ => null
         };

@@ -697,12 +697,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-([&]() {
-auto __curius_seq_0 = __curius_ctx->__curius_id_0_o;
-auto __curius_seq_1 = __curius_ctx->__curius_id_1_t;
-int __curius_seq_2 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__LambdaNaturalType(__curius_ctx->__curius_id_1_t);
-return __curius_array_at(__curius_seq_0, __curius_seq_1, 1198414055u) = __curius_seq_2;
-}());
+__curius_array_at(__curius_ctx->__curius_id_0_o, __curius_ctx->__curius_id_1_t, 1198414055u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp10To12SyntaxFeatureKernels__LambdaNaturalType(__curius_ctx->__curius_id_1_t);
 __curius_ctx->__curius_id_2_f=[&](int __curius_id_3_x) -> int {
 return __curius_sub_i32(__curius_mul_i32(__curius_id_3_x,2),1);
 }
@@ -723,11 +718,11 @@ case 1:
 __curius_switch_1_state_1:
 {
 __curius_array_at(__curius_ctx->__curius_id_0_o, __curius_add_i32(__curius_ctx->__curius_id_1_t,32), 479623573u)=([&]() {
-auto __curius_seq_3 = __curius_mul_i32(__curius_ctx->__curius_id_2_f(__curius_sub_i32(__curius_ctx->__curius_id_1_t,16)),1000);
-auto __curius_seq_4 = __curius_ctx->__curius_id_4_g(__curius_ctx->__curius_id_1_t,3);
-auto __curius_seq_5 = __curius_add_i32(__curius_seq_3,__curius_seq_4);
-auto __curius_seq_6 = __curius_ctx->__curius_id_7_h();
-return __curius_add_i32(__curius_seq_5,__curius_seq_6);
+auto __curius_seq_0 = __curius_mul_i32(__curius_ctx->__curius_id_2_f(__curius_sub_i32(__curius_ctx->__curius_id_1_t,16)),1000);
+auto __curius_seq_1 = __curius_ctx->__curius_id_4_g(__curius_ctx->__curius_id_1_t,3);
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_ctx->__curius_id_7_h();
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
 }());
 __curius_state=-1;
 return;

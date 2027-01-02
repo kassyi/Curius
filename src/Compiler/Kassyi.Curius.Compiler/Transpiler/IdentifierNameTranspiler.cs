@@ -166,8 +166,7 @@ internal static class IdentifierNameTranspiler
     // named Count is the field Item2
     private static string? TryGetMappedInitializerMember(IdentifierNameSyntax node, ISymbol? symbol,
         string resolvedName, ref TranspileContext context) =>
-        node.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
-        assignment.Left == node &&
+        node.IsInitializedMemberName() &&
         symbol is IFieldSymbol { IsStatic: false } or IPropertySymbol { IsStatic: false } &&
         symbol.ContainingType is { } type &&
         context.Emitter.Dialect.TryMapMemberAccess(type, resolvedName, out var mappedName, out var isCall) &&
@@ -226,6 +225,5 @@ internal static class IdentifierNameTranspiler
         symbol is IFieldSymbol { IsStatic: false, IsConst: false } or IPropertySymbol { IsStatic: false } &&
         symbol.ContainingType != null &&
         symbol.ContainingType.OriginalDefinition.IsEqualTo(selfType.OriginalDefinition) &&
-        !(node.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
-          assignment.Left == node);
+        !node.IsInitializedMemberName();
 }

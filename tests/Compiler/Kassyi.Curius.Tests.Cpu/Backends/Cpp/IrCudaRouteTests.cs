@@ -108,8 +108,9 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             .Select(static result => result.Method.Method)
             .OrderBy(static method => method, StringComparer.Ordinal)
             .ToArray();
-        Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Ext.Missing", "Ext.Stamp",
-                "IteratorConsumptionSadPathKernels.NoYield", "MemoryUniformityAliasKernels.ReturnFirstAtSecond",
+        Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Cases.G_SpanOfInlineArray", "Cases.G_SpanOfWritableSpan",
+                "Ext.Missing", "Ext.Stamp", "IteratorConsumptionSadPathKernels.NoYield",
+                "MemoryUniformityAliasKernels.ReturnFirstAtSecond",
                 "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
             stoppedBeforeTheBody);
         Assert.All(s_scan.Value.Methods.Where(static result => result.UsesIr),

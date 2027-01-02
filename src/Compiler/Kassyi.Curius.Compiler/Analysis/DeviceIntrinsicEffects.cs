@@ -14,6 +14,7 @@ internal static class DeviceIntrinsicEffects
         method.Name.StartsWith(TypeConstants.GpuMacros.InlinePtx, StringComparison.Ordinal) ||
         method.Name.StartsWith("Sync", StringComparison.Ordinal) ||
         method.Name.StartsWith("Fence", StringComparison.Ordinal) ||
+        SyncIntrinsicClassifier.Classify(method).Kind != SyncIntrinsicKind.None ||
         (method.ContainingType is { Name: TypeConstants.WarpType } warp && warp.ContainingNamespace.IsCoreNamespace());
 #pragma warning restore CDEV0003
 
@@ -69,9 +70,11 @@ internal static class DeviceIntrinsicEffects
             return false;
         }
 
+        // [WHY] A constructor of a struct of another assembly runs a body that is not seen here
         if (method.MethodKind == MethodKind.Constructor && type.IsValueType)
         {
-            return true;
+            return method.IsImplicitlyDeclared || IsInSystem(type) ||
+                   (type.ContainingNamespace.IsCoreNamespace() && type.DeclaringSyntaxReferences.IsEmpty);
         }
 
         if (method is { MethodKind: MethodKind.PropertyGet, AssociatedSymbol: IPropertySymbol property } &&
@@ -80,13 +83,114 @@ internal static class DeviceIntrinsicEffects
             return true;
         }
 
+        // Nullable<T>.GetHashCode, ValueType.Equals: they call the member that a user struct overrides
+        if (type.SpecialType is SpecialType.System_Object or SpecialType.System_ValueType or SpecialType.System_Enum or
+                SpecialType.System_Nullable_T &&
+            (method.IsOverride || method.IsVirtual))
+        {
+            return false;
+        }
+
         var ns = type.ContainingNamespace;
-        return (type.SpecialType != SpecialType.None && type.SpecialType != SpecialType.System_Array) ||
-               SpanWriteClassifier.IsPureViewMethod(method) ||
+        return SpanWriteClassifier.IsPureViewMethod(method) ||
                GpuMacroClassifier.Classify(method).Kind == GpuMacroKind.NotNull ||
-               (ns.IsSystemNamespace() && type.Name is TypeConstants.MathType or TypeConstants.MathFType) ||
-               (ns.IsSystemOrNumerics() && !ns.IsSystemNamespace()) ||
-               (ns.IsCoreNamespace() && type.Name == FastMathType);
+               (((type.SpecialType != SpecialType.None && type.SpecialType != SpecialType.System_Array) ||
+                 (ns.IsSystemNamespace() && type.Name is TypeConstants.MathType or TypeConstants.MathFType) ||
+                 (ns.IsSystemOrNumerics() && !ns.IsSystemNamespace()) ||
+                 (ns.IsCoreNamespace() && type.Name == FastMathType)) &&
+                HasPlainArguments(method));
+    }
+
+    /// <summary>
+    /// Whether <paramref name="method"/>, which has no body here, is the getter of a <c>System</c> struct
+    /// (<c>ArraySegment&lt;T&gt;.Count</c>), which reads the struct, or an operator or a conversion of <c>System</c>
+    /// (<c>span == span</c>, <c>T[]</c> to <c>Span&lt;T&gt;</c>), which compares or wraps its operands.
+    /// </summary>
+    internal static bool IsSystemRead(IMethodSymbol method) =>
+        IsInSystem(method.ContainingType) &&
+        (method.MethodKind is MethodKind.Conversion or MethodKind.UserDefinedOperator ||
+         (method.MethodKind == MethodKind.PropertyGet && IsPlainSystemType(method.ContainingType)));
+
+    /// <summary>Whether <paramref name="type"/> is declared in <c>System</c> or a namespace inside it.</summary>
+    internal static bool IsInSystem(ITypeSymbol? type)
+    {
+        var ns = type?.ContainingNamespace;
+        while (ns?.ContainingNamespace is { IsGlobalNamespace: false } outer)
+        {
+            ns = outer;
+        }
+
+        // A type that the user declares in a namespace of that name is not one of the library
+        return ns is { Name: TypeConstants.SystemNamespace } && type!.DeclaringSyntaxReferences.IsEmpty;
+    }
+
+    /// <summary>
+    /// Whether the properties of <paramref name="type"/>, a value of the library, only read or write the value or the
+    /// elements it views. Device code gets a <c>Memory&lt;T&gt;</c> only as an argument, where it is an array view: no
+    /// <c>MemoryManager</c> of the user runs for its <c>Span</c>.
+    /// </summary>
+    internal static bool IsPlainSystemType(ITypeSymbol? type) =>
+        IsInSystem(type) &&
+        (type is { SpecialType: SpecialType.System_String or SpecialType.System_Array } ||
+         type!.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T || IsSystemSequence(type) ||
+         type is INamedTypeSymbol { Name: "Memory" or "ReadOnlyMemory", IsValueType: true } ||
+         (type is INamedTypeSymbol { IsValueType: true } named &&
+          (named.IsTupleType || !named.IsGenericType || IsVectorNamespace(named.ContainingNamespace))));
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is a sequence of the library whose enumerator, <c>Length</c> and <c>Slice</c> run
+    /// no user code.
+    /// </summary>
+    internal static bool IsSystemSequence(ITypeSymbol? type) =>
+        type is { SpecialType: SpecialType.System_String } ||
+        (type is INamedTypeSymbol { Name: "Span" or "ReadOnlySpan" or "ArraySegment" or "ImmutableArray" or "List" } &&
+         IsInSystem(type));
+
+    private static bool IsVectorNamespace(INamespaceSymbol ns) =>
+        ns is { Name: "Numerics", ContainingNamespace.Name: TypeConstants.SystemNamespace } or
+            { Name: "Intrinsics", ContainingNamespace.Name: "Runtime" };
+
+    /// <summary>
+    /// Whether <paramref name="method"/>, which has <c>ref</c> / <c>out</c> parameters and no body, writes nothing but the
+    /// variables they name: not a neighbour of one (<c>Vector128.StoreUnsafe</c>, <c>Unsafe.InitBlock</c>), and nothing
+    /// through another argument (<c>int.TryFormat(span, out n)</c>).
+    /// </summary>
+    internal static bool WritesOnlyReferences(IMethodSymbol method) =>
+        HasPlainArguments(method) &&
+        (!IsInSystem(method.ContainingType) || method.ReturnsByRef || method.ReturnsByRefReadonly ||
+         !(IsVectorNamespace(method.ContainingNamespace) ||
+           method.ContainingType is { Name: "Unsafe" or "MemoryMarshal" or "NativeMemory" }));
+
+    // Vector3.CopyTo, Vector.Store, string.Join, Convert.ToInt32(object): a member that is given memory may write it, and
+    // one that is given an object, an interface, a delegate or a T may call back what the user wrote
+    private static bool HasPlainArguments(IMethodSymbol method)
+    {
+        if (method.ReturnsVoid && !method.Parameters.AsStackEnumerable().Any(static p => p.RefKind is RefKind.Ref or RefKind.Out))
+        {
+            return false;
+        }
+
+        foreach (var parameter in method.Parameters)
+        {
+            if (parameter.RefKind is RefKind.Ref or RefKind.Out)
+            {
+                continue;
+            }
+
+            var type = parameter.Type.UnwrapNullable() ?? parameter.Type;
+            var isPlain = type is INamedTypeSymbol { Name: "ReadOnlySpan", TypeArguments: [var item] }
+                ? item is { SpecialType: not SpecialType.None, IsValueType: true }
+                : type is { SpecialType: SpecialType.System_String } or { TypeKind: TypeKind.Enum } ||
+                  (type is INamedTypeSymbol { IsValueType: true } value && !type.IsSpanOrReadOnlySpan() &&
+                   (value.SpecialType != SpecialType.None || value.ContainingNamespace.IsCoreNamespace() ||
+                    IsPlainSystemType(value)));
+            if (!isPlain)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 #pragma warning restore CDEV0003
 

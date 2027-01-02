@@ -25,6 +25,9 @@ internal sealed class IrEffectWalker(Compilation compilation)
     /// <summary>What was collected.</summary>
     public ExpressionEffects ToEffects() => new(_reads, _writes);
 
+    /// <summary>Whether memory counts as read and written already, so that no call of user code adds to it.</summary>
+    public bool ReadsAndWritesMemory => _reads.Memory && _writes.Memory;
+
     /// <summary>Marks memory as read.</summary>
     public void ReadMemory() => _reads.Memory = true;
 
@@ -44,11 +47,20 @@ internal sealed class IrEffectWalker(Compilation compilation)
     public void AddUserCode(IMethodSymbol? first, IMethodSymbol? second = null)
     {
         ReadMemory();
-        if (DeviceFunctionEffects.WritesMemory(first, compilation) ||
-            DeviceFunctionEffects.WritesMemory(second, compilation))
+        foreach (var called in (ReadOnlySpan<IMethodSymbol?>)[first, second])
         {
-            WriteMemory();
+            if (called is not null)
+            {
+                AddMemoryEffect(DeviceFunctionEffects.Classify(called, compilation));
+            }
         }
+    }
+
+    /// <summary>Adds what a callee of <paramref name="effect"/> does to memory: it writes any, or keeps its place.</summary>
+    public void AddMemoryEffect(DeviceFunctionEffect effect)
+    {
+        _writes.Memory |= effect.WritesMemory();
+        _writes.Ordered |= effect.KeepsOrder() && !effect.WritesMemory();
     }
 
     /// <summary>Adds the effects of evaluating <paramref name="expression"/> for its value.</summary>
@@ -68,6 +80,12 @@ internal sealed class IrEffectWalker(Compilation compilation)
                 return;
             case IrFieldReference or IrElementReference:
                 ReadRoot(AddLocation(expression));
+                if (expression is IrFieldReference { Field.IsVolatile: true })
+                {
+                    ReadMemory();
+                    AddMemoryEffect(DeviceFunctionEffect.Ordered);
+                }
+
                 return;
             case IrPropertyReference property:
                 IrMemberEffects.AddPropertyValue(this, property);
@@ -205,9 +223,27 @@ internal sealed class IrEffectWalker(Compilation compilation)
         {
             AddUserCode(method);
         }
+        else if (conversion.IsImplicit && RunsUserCodeWithoutAMethod(conversion))
+        {
+            ReadMemory();
+            WriteMemory();
+        }
 
         AddValue(conversion.Operand);
     }
+
+    // A boxed struct, whose virtual methods the receiver of the box may call, and the elements of a tuple
+    // (DeviceFunctionOperationWrites.MayCallUserCode, which OperatorEffects.AddConversions asks as well). A cast is found
+    // by IrOperationWrites, as in the syntax walk
+    private static bool RunsUserCodeWithoutAMethod(IrConversion conversion) => conversion.Conversion switch
+    {
+        { Method: null, Kind: IrConversionKind.Boxing } =>
+            !DeviceFunctionOperationWrites.IsBuiltIn(conversion.Operand.Type.UnwrapNullable()),
+        { Method: null, Kind: IrConversionKind.Nullable or IrConversionKind.Other } =>
+            conversion.Operand is not IrTuple &&
+            DeviceFunctionOperationWrites.MayCallUserCode(conversion.Operand.Type, conversion.Type),
+        _ => false
+    };
 
     private void AddAssignment(IrAssignment assignment)
     {
@@ -219,6 +255,11 @@ internal sealed class IrEffectWalker(Compilation compilation)
             if (GetReboundVariable(assignment.Target) is { } binding)
             {
                 _writes.Add(binding);
+            }
+            else if (assignment.Target is IrFieldReference { Receiver: { Type.IsValueType: true } holder })
+            {
+                // The struct that holds a ref field changes, as well as what is reached through it
+                WriteRoot(AddLocation(holder));
             }
         }
         else
@@ -326,12 +367,20 @@ internal sealed class IrEffectWalker(Compilation compilation)
         _ => false
     };
 
-    // A variable that no other name reaches as itself (its symbol, or the temporary), anything else (this, a ref local,
-    // a ref / out / in parameter) as memory
-    private EffectRoot RootOf(IrVariable variable) =>
-        IsUnaliased(variable, compilation)
-            ? new EffectRoot((object?)variable.Symbol ?? variable)
+    // A variable that no other name reaches as itself (its symbol, or the temporary), the ref parameter of a macro lambda
+    // as the variable that the macro is given, anything else (this, a ref local, a ref / out / in parameter) as memory
+    private EffectRoot RootOf(IrVariable variable)
+    {
+        if (IsUnaliased(variable, compilation))
+        {
+            return new EffectRoot((object?)variable.Symbol ?? variable);
+        }
+
+        return variable is { RefKind: not RefKind.None, Symbol: IParameterSymbol parameter } &&
+               LocationEffects.FindMacroContext(parameter, compilation) is { } passed
+            ? passed
             : new EffectRoot(null);
+    }
 
     // The ref variable that expression names when an expression of the method binds it to another variable: its uses as
     // a location read the binding, and the ref assignment writes it (RefBindings)

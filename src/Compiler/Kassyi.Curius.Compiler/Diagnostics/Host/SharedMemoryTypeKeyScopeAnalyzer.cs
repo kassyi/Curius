@@ -443,8 +443,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         {
             MemberAccessExpressionSyntax access when access.Name == identifier => false,
             MemberBindingExpressionSyntax or NameColonSyntax or NameEqualsSyntax or QualifiedNameSyntax => false,
-            AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment
-                when assignment.Left == identifier => false,
+            AssignmentExpressionSyntax when identifier.IsInitializedMemberName() => false,
             _ => true
         };
 

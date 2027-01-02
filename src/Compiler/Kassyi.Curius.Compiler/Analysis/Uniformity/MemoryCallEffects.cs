@@ -77,8 +77,7 @@ internal static class MemoryCallEffects
             ? reader.GetCalleeSummary(callee, declaration, default)
             : default;
         var classified = DeviceFunctionEffects.Classify(method, compilation);
-        return new MemoryCallEffect(summary, classified == DeviceFunctionEffect.Memory,
-            classified != DeviceFunctionEffect.None);
+        return new MemoryCallEffect(summary, classified.WritesMemory(), classified.Writes());
     }
 
     /// <summary>Each of <paramref name="memories"/> written with <paramref name="written"/>.</summary>

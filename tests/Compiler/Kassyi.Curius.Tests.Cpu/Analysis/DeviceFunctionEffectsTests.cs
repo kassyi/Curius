@@ -1,4 +1,6 @@
 #nullable enable
+using System.Text;
+
 namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 /// <summary>
@@ -21,6 +23,7 @@ public class DeviceFunctionEffectsTests
     [InlineData("LambdaLocal")]
     [InlineData("InitializerOnly")]
     [InlineData("QuietUsing")]
+    [InlineData("CloseByExpression")]
     [InlineData("GetterRead")]
     [InlineData("ExtensionOnLocal")]
     [InlineData("CapturedParameter")]
@@ -35,12 +38,11 @@ public class DeviceFunctionEffectsTests
     [InlineData("BumpField")]
     [InlineData("ForwardsRef")]
     [InlineData("CarryIntrinsic")]
-    [InlineData("CloseByExpression")]
     [InlineData("ExtensionWrite")]
     public void Classify_WritesThroughRefParameters_IsRefParameters(string name) =>
         Assert.Equal(DeviceFunctionEffect.RefParameters, Classify("EffectCases.Effects", name));
 
-    // mutant: DeviceFunctionBodyWrites without RefBindings.IsRebound (WriteBoundElement is RefParameters)
+    // mutant: DeviceFunctionOperationWrites without RefBindings.IsRebound (WriteBoundElement is RefParameters)
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("WriteElement")]
@@ -154,6 +156,55 @@ public class DeviceFunctionEffectsTests
     public void ClassifyLocalFunction_MutuallyRecursiveSiblings_WritesMemory(string name) =>
         // mutant: the self-call rule widened to a callee that is being classified (any cycle)
         Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction(name));
+
+    // The effect of the last function reaches the first one through every depth: around the limit of nested walks of
+    // CallPath (32), and far past the depth where nested walks run out of stack (about 230)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(31)]
+    [InlineData(32)]
+    [InlineData(33)]
+    [InlineData(65)]
+    [InlineData(250)]
+    [InlineData(1000)]
+    public void Classify_LongCallChain_HasTheEffectOfTheLastFunction(int depth)
+    {
+        // mutant: CallPath.Walk caching its effect while a callee is put off (every chain past the limit is Memory)
+        Assert.Equal(DeviceFunctionEffect.None, ClassifyChain(depth, "int v = a; v = 1; return v;"));
+        Assert.Equal(DeviceFunctionEffect.RefParameters, ClassifyChain(depth, "a = 1; return a;"));
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyChain(depth, "data[0] = 1; return a;"));
+    }
+
+    // A cycle longer than the limit of nested walks is found as well: the path goes along with the callee that is put
+    // off
+    // mutant: CallPath.Classify returning None for an open function (every depth fails), or giving the callee that is
+    // put off an empty path (the classification never ends)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(31)]
+    [InlineData(33)]
+    [InlineData(250)]
+    public void Classify_LongCallCycle_IsMemory(int depth) =>
+        Assert.Equal(DeviceFunctionEffect.Memory,
+            ClassifyChain(depth, $"return a == 0 ? 0 : F{depth}(ref a, data);"));
+
+    private static DeviceFunctionEffect ClassifyChain(int depth, string lastBody)
+    {
+        var source = new StringBuilder("using Kassyi.Curius.Core;\npublic static class Chain\n{\n");
+        source.Append($"[GpuDeviceFunction] static int F0(ref int a, int[] data) {{ {lastBody} }}\n");
+        for (var i = 1; i <= depth; i++)
+        {
+            // Each function asks twice: without the cache the walk would take 2^depth steps
+            source.Append(
+                $"[GpuDeviceFunction] static int F{i}(ref int a, int[] data) => " +
+                $"F{i - 1}(ref a, data) + F{i - 1}(ref a, data);\n");
+        }
+
+        var compilation = RoslynTestUtility.CreateCompilation(source.Append('}').ToString());
+        var chain = compilation.GetTypeByMetadataName("Chain") ??
+                    throw new InvalidOperationException("Type 'Chain' not found.");
+        return DeviceFunctionEffects.Classify(chain.GetMembers($"F{depth}").OfType<IMethodSymbol>().Single(), compilation);
+    }
 
     [Fact]
     [Scenario(TestScenario.Boundary)]

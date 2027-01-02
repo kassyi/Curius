@@ -119,6 +119,25 @@ public class ParameterAcrossStatesDiagnosticsTests
             diagnostics.Ranges(Curi0039));
     }
 
+    // The functions marked "Reported" in the test case and not the other
+    // mutant: VariableUses.ClassifyRebinding answering Stored for an assignment inside an expression -> RebindingPassedByRef is lost
+    // mutant: ReferenceWrites.Follow without the case of a rebinding -> RebindingOnlyRead is reported
+    // mutant: that case answering Read -> RebindingWrittenLater is lost
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ParameterElement_ChangedThroughARebindingBeforeASplit_ReportsCuri0039OnlyWhereItIsWritten()
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
+            "Diagnostics/ParameterRebindingAcrossStates.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Generator, 49, 56, 49, 57),
+                (DiagnosticOrigin.Generator, 58, 57, 58, 58)
+            ],
+            diagnostics.Ranges(Curi0039));
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public async Task Parameter_ChangedBeforeASplitAndReadAfterIt_IsNotReportedOnTheCudaDialect()

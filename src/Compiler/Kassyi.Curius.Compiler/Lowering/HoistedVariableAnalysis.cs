@@ -247,7 +247,7 @@ internal static class HoistedVariableAnalysis
             QualifiedNameSyntax => true,
             NameColonSyntax => true,
             NameEqualsSyntax => true,
-            AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment => assignment.Left == node,
+            AssignmentExpressionSyntax => node.IsInitializedMemberName(),
             GotoStatementSyntax { RawKind: (int)SyntaxKind.GotoStatement } => true,
             _ => false
         };

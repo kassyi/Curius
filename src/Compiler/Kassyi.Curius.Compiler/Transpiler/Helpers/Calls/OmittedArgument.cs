@@ -56,6 +56,16 @@ internal readonly record struct OmittedArgument(OmittedArgumentKind Kind, object
             context.Emitter.Writer.Append(">(");
         }
 
+        AppendValue(parameter, ref context);
+        if (byAddress)
+        {
+            context.Emitter.Writer.Append(')');
+        }
+    }
+
+    /// <summary>Writes the value alone, without the temporary that an <c>in</c> parameter needs.</summary>
+    public void AppendValue(IParameterSymbol parameter, ref TranspileContext context)
+    {
         switch (Kind)
         {
             case OmittedArgumentKind.CallerInfo or OmittedArgumentKind.Constant
@@ -77,11 +87,6 @@ internal readonly record struct OmittedArgument(OmittedArgumentKind Kind, object
             case OmittedArgumentKind.DefaultOfType:
                 context.Emitter.Writer.Append("{}");
                 break;
-        }
-
-        if (byAddress)
-        {
-            context.Emitter.Writer.Append(')');
         }
     }
 }

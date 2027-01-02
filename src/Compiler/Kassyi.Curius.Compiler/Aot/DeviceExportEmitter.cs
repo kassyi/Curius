@@ -431,6 +431,8 @@ internal static class DeviceExportEmitter
     {
         DeviceFunctionEffect.None => "None",
         DeviceFunctionEffect.RefParameters => "RefParameters",
+        DeviceFunctionEffect.Ordered => "Ordered",
+        DeviceFunctionEffect.RefParameters | DeviceFunctionEffect.Ordered => "OrderedRefParameters",
         _ => "Memory"
     };
 
@@ -587,6 +589,9 @@ internal static class DeviceExportEmitter
             AppendBoolProperty(writer, AttributeNames.Traits.RunsMemberWithoutManagedCopy,
                 traits.RunsMemberWithoutManagedCopy);
             AppendArrayProperty(writer, AttributeNames.Traits.WaitingMembers, traits.WaitingMembers);
+            // [WHY] The default of the attribute is that every reference escapes, so any other answer is written
+            writer.AppendIf(traits.EscapingReferences != ReferenceHandOffs.AllReferences,
+                $", {AttributeNames.Traits.EscapingReferences} = {traits.EscapingReferences}");
         }
 
         writer.AppendLine("]");

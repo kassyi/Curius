@@ -373,7 +373,7 @@ internal static class ManagedTypeKeyedMembers
         // initializer is a member initializer, not an expression: the creation is wrapped
         return isAccess
             ? !PropertyAccessorCall.IsAssignmentTarget(use)
-            : use.Parent is not InitializerExpressionSyntax;
+            : use is not AssignmentExpressionSyntax assignment || !assignment.IsMemberInitializer();
     }
 
     private static bool IsIncrementOrDecrement(SyntaxKind kind) =>

@@ -131,6 +131,38 @@ public class IrEffectsTests
         Assert.Equal(writes, Normalize(effects.Writes.ToString()));
     }
 
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Of_CastOfATuple_RunsTheUserConversionOfItsElement()
+    {
+        // ((int, int))t of a (Cv, int) converts Cv by its operator, which no node of the tree names
+        const string Cases = "Analysis/ArgumentOrderCallCases.cs";
+        var method = IrTestCases.Build(Cases, "ArgumentOrderCases.Cases", "C_TupleCastIn");
+        var cast = IrNodeChildren.DescendantsAndSelf(method.Body)
+            .OfType<IrConversion>()
+            .Single(static node => node is { IsImplicit: false, Type: INamedTypeSymbol { IsTupleType: true } });
+
+        var effects = IrEffects.Of(cast, IrTestCases.Compile(Cases));
+
+        Assert.True(effects.Writes.Memory);
+        Assert.True(effects.MayThrow);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Of_OperandMovedIntoATemporary_LeavesItsCallOut()
+    {
+        // data[0] + Write(data) after a pass evaluated Write(data) into a temporary, which keeps the span of the call
+        var binary = (IrBinary)IrTestCases.Result(IrClassifierTests.Classify("ElementPlusWriteArray"));
+        var source = binary.Right.Source.AsSynthesized();
+        var temporary = IrVariable.CreateTemporary(binary.Right.Type, RefKind.None, "test", source);
+        var moved = binary.Update(binary.Left,
+            new IrVariableReference(temporary, false, binary.Right.Category, default, source));
+
+        Assert.True(IrEffects.Of(binary, Compilation).Writes.Memory);
+        Assert.True(IrEffects.Of(moved, Compilation).Writes.IsEmpty);
+    }
+
     // The members of a set in a fixed order
     private static string Normalize(string set) =>
         "{" + string.Join(", ", set.Trim('{', '}').Split(", ").OrderBy(static m => m, StringComparer.Ordinal)) + "}";

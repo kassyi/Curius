@@ -60,7 +60,7 @@ internal readonly record struct UnalignedReceiver(
             return false;
         }
 
-        var writesNothing = DeviceFunctionEffects.Classify(callee, model.Compilation) == DeviceFunctionEffect.None;
+        var writesNothing = !DeviceFunctionEffects.Classify(callee, model.Compilation).Writes();
         if (!isDefensiveCopy && !writesNothing &&
             !UnalignedReceiverIsolation.IsCallIsolated(receiver, path, callee, arguments, model))
         {
@@ -90,7 +90,7 @@ internal readonly record struct UnalignedReceiver(
 
         // [WHY] Not PropertyAccessorCall.IsConstGetter: a readonly getter writes no field of this, but it may write
         // through an array or pointer it holds, which may be the receiver's own memory
-        var writesNothing = DeviceFunctionEffects.Classify(getter, model.Compilation) == DeviceFunctionEffect.None;
+        var writesNothing = !DeviceFunctionEffects.Classify(getter, model.Compilation).Writes();
         if (!isDefensiveCopy && !writesNothing &&
             !UnalignedReceiverIsolation.IsAccessorIsolated(receiver, path, property, model))
         {

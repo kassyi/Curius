@@ -148,7 +148,7 @@ internal sealed class MacroLambdaSubstituter(
             QualifiedNameSyntax => true,
             NameColonSyntax => true,
             NameEqualsSyntax => true,
-            AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment => assignment.Left == node,
+            AssignmentExpressionSyntax => node.IsInitializedMemberName(),
             GotoStatementSyntax => true,
             BreakStatementSyntax or ContinueStatementSyntax => true,
             _ => false

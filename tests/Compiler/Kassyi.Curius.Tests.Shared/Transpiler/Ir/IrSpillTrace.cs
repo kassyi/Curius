@@ -305,9 +305,10 @@ internal static class IrSpillTrace
     /// <summary>
     /// The tokens of a list of statements put out by the syntax-based passes, in the order they run. The tokens of
     /// nested statements follow those of the statement that holds them; each token is attributed to its statement by
-    /// its span afterwards.
+    /// its span afterwards. With <paramref name="source"/>, the span of the statement they were written for, the argument
+    /// of a macro that took the place of a parameter in it stands for that parameter, as the plan names it.
     /// </summary>
-    public static List<Token> Of(IEnumerable<StatementSyntax> statements, SourceText text)
+    public static List<Token> Of(IEnumerable<StatementSyntax> statements, SourceText text, TextSpan? source = null)
     {
         var tokens = new List<Token>();
         var conditionPending = false;
@@ -326,7 +327,8 @@ internal static class IrSpillTrace
             {
                 if (name.StartsWith(CuriusInternalNames.Lowering.ArgumentTempPrefix, StringComparison.Ordinal))
                 {
-                    tokens.Add(Leaf("spill", OriginalSpan(initializer.UnwrapParentheses()), text));
+                    var spilled = initializer.UnwrapParentheses();
+                    tokens.Add(Leaf("spill", MacroParameterSpan(spilled, source) ?? OriginalSpan(spilled), text));
                 }
                 else
                 {
@@ -342,10 +344,10 @@ internal static class IrSpillTrace
             {
                 conditionPending = false;
                 tokens.AddRange(Splits(@if.Condition, text));
-                var branches = new List<List<Token>> { Of(StatementsOf(@if.Statement), text) };
+                var branches = new List<List<Token>> { Of(StatementsOf(@if.Statement), text, source) };
                 if (@if.Else is { } @else)
                 {
-                    branches.Add(Of(StatementsOf(@else.Statement), text));
+                    branches.Add(Of(StatementsOf(@else.Statement), text, source));
                 }
 
                 tokens.Add(Conditional(branches, default));
@@ -355,7 +357,7 @@ internal static class IrSpillTrace
             tokens.AddRange(Splits(statement, text));
             foreach (var nested in NestedStatements(statement))
             {
-                tokens.AddRange(Of(StatementsOf(nested), text));
+                tokens.AddRange(Of(StatementsOf(nested), text, source));
             }
         }
 
@@ -468,6 +470,22 @@ internal static class IrSpillTrace
     // written for
     private static TextSpan OriginalSpanOfNearest(SyntaxNode node) =>
         OriginalSpan(node.AncestorsAndSelf().First(HasOriginalSpan));
+
+    // The parameter of a macro in source whose place node took; a nested macro leaves one span for each macro
+    private static TextSpan? MacroParameterSpan(SyntaxNode node, TextSpan? source)
+    {
+        foreach (var annotation in node.GetAnnotations(LoweringAnnotations.MacroParameterSpanAnnotationKind))
+        {
+            if (LoweringAnnotations.TryParseOriginalSpanData(annotation.Data, out var start, out var length, out _,
+                    out _) &&
+                new TextSpan(start, length) is var span && source?.Contains(span) == true)
+            {
+                return span;
+            }
+        }
+
+        return null;
+    }
 
     private static TextSpan OriginalSpan(SyntaxNode node)
     {

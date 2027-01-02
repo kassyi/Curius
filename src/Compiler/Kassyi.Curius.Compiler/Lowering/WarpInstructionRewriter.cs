@@ -588,6 +588,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
             return SyntaxFactory.IdentifierName(tempName)
                 .WithSpilledTypeSpanFrom(expression, compilation)
+                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind))
                 .WithTriviaFrom(expression);
         }
     }

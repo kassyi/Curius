@@ -106,7 +106,7 @@ internal sealed class IrSpillApplication
     {
         var planned = IrSpillTrace.Print(outcome.Plans.SelectMany(plan =>
             IrSpillTrace.Of(WithoutStoredCompounds(plan.Steps, []), text)));
-        var written = IrSpillTrace.Print(IrSpillTrace.Of(OwnStatements(outcome.Printed), text));
+        var written = IrSpillTrace.Print(IrSpillTrace.Of(OwnStatements(outcome.Printed), text, outcome.Source));
         if (planned != written)
         {
             _failures.Add($"{where}: {IrSpillTrace.Squeeze(text.ToString(outcome.Source))}\n" +
@@ -181,8 +181,8 @@ internal sealed class IrSpillApplication
     }
 
     // The statements of each list, by the statement of the source they belong to: a run of statements ends with the
-    // one that carries an original span (the temporaries before it have none); the statements the IR wrote are
-    // left out
+    // one that carries an original span (the temporaries before it have none), or with the temporary that is all that is
+    // left of a call whose value the source drops (F(); becomes var t = F();); the statements the IR wrote are left out
     private static Dictionary<TextSpan, List<StatementSyntax>> Groups(BlockSyntax body, SyntaxNode root)
     {
         var groups = new Dictionary<TextSpan, List<StatementSyntax>>();
@@ -205,7 +205,7 @@ internal sealed class IrSpillApplication
                 }
 
                 run.Add(statement);
-                if (OriginalSpan(statement) is not { } span)
+                if ((OriginalSpan(statement) ?? DroppedCallSpan(statement, root)) is not { } span)
                 {
                     continue;
                 }
@@ -224,6 +224,18 @@ internal sealed class IrSpillApplication
 
         return groups;
     }
+
+    // The span of the call when the statement keeps the value of one that is a whole statement of the source
+    private static TextSpan? DroppedCallSpan(StatementSyntax statement, SyntaxNode root) =>
+        statement is LocalDeclarationStatementSyntax
+        {
+            Declaration.Variables: [{ Initializer.Value: InvocationExpressionSyntax call }]
+        } &&
+        OriginalSpan(call) is { } span &&
+        IrSplitStatements.StatementOf(root, span) is ExpressionStatementSyntax { Expression: var whole } &&
+        whole.Span == span
+            ? span
+            : null;
 
     private static TextSpan? OriginalSpan(SyntaxNode node)
     {

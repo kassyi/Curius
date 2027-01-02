@@ -146,7 +146,7 @@ internal sealed class StackArrayEscapeAnalysis
                     _declarations.Add(declarator);
                     break;
                 // A member of an object initializer is part of the value it initializes (StorageGatherer)
-                case AssignmentExpressionSyntax { Parent: not InitializerExpressionSyntax } assignment:
+                case AssignmentExpressionSyntax assignment when !assignment.IsMemberInitializer():
                     _assignments.Add(assignment);
                     break;
                 case ArgumentListSyntax arguments when arguments.Arguments

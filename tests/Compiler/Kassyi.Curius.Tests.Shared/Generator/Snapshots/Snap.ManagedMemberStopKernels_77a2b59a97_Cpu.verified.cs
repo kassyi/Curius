@@ -648,7 +648,7 @@ public const string ThroughCopyKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder
 {
 int __curius_mb_X;
-__device__ inline int __curius_mb_Boxed() {
+__device__ inline int __curius_mb_Boxed() const {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__MemberStopBox__Box(__curius_mb_X);
 }
 }
@@ -673,9 +673,9 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder(([&]() {
+__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder __curius_tmp{}; __curius_tmp.__curius_mb_X = 3; return __curius_tmp; }
-())).__curius_mb_Boxed();
+()).__curius_mb_Boxed();
 __curius_state=-1;
 return;
 }
@@ -1638,7 +1638,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 int __curius_using_return{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_2 = __curius_mb_Inner;
@@ -1924,7 +1924,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 int __curius_using_return{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_2 = __curius_mb_Inner;
@@ -2212,7 +2212,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 int __curius_using_return{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_6 = __curius_mb_Inner;
@@ -2546,7 +2546,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 int __curius_using_return{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource __curius_using_resource_8 = __curius_mb_Inner;
@@ -2618,7 +2618,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_b
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopResource_e __curius_mb_Inner;
 int __curius_mb_V;
-__device__ inline int __curius_mb_Value() const {
+__device__ inline int __curius_mb_Value() {
 {
 int __curius_using_return{};
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopGeneric_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopResource_e __curius_using_resource_12 = __curius_mb_Inner;

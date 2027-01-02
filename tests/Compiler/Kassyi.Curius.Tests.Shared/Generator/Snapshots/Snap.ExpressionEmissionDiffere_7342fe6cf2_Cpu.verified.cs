@@ -3794,12 +3794,7 @@ return __curius_add_i64(__curius_id_29_Inner(__curius_id_28_k),__curius_id_31_la
 return __curius_add_i64(__curius_mul_i64(__curius_id_29_Inner(__curius_id_28_k),1000000000ll),__curius_id_31_lambda(__curius_id_28_k));
 }
 ;
-([&]() {
-auto __curius_seq_0 = __curius_id_1_dst;
-auto __curius_seq_1 = __curius_add_i32(__curius_id_5_col,10);
-long long __curius_seq_2 = __curius_id_27_Outer(__curius_id_4_v&3);
-return __curius_array_at(__curius_seq_0, __curius_seq_1, 1533291728u) = __curius_seq_2;
-}());
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,10), 1533291728u)=__curius_id_27_Outer(__curius_id_4_v&3);
 auto __curius_lf_impl___curius_id_33_Factorial = [&](auto& __curius_lf_self___curius_id_33_Factorial, int __curius_id_34_k) -> long long
 {
 auto __curius_id_33_Factorial = [=](int __curius_id_34_k) -> long long
@@ -3840,12 +3835,7 @@ return __curius_mul_i32(__curius_id_40_j,2);
 return __curius_id_39_twice(__curius_id_38_k);
 }
 ;
-([&]() {
-auto __curius_seq_3 = __curius_id_1_dst;
-auto __curius_seq_4 = __curius_add_i32(__curius_id_5_col,13);
-long long __curius_seq_5 = __curius_id_37_Capturing(__curius_id_4_v);
-return __curius_array_at(__curius_seq_3, __curius_seq_4, 2125386960u) = __curius_seq_5;
-}());
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,13), 2125386960u)=__curius_id_37_Capturing(__curius_id_4_v);
 auto __curius_id_41_Pair = [&](int __curius_id_42_k) -> System_ValueTuple<long long, int> {
 if(__curius_id_42_k==0)
 {
@@ -3911,10 +3901,10 @@ return __curius_lf_impl___curius_id_46_Odd(__curius_lf_impl___curius_id_44_Even,
 }
 ;
 ([&]() {
-auto __curius_seq_6 = __curius_id_1_dst;
-auto __curius_seq_7 = __curius_add_i32(__curius_id_5_col,15);
-long long __curius_seq_8 = __curius_id_44_Even(__curius_id_4_v&7);
-return __curius_array_at(__curius_seq_6, __curius_seq_7, 357670384u) = __curius_seq_8;
+auto __curius_seq_0 = __curius_id_1_dst;
+auto __curius_seq_1 = __curius_add_i32(__curius_id_5_col,15);
+long long __curius_seq_2 = __curius_id_44_Even(__curius_id_4_v&7);
+return __curius_array_at(__curius_seq_0, __curius_seq_1, 357670384u) = __curius_seq_2;
 }());
 auto __curius_id_48_Conditional = [&](int __curius_id_49_k) -> unsigned char {
 if((__curius_id_49_k&1)==0)
@@ -3930,13 +3920,13 @@ return Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_arg
 }
 ;
 ([&]() {
-auto __curius_seq_9 = __curius_id_1_dst;
-auto __curius_seq_10 = __curius_add_i32(__curius_id_5_col,17);
-long long __curius_seq_11 = Kassyi::ZeroAlloc::Linq::StackLinq::Count(__curius_id_50_Seq(),[&](auto __curius_id_51_x) -> bool {
+auto __curius_seq_3 = __curius_id_1_dst;
+auto __curius_seq_4 = __curius_add_i32(__curius_id_5_col,17);
+long long __curius_seq_5 = Kassyi::ZeroAlloc::Linq::StackLinq::Count(__curius_id_50_Seq(),[&](auto __curius_id_51_x) -> bool {
 return __curius_id_51_x>__curius_id_4_v;
 }
 );
-return __curius_array_at(__curius_seq_9, __curius_seq_10, 1081606656u) = __curius_seq_11;
+return __curius_array_at(__curius_seq_3, __curius_seq_4, 1081606656u) = __curius_seq_5;
 }());
 __curius_state=-1;
 return;
@@ -4592,12 +4582,7 @@ return 1;
 return __curius_id_27_inner(__curius_id_26_k)*1000000000ll;
 }
 ;
-([&]() {
-auto __curius_seq_0 = __curius_id_1_dst;
-auto __curius_seq_1 = __curius_add_i32(__curius_id_5_col,10);
-long long __curius_seq_2 = __curius_id_25_outer(__curius_id_4_v&3);
-return __curius_array_at(__curius_seq_0, __curius_seq_1, 1138207640u) = __curius_seq_2;
-}());
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,10), 1138207640u)=__curius_id_25_outer(__curius_id_4_v&3);
 std::function<float(int)> __curius_id_29_single = [&](int __curius_id_30_k) -> float {
 if(__curius_id_30_k==0)
 {
@@ -4615,9 +4600,9 @@ return 4294967295U;
 }
 ;
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,11), 91184604u)=([&]() {
-auto __curius_seq_3 = __curius_to_i64(__curius_id_29_single(__curius_id_4_v&1)*4);
-auto __curius_seq_4 = __curius_id_31_unsigned(__curius_id_4_v&1);
-return __curius_add_i64(__curius_seq_3,__curius_seq_4);
+auto __curius_seq_0 = __curius_to_i64(__curius_id_29_single(__curius_id_4_v&1)*4);
+auto __curius_seq_1 = __curius_id_31_unsigned(__curius_id_4_v&1);
+return __curius_add_i64(__curius_seq_0,__curius_seq_1);
 }());
 std::function<unsigned char(int)> __curius_id_33_conditional = [&](int __curius_id_34_k) -> unsigned char {
 if((__curius_id_34_k&1)==0)
@@ -4633,13 +4618,13 @@ return Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_arg
 }
 ;
 ([&]() {
-auto __curius_seq_5 = __curius_id_1_dst;
-auto __curius_seq_6 = __curius_add_i32(__curius_id_5_col,13);
-long long __curius_seq_7 = Kassyi::ZeroAlloc::Linq::StackLinq::Count(__curius_id_35_sequence(),[&](auto __curius_id_36_x) -> bool {
+auto __curius_seq_2 = __curius_id_1_dst;
+auto __curius_seq_3 = __curius_add_i32(__curius_id_5_col,13);
+long long __curius_seq_4 = Kassyi::ZeroAlloc::Linq::StackLinq::Count(__curius_id_35_sequence(),[&](auto __curius_id_36_x) -> bool {
 return __curius_id_36_x>__curius_id_4_v;
 }
 );
-return __curius_array_at(__curius_seq_5, __curius_seq_6, 1516823840u) = __curius_seq_7;
+return __curius_array_at(__curius_seq_2, __curius_seq_3, 1516823840u) = __curius_seq_4;
 }());
 __curius_state=-1;
 return;

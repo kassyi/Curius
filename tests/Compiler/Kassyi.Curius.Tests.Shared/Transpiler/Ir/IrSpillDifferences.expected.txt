@@ -783,6 +783,18 @@
     ir:     spill(c.Clear()) split(Wait(100))
     syntax: split(Wait(100))
 #991 an earlier operand of an operation that does not split
+  ParameterRebindingAcrossStates.cu.cs ParameterRebindingAcrossStatesKernels.RebindingOnlyRead: return Add(Get(ref (z = ref c.Items[1].Key)), Wait(100)) + c.Items[1].Key;
+    ir:     spill(Get(ref (z = ref c.Items[1].Key))) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterRebindingAcrossStates.cu.cs ParameterRebindingAcrossStatesKernels.RebindingPassedByRef: return Add(Set(ref (z = ref c.Items[1].Key)), Wait(100)) + c.Items[1].Key;
+    ir:     spill(Set(ref (z = ref c.Items[1].Key))) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
+  ParameterRebindingAcrossStates.cu.cs ParameterRebindingAcrossStatesKernels.RebindingWrittenLater: return Add(Get(ref (z = ref c.Items[1].Key)) + Set(ref z), Wait(100)) + c.Items[1].Key;
+    ir:     spill(Get(ref (z = ref c.Items[1].Key)) + Set(ref z)) split(Wait(100))
+    syntax: split(Wait(100))
+#991 an earlier operand of an operation that does not split
   ParameterReplacedAfterBarrierDifferentialKernels.cu.cs ParameterReplacedAfterBarrierDifferentialKernels.OtherAutoProperty: => Add(c.Z = 7, Wait(100)) + c.X
     ir:     spill(c.Z = 7) split(Wait(100))
     syntax: split(Wait(100))

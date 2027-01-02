@@ -31,8 +31,9 @@ internal static class RefBindings
         IsRefVariable(variable) &&
         variable.DeclaringSyntaxReferences is [var reference, ..] &&
         compilation.ContainsSyntaxTree(reference.SyntaxTree) &&
-        AliasedVariables.GetOutermostMember(reference.GetSyntax()) is { } member &&
-        s_rebound.GetValue(member, m => Collect(m, compilation)).Contains(reference.Span);
+        // The receiver parameter of an extension block stands in no member: any member of the block may bind it
+        (AliasedVariables.GetOutermostMember(reference.GetSyntax()) is not { } member ||
+         s_rebound.GetValue(member, m => Collect(m, compilation)).Contains(reference.Span));
 
     /// <summary>
     /// Whether <paramref name="variable"/> is a ref local or by-reference parameter: a set of effects names one only for

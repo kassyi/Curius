@@ -273,15 +273,17 @@ public class IrCppRouteTests(ITestOutputHelper output)
         // session refuses: the generation stops before the body, in the syntax route as well. Ext.Missing (object) and
         // Ext.Stamp (DateTime) are extension block members of a case whose types are not device types on purpose, and
         // ArrayAsEnumerable and NoYield (IEnumerable<int>) belong to diagnostic cases that return a sequence on
-        // purpose; ReturnFirstAtSecond of an analyzer case returns a struct that holds arrays
+        // purpose; ReturnFirstAtSecond of an analyzer case returns a struct that holds arrays. G_SpanOfInlineArray
+        // and G_SpanOfWritableSpan return a span, and only the argument order decision of their callers is tested
         var stoppedBeforeTheBody = s_scan.Value.DeviceFunctions
             .Where(static result => result.UsesIr &&
                                     result.Comparison?.Legacy.Source.StartsWith(SessionFailure,
                                         StringComparison.Ordinal) == true)
             .Select(static result => result.Method.ToString())
             .ToArray();
-        Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Ext.Missing", "Ext.Stamp",
-                "IteratorConsumptionSadPathKernels.NoYield", "MemoryUniformityAliasKernels.ReturnFirstAtSecond",
+        Assert.Equal(["CSharp1And2Forms.ArrayAsEnumerable", "Cases.G_SpanOfInlineArray", "Cases.G_SpanOfWritableSpan",
+                "Ext.Missing", "Ext.Stamp", "IteratorConsumptionSadPathKernels.NoYield",
+                "MemoryUniformityAliasKernels.ReturnFirstAtSecond",
                 "SiteOracleKernels.Pick", "SiteOracleKernels.PickH"],
             s_scan.Value.DeviceFunctions
                 .Where(result => stoppedBeforeTheBody.Contains(result.Method.ToString()))

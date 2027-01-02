@@ -12,16 +12,23 @@ internal static class IrMemberEffects
     /// <summary>
     /// The location of a field: a static field is memory; a field of a struct variable belongs to the variable; a field
     /// of <see langword="this"/> or of a reference is memory, found without reading memory; a field of a struct
-    /// temporary is part of the temporary.
+    /// temporary is part of the temporary. A <see langword="ref"/> field refers to memory outside the struct, and naming
+    /// it reads which.
     /// </summary>
     public static EffectRoot? AddFieldLocation(IrEffectWalker walker, IrFieldReference field)
     {
+        var refersElsewhere = field.Field is { IsStatic: false, RefKind: not RefKind.None };
         if (field.Field.IsStatic || field.Receiver is not { } receiver || IsThis(receiver))
         {
+            if (refersElsewhere)
+            {
+                walker.ReadMemory();
+            }
+
             return new EffectRoot(null);
         }
 
-        if (!receiver.Type.IsValueType)
+        if (refersElsewhere || !receiver.Type.IsValueType)
         {
             walker.AddValue(receiver);
             return new EffectRoot(null);
@@ -89,9 +96,10 @@ internal static class IrMemberEffects
             walker.AddUserCode(
                 mutatesReceiver || MemberEffects.IsUserAccessorProperty(property) ? property.GetMethod : null);
         }
-        else if (MemberEffects.IsUserAccessorProperty(property))
+        else if (mutatesReceiver || MemberEffects.IsUserAccessorProperty(property))
         {
-            // The getter of a computed property of a struct may read anything, and writes what DeviceFunctionEffects says
+            // The getter of a computed property of a struct, or of a property of an interface, may read anything, and
+            // writes what DeviceFunctionEffects says
             walker.AddUserCode(property.GetMethod);
         }
     }
@@ -106,9 +114,13 @@ internal static class IrMemberEffects
         EffectRoot? receiver = null;
         if (call.Receiver is { } instance)
         {
-            if (method.ContainingType.IsValueType)
+            // C# boxes the receiver of a member that a value type inherits (an enum and HasFlag)
+            var variable = instance is IrConversion { IsImplicit: true, Conversion.Kind: IrConversionKind.Boxing } boxed
+                ? boxed.Operand
+                : instance;
+            if (CallEffects.TakesReceiverVariable(method, variable.Type))
             {
-                receiver = walker.AddLocation(instance);
+                receiver = walker.AddLocation(variable);
                 walker.ReadRoot(receiver);
             }
             else
@@ -209,7 +221,8 @@ internal static class IrMemberEffects
             walker.ReadMemory();
         }
 
-        if (effect == DeviceFunctionEffect.None)
+        walker.AddMemoryEffect(effect);
+        if (!effect.Writes())
         {
             return;
         }
@@ -220,10 +233,6 @@ internal static class IrMemberEffects
         }
 
         walker.WriteRoot(receiver);
-        if (effect == DeviceFunctionEffect.Memory)
-        {
-            walker.WriteMemory();
-        }
     }
 
     private static void AddArgumentValues(IrEffectWalker walker, ImmutableArray<IrArgument> arguments)
@@ -235,10 +244,11 @@ internal static class IrMemberEffects
     }
 
     // Whether a property is a location inside its struct receiver: a variable receiver that is not this, and for an
-    // indexer not a span or a pointer
+    // indexer one that returns by value, as its setter may write its struct (AliasWalk.IsPartOfReceiver)
     private static bool OwnsLocation(IrPropertyReference property, IrExpression receiver) =>
         !property.Property.IsStatic && !IsThis(receiver) && receiver.Type.IsValueType &&
-        (!property.Property.IsIndexer || receiver.Type is { IsRefLikeType: false } and not IPointerTypeSymbol);
+        (!property.Property.IsIndexer ||
+         (property.Property.RefKind == RefKind.None && !receiver.Type.IsSharedMemoryType()));
 
     /// <summary>Whether <paramref name="expression"/> names storage rather than computing a temporary
     /// value.</summary>

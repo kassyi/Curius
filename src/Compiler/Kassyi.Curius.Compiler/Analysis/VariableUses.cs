@@ -10,8 +10,15 @@ internal enum VariableUse
     /// </summary>
     Unlisted,
 
-    /// <summary>The parent reads the value (or a copy of it), or a reference that C# does not let anyone write through.</summary>
+    /// <summary>The parent reads the value, or a copy of it. No reference to the variable is left.</summary>
     Read,
+
+    /// <summary>
+    /// The parent gives a reference to the variable, through which C# lets nobody write, to a local, a callee, a member or
+    /// a <c>ReadOnlySpan&lt;T&gt;</c>. The variable is not written, but the reference may go on: whoever asks where it goes
+    /// must not take this for <see cref="Read"/>.
+    /// </summary>
+    TakenReadOnly,
 
     /// <summary>The parent writes the variable.</summary>
     Changed,
@@ -111,7 +118,9 @@ internal static class VariableUses
     {
         IVariableInitializerOperation { Parent: IVariableDeclaratorOperation declarator } => declarator.Symbol,
         ISimpleAssignmentOperation { Target: ILocalReferenceOperation target } => target.Local,
-        IForEachLoopOperation { LoopControlVariable: IVariableDeclaratorOperation variable } => variable.Symbol,
+        // The loop variable of any other collection comes from its GetEnumerator, which gets the reference
+        IForEachLoopOperation { LoopControlVariable: IVariableDeclaratorOperation variable }
+            when IsInlineArray(use.Type) || SpanWriteClassifier.IsWritableSpan(use.Type) => variable.Symbol,
         _ => null
     };
 
@@ -145,7 +154,8 @@ internal static class VariableUses
         }
     }
 
-    // *(p = q) = 1: the local keeps the reference, and the value of the assignment is a second one that nobody follows
+    // *(p = q) = 1 and (r = ref v) = 1: the local keeps the reference, and the value of the assignment is a second one
+    // that nobody follows
     private static VariableUse ClassifyStore(IOperation assignment) =>
         IsStatement(assignment) ? VariableUse.Stored : VariableUse.Taken;
 
@@ -172,7 +182,9 @@ internal static class VariableUses
             property.Property.RefKind == RefKind.None ? VariableUse.Read : VariableUse.PassedOn,
         IImplicitIndexerReferenceOperation indexer when indexer.Instance == use => VariableUse.PassedOn,
         IForEachLoopOperation loop when loop.Collection == use => ClassifyLoop(loop),
-        IConversionOperation => SpanWriteClassifier.IsWritableSpan(parent.Type) ? VariableUse.PassedOn : VariableUse.Read,
+        IConversionOperation => SpanWriteClassifier.IsWritableSpan(parent.Type)
+            ? VariableUse.PassedOn
+            : VariableUse.TakenReadOnly,
         IConditionalOperation => VariableUse.Sliced,
         IInvocationOperation call when call.Instance == use => SpanWriteClassifier.ClassifyMethod(call.TargetMethod) switch
         {
@@ -201,17 +213,15 @@ internal static class VariableUses
             case IFieldReferenceOperation field:
                 return ClassifyField(use, field);
             case IInlineArrayAccessOperation access:
-                return access.Instance == use && !IsReadOnlySpan(access.Type) ? VariableUse.PassedOn : VariableUse.Read;
+                return access.Instance != use ? VariableUse.Read :
+                    IsReadOnlySpan(access.Type) ? VariableUse.TakenReadOnly : VariableUse.PassedOn;
             // Roslyn wraps the collection of a foreach in a conversion to its own type, which copies nothing
             case IConversionOperation { IsImplicit: true, Parent: IForEachLoopOperation } collection
                 when collection.Conversion.IsIdentity:
                 // A span that the variable holds refers to other memory, which the loop walks
                 return SpanWriteClassifier.IsWritableSpan(use.Type) ? VariableUse.Read : VariableUse.PassedOn;
             case IConversionOperation conversion:
-                return conversion.OperatorMethod is null && IsInlineArray(use.Type) &&
-                       SpanWriteClassifier.IsWritableSpan(conversion.Type)
-                    ? VariableUse.PassedOn
-                    : VariableUse.Read;
+                return ClassifyConversion(use, conversion);
 
             // --- A member runs on the variable ---
             case IInvocationOperation invocation when invocation.Instance == use:
@@ -243,13 +253,20 @@ internal static class VariableUses
             case IForEachLoopOperation loop when loop.Collection == use && IsInlineArray(use.Type):
                 return ClassifyLoop(loop);
             case IForEachLoopOperation or ISpreadOperation:
-                // GetEnumerator of a struct that is not readonly may change it
-                return IsInlineArray(use.Type) || CannotChangeItself(use.Type) ? VariableUse.Read : VariableUse.Unlisted;
+                // GetEnumerator runs on the struct, and may change one that is not readonly
+                return IsInlineArray(use.Type) || HoldsNoPart(use.Type) ? VariableUse.Read :
+                    CannotChangeItself(use.Type) ? VariableUse.TakenReadOnly : VariableUse.Unlisted;
             case IIsPatternOperation or ISwitchOperation or ISwitchExpressionOperation:
                 return ClassifyMatched(use, parent, accessorChanges);
             case IConditionalAccessOperation:
                 // A?.M() of a Nullable<T> runs on a copy of its value; of a type parameter on the variable
                 return use.Type is ITypeParameterSymbol { IsReferenceType: false } ? VariableUse.Unlisted : VariableUse.Read;
+
+            // --- A reference that nobody can write through ---
+            case IBinaryOperation or IUnaryOperation when TakesOperandByReference(parent):
+                return VariableUse.TakenReadOnly;
+            case IFieldInitializerOperation field:
+                return ClassifyFieldInitializer(field);
 
             // --- The value is read ---
             case IBinaryOperation or IUnaryOperation or ITupleBinaryOperation or ICoalesceOperation or IIsTypeOperation
@@ -260,7 +277,8 @@ internal static class VariableUses
             case ILoopOperation or IExpressionStatementOperation or IUsingOperation or ILockOperation or IThrowOperation
                 or ICaseClauseOperation or ISwitchExpressionArmOperation or ICatchClauseOperation:
             // return ref of a member that returns by reference passes the reference to the caller of the member, where
-            // ClassifyPropertyReceiver follows it
+            // ClassifyPropertyReceiver follows it. The operation does not tell a return ref: whoever asks where the
+            // reference goes looks at the member first (ReferenceEscapes)
             case IReturnOperation:
                 return VariableUse.Read;
             case { Kind: OperationKind.None }:
@@ -294,14 +312,30 @@ internal static class VariableUses
         use.Type is not ({ IsReferenceType: true } or IPointerTypeSymbol) && !ReadOnlyReceivers.IsReadOnlyVariable(use);
 
     private static VariableUse ClassifyMethodReceiver(IOperation use, IMethodSymbol method) =>
-        RunsOnTheVariable(use) && MayWriteReceiver(use.Type, method) ? VariableUse.Taken : VariableUse.Read;
+        RunsOnTheVariable(use) && MayWriteReceiver(use.Type, method)
+            ? VariableUse.Taken
+            : ClassifyReadReceiver(use, method);
+
+    // Of a member that does not write its receiver: a readonly one runs on the variable, any other one on a copy
+    private static VariableUse ClassifyReadReceiver(IOperation use, IMethodSymbol? member)
+    {
+        if (member is null || use.Type is { IsReferenceType: true } or IPointerTypeSymbol)
+        {
+            return VariableUse.Read;
+        }
+
+        var runsOnVariable = member.ContainingType is { IsExtension: true } extension
+            ? extension.ExtensionParameter?.RefKind is not RefKind.None
+            : member is { IsStatic: false, IsReadOnly: true };
+        return runsOnVariable ? VariableUse.TakenReadOnly : VariableUse.Read;
+    }
 
     private static VariableUse ClassifyPropertyReceiver(IOperation use, IOperation reference, IPropertySymbol property,
         Func<IMethodSymbol, bool> accessorChanges)
     {
         if (!RunsOnTheVariable(use))
         {
-            return VariableUse.Read;
+            return ClassifyReadReceiver(use, property.GetMethod);
         }
 
         var (reads, writes) = OperationCalls.GetAccessorUsage(reference, property);
@@ -312,7 +346,7 @@ internal static class VariableUses
 
         if (!reads || property.GetMethod is not { } getter || !MayWriteReceiver(use.Type, getter))
         {
-            return VariableUse.Read;
+            return ClassifyReadReceiver(use, reads ? property.GetMethod : property.SetMethod);
         }
 
         // The body of an accessor that the type argument or an extension block supplies is not looked up
@@ -321,8 +355,8 @@ internal static class VariableUses
             return VariableUse.Taken;
         }
 
-        // ref int R => ref A: the use of the property is a use of the variable
-        return property.RefKind == RefKind.Ref ? VariableUse.PassedOn : VariableUse.Read;
+        // ref int R => ref A: the use of the property is a use of the variable. Any other getter only runs on it
+        return property.RefKind == RefKind.Ref ? VariableUse.PassedOn : VariableUse.TakenReadOnly;
     }
 
     // v[^1] and v[1..] read Length, then call the indexer with an int, or Slice
@@ -331,7 +365,9 @@ internal static class VariableUses
     {
         if (!RunsOnTheVariable(use))
         {
-            return VariableUse.Read;
+            return use.Type is { IsReferenceType: true } or IPointerTypeSymbol
+                ? VariableUse.Read
+                : VariableUse.TakenReadOnly;
         }
 
         if (indexer.LengthSymbol is IPropertySymbol { GetMethod: { } length } && MayWriteReceiver(use.Type, length) &&
@@ -380,63 +416,149 @@ internal static class VariableUses
         {
             TargetMethod.RefKind: RefKind.Ref
         } => VariableUse.Taken,
-        _ => VariableUse.Read
+        RefKind.None => VariableUse.Read,
+        _ => VariableUse.TakenReadOnly
     };
+
+    // (Span<int>)a of an inline array is a span of its elements; an operator may take its operand by reference
+    private static VariableUse ClassifyConversion(IOperation use, IConversionOperation conversion)
+    {
+        if (conversion.OperatorMethod is null && IsInlineArray(use.Type))
+        {
+            return SpanWriteClassifier.IsWritableSpan(conversion.Type) ? VariableUse.PassedOn :
+                IsReadOnlySpan(conversion.Type) ? VariableUse.TakenReadOnly : VariableUse.Read;
+        }
+
+        return TakesOperandByReference(conversion) ? VariableUse.TakenReadOnly : VariableUse.Read;
+    }
+
+    /// <summary>Whether <paramref name="operation"/> calls an operator that takes an operand by reference.</summary>
+    public static bool TakesOperandByReference(IOperation operation)
+    {
+        var method = operation switch
+        {
+            IConversionOperation conversion => conversion.OperatorMethod,
+            IBinaryOperation binary => binary.OperatorMethod,
+            IUnaryOperation unary => unary.OperatorMethod,
+            ICompoundAssignmentOperation compound => compound.OperatorMethod,
+            IIncrementOrDecrementOperation increment => increment.OperatorMethod,
+            _ => null
+        };
+        return method is not null && method.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter.RefKind != RefKind.None);
+    }
+
+    // ref int F = ref a, where a is a parameter of the primary constructor
+    private static VariableUse ClassifyFieldInitializer(IFieldInitializerOperation initializer)
+    {
+        var result = VariableUse.Read;
+        foreach (var field in initializer.InitializedFields)
+        {
+            if (field.RefKind == RefKind.Ref)
+            {
+                return VariableUse.Taken;
+            }
+
+            if (field.RefKind != RefKind.None)
+            {
+                result = VariableUse.TakenReadOnly;
+            }
+        }
+
+        return result;
+    }
 
     private static VariableUse ClassifyInitializer(IVariableInitializerOperation initializer) => initializer.Parent switch
     {
         IVariableDeclaratorOperation { Symbol.RefKind: RefKind.Ref } => VariableUse.Stored,
         IVariableDeclaratorOperation { Symbol.IsFixed: true } => VariableUse.Taken,
+        IVariableDeclaratorOperation { Symbol.IsRef: true } => VariableUse.TakenReadOnly,
         _ => VariableUse.Read
     };
 
     // z = ref v: z refers to another variable from here on, and v is held by z
     private static VariableUse ClassifyRebinding(IOperation use, ISimpleAssignmentOperation rebinding)
     {
-        if (rebinding.Value != use || GetRefKind(rebinding.Target) == RefKind.RefReadOnly)
+        if (rebinding.Value != use)
         {
             return VariableUse.Read;
         }
 
-        return rebinding.Target is ILocalReferenceOperation ? VariableUse.Stored : VariableUse.Taken;
+        if (GetRefKind(rebinding.Target) == RefKind.RefReadOnly)
+        {
+            return VariableUse.TakenReadOnly;
+        }
+
+        return rebinding.Target is ILocalReferenceOperation ? ClassifyStore(rebinding) : VariableUse.Taken;
     }
 
     // var (a, b) = v calls Deconstruct of the struct, which may change it
-    private static VariableUse ClassifyAssignedValue(IOperation use, IAssignmentOperation assignment) =>
-        assignment is IDeconstructionAssignmentOperation && use.Type is not { IsTupleType: true } &&
-        !CannotChangeItself(use.Type)
-            ? VariableUse.Unlisted
-            : VariableUse.Read;
+    private static VariableUse ClassifyAssignedValue(IOperation use, IAssignmentOperation assignment)
+    {
+        if (assignment is not IDeconstructionAssignmentOperation)
+        {
+            return TakesOperandByReference(assignment) ? VariableUse.TakenReadOnly : VariableUse.Read;
+        }
 
-    // foreach (ref int e in a): the loop variable refers to the elements
-    private static VariableUse ClassifyLoop(IForEachLoopOperation loop) =>
-        loop.LoopControlVariable is IVariableDeclaratorOperation { Symbol.RefKind: RefKind.Ref }
-            ? VariableUse.Stored
-            : VariableUse.Read;
+        return use.Type is { IsTupleType: true } || HoldsNoPart(use.Type) ? VariableUse.Read :
+            CannotChangeItself(use.Type) ? VariableUse.TakenReadOnly : VariableUse.Unlisted;
+    }
+
+    // foreach (ref int e in a): the loop variable refers to the elements. foreach (var (x, y) in a) calls Deconstruct of
+    // each element
+    private static VariableUse ClassifyLoop(IForEachLoopOperation loop) => loop.LoopControlVariable switch
+    {
+        IVariableDeclaratorOperation { Symbol.RefKind: RefKind.Ref } => VariableUse.Stored,
+        IVariableDeclaratorOperation { Symbol.RefKind: RefKind.None } => VariableUse.Read,
+        _ => VariableUse.TakenReadOnly
+    };
 
     // A pattern reads properties of the value it matches (v is { Next: 1 }), on the variable or on a copy of it, which C#
     // leaves to the compiler
     private static VariableUse ClassifyMatched(IOperation use, IOperation match, Func<IMethodSymbol, bool> accessorChanges)
     {
-        if (CannotChangeItself(use.Type))
+        if (HoldsNoPart(use.Type))
         {
             return VariableUse.Read;
         }
 
+        var result = VariableUse.Read;
         foreach (var operation in match.Descendants())
         {
-            if (operation is IPropertyReferenceOperation
+            switch (operation)
+            {
+                case IPropertyReferenceOperation
                 {
                     Instance: IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.PatternInput },
-                    Property.GetMethod: { IsReadOnly: false } getter
-                } && accessorChanges(getter) ||
-                operation is IRecursivePatternOperation { DeconstructSymbol: IMethodSymbol { IsReadOnly: false } })
-            {
-                return VariableUse.Unlisted;
+                    Property: { GetMethod: { } getter } property
+                }:
+                    if (!CannotChangeItself(use.Type) && !getter.IsReadOnly && accessorChanges(getter))
+                    {
+                        return VariableUse.Unlisted;
+                    }
+
+                    if (!StructAbiMembers.IsAutoProperty(property))
+                    {
+                        result = VariableUse.TakenReadOnly;
+                    }
+
+                    break;
+                case IRecursivePatternOperation { DeconstructSymbol: IMethodSymbol deconstruct }:
+                    if (!CannotChangeItself(use.Type) && !deconstruct.IsReadOnly)
+                    {
+                        return VariableUse.Unlisted;
+                    }
+
+                    result = VariableUse.TakenReadOnly;
+                    break;
+                case IListPatternOperation:
+                    result = VariableUse.TakenReadOnly;
+                    break;
             }
         }
 
-        return VariableUse.Read;
+        return result;
     }
 
     // Roslyn has no operation for these unsafe forms: *p, p[i] and p->F read the pointer or the index, stackalloc its size
@@ -458,6 +580,18 @@ internal static class VariableUses
     private static bool CannotChangeItself(ITypeSymbol? type) =>
         type is { IsReferenceType: true } or { IsReadOnly: true } or { TypeKind: TypeKind.Enum or TypeKind.Pointer } or
             { SpecialType: not SpecialType.None };
+
+    // An object, a pointer and a span refer to something else than the variable that holds them, and a number has no
+    // members that could keep a reference to it
+    private static bool HoldsNoPart(ITypeSymbol? type) =>
+        type is { IsReferenceType: true } or { TypeKind: TypeKind.Enum or TypeKind.Pointer } or
+            { SpecialType: not SpecialType.None } || type?.IsSpanOrReadOnlySpan() == true;
+
+    /// <summary>
+    /// Whether <paramref name="use"/> leaves the value of the variable alone, also when it gives a reference away that
+    /// nobody can write through.
+    /// </summary>
+    public static bool OnlyReads(this VariableUse use) => use is VariableUse.Read or VariableUse.TakenReadOnly;
 
     public static bool IsInlineArray(ITypeSymbol? type) => type?.HasAttribute(KnownAttributes.InlineArray) == true;
 

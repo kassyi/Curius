@@ -252,8 +252,8 @@ internal static class DeconstructionPlanner
         // C# names every target location (an array element with its null and bounds check, ldelema) before it evaluates
         // the values, unlike a simple assignment, which checks its element when it stores
         ExpressionSyntax expression => new DeconstructionTarget(expression,
-            ExpressionEffects.OfLocation(expression, model),
-            ExpressionEffects.RootOf(expression, model), MemberEffects.IsRefPropertyAccess(expression, model)),
+            ExpressionEffects.OfLocation(expression, model, isStored: true),
+            ExpressionEffects.OfStore(expression, model), MemberEffects.IsRefPropertyAccess(expression, model)),
         _ => default
     };
 

@@ -237,7 +237,7 @@ public static class Effects
         Gpu.AddWithCarry(a, b, ref carry);
     }
 
-    // using (<expression>) disposes the variable the expression names: here the caller's, through ref
+    // using (<expression>) disposes a copy of the value (C# spec §13.14), so the variable of the caller keeps its value
     [GpuDeviceFunction]
     public static void CloseByExpression(ref QuietScope scope)
     {
