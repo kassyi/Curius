@@ -35,6 +35,12 @@ internal static class UsingTranspiler
     /// <summary>The CURI0003 text for a <c>using</c> whose <c>Dispose</c> has no body in the compilation.</summary>
     public const string DisposeWithoutBody = "using of a struct whose Dispose has no body in this compilation";
 
+    /// <summary>
+    /// The CURI0003 text for a <c>using</c> that <see cref="UsingDisposeLookup.HasUnsupportedPattern"/> names.
+    /// </summary>
+    public const string DisposeWithParameters =
+        "using of a ref struct whose Dispose takes a 'params' or a caller-info parameter";
+
     /// <summary>The CURI0003 text for <c>await using</c>.</summary>
     public const string AwaitUsing = "await using";
 
@@ -225,7 +231,10 @@ internal static class UsingTranspiler
         if (type is not INamedTypeSymbol named || !GlobalCppNames.IsEncodedUserType(named, context.Emitter.Dialect) ||
             UsingDisposeLookup.Find(named, compilation) is not { } dispose)
         {
-            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, ResourceNotStruct);
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
+                type is INamedTypeSymbol resource && UsingDisposeLookup.HasUnsupportedPattern(resource, compilation)
+                    ? DisposeWithParameters
+                    : ResourceNotStruct);
             return false;
         }
 
@@ -319,7 +328,7 @@ internal static class UsingTranspiler
 
             if (perStruct == null)
             {
-                WriteDisposeDefinition(type, declaration, block, expression, ref context);
+                WriteDisposeDefinition(type, dispose, declaration, block, expression, ref context);
                 continue;
             }
 
@@ -335,7 +344,7 @@ internal static class UsingTranspiler
             context.Reporter = reporter.Intercept(failure.Mark, forward: !isolate);
             try
             {
-                WriteDisposeDefinition(type, declaration, block, expression, ref context);
+                WriteDisposeDefinition(type, dispose, declaration, block, expression, ref context);
             }
             catch (Exception exception) when (isolate && exception is not OperationCanceledException)
             {
@@ -362,8 +371,10 @@ internal static class UsingTranspiler
     // #define __CURIUS_DISPOSE_<type>__
     // __device__ inline void <type>::__curius_dispose() { <body> }
     // #endif
-    private static void WriteDisposeDefinition(INamedTypeSymbol type, MethodDeclarationSyntax declaration,
-        BlockSyntax? block, ExpressionSyntax? expression, ref TranspileContext context)
+    // A Dispose with parameters declares them in front of the body: { int k = 3; { <body> } }
+    private static void WriteDisposeDefinition(INamedTypeSymbol type, IMethodSymbol dispose,
+        MethodDeclarationSyntax declaration, BlockSyntax? block, ExpressionSyntax? expression,
+        ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
         writer.Append("#ifndef __CURIUS_DISPOSE_").AppendFullyQualifiedCppName(type).AppendLine("__");
@@ -380,18 +391,17 @@ internal static class UsingTranspiler
         context.Emitter.CallableDepth++;
         try
         {
-            if (block != null)
-            {
-                context.Visitor.VisitStatementOrBlock(block);
-            }
-            else if (expression != null)
+            if (dispose.Parameters.Length > 0)
             {
                 using (context.Emitter.Writer.Scope())
                 {
-                    StatementPrelude.Emit(expression, ref context);
-                    context.Visitor.Visit(expression);
-                    context.Emitter.Writer.AppendLine(";");
+                    WriteDefaultParameters(dispose, declaration, ref context);
+                    WriteDisposeBody(block, expression, ref context);
                 }
+            }
+            else
+            {
+                WriteDisposeBody(block, expression, ref context);
             }
         }
         finally
@@ -402,5 +412,54 @@ internal static class UsingTranspiler
         }
 
         context.Emitter.Writer.AppendLine("#endif").AppendLine();
+    }
+
+    private static void WriteDisposeBody(BlockSyntax? block, ExpressionSyntax? expression, ref TranspileContext context)
+    {
+        if (block != null)
+        {
+            context.Visitor.VisitStatementOrBlock(block);
+        }
+        else if (expression != null)
+        {
+            using (context.Emitter.Writer.Scope())
+            {
+                StatementPrelude.Emit(expression, ref context);
+                context.Visitor.Visit(expression);
+                context.Emitter.Writer.AppendLine(";");
+            }
+        }
+    }
+
+    // <type> <name> = <default value>;
+    // An in parameter is a pointer:
+    // <type> __curius_in_<name> = <default value>; const <type>* <name> = &__curius_in_<name>;
+    private static void WriteDefaultParameters(IMethodSymbol dispose, MethodDeclarationSyntax declaration,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        foreach (var syntax in declaration.ParameterList.Parameters)
+        {
+            var parameter = dispose.Parameters[declaration.ParameterList.Parameters.IndexOf(syntax)];
+            var argument = OmittedArgument.Plan(parameter, call: null, context.Query.SemanticModel, isMethodCall: true);
+            if (parameter.RefKind == RefKind.None)
+            {
+                MethodSignatureTranspiler.WriteParameter(syntax, isDevice: true, ref context);
+                writer.Append(" = ");
+                argument.AppendValue(parameter, ref context);
+                writer.AppendLine(";");
+                continue;
+            }
+
+            var name = CppNameResolver.Resolve(parameter, parameter.Name, context.Emitter.Dialect);
+            context.Emitter.Dialect.AppendType(ref context, parameter.Type);
+            writer.Append(' ').Append(CuriusInternalNames.StateMachine.CopiedParameterPrefix).AppendCppName(name);
+            writer.Append(" = ");
+            argument.AppendValue(parameter, ref context);
+            writer.AppendLine(";");
+            MethodSignatureTranspiler.WriteParameter(syntax, isDevice: true, ref context);
+            writer.Append(" = &").Append(CuriusInternalNames.StateMachine.CopiedParameterPrefix).AppendCppName(name);
+            writer.AppendLine(";");
+        }
     }
 }

@@ -175,9 +175,10 @@ public class DeviceFunctionEffectsTests
         Assert.Equal(DeviceFunctionEffect.Memory, ClassifyChain(depth, "data[0] = 1; return a;"));
     }
 
-    // A cycle longer than the limit of nested walks is found as well: the path goes along with the callee that is put off
-    // mutant: CallPath.Classify returning None for an open function (every depth fails), or giving the callee that is put off
-    // an empty path (the classification never ends)
+    // A cycle longer than the limit of nested walks is found as well: the path goes along with the callee that is put
+    // off
+    // mutant: CallPath.Classify returning None for an open function (every depth fails), or giving the callee that is
+    // put off an empty path (the classification never ends)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(31)]
@@ -195,7 +196,8 @@ public class DeviceFunctionEffectsTests
         {
             // Each function asks twice: without the cache the walk would take 2^depth steps
             source.Append(
-                $"[GpuDeviceFunction] static int F{i}(ref int a, int[] data) => F{i - 1}(ref a, data) + F{i - 1}(ref a, data);\n");
+                $"[GpuDeviceFunction] static int F{i}(ref int a, int[] data) => " +
+                $"F{i - 1}(ref a, data) + F{i - 1}(ref a, data);\n");
         }
 
         var compilation = RoslynTestUtility.CreateCompilation(source.Append('}').ToString());

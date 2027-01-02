@@ -469,8 +469,9 @@ internal static class ManagedMemberCopies
         } &&
         (IsDispose(definition, type, compilation) || IsComparison(definition, type, compilation));
 
-    private static bool IsDispose(IMethodSymbol method, INamedTypeSymbol type, Compilation compilation) =>
-        method is { Parameters.Length: 0, ReturnsVoid: true } &&
+    public static bool IsDispose(IMethodSymbol method, INamedTypeSymbol type, Compilation compilation) =>
+        method.ReturnsVoid &&
+        (method.Parameters.Length == 0 || method.Name == nameof(IDisposable.Dispose)) &&
         UsingDisposeLookup.Find(type, compilation) is { } dispose && dispose.OriginalDefinition.IsEqualTo(method);
 
     // [WHY] A comparer of two key types has one Compare per key; its helper would need two names, so it has none
@@ -514,7 +515,7 @@ internal static class ManagedMemberCopies
     // name, so no launch reaches these two helpers. Without them, such a member would count as one that runs correctly
     private static bool HasImportedHelper(IMethodSymbol definition) =>
         definition is { AssociatedSymbol: null, ContainingType: { TypeKind: TypeKind.Struct } type } &&
-        ((definition.Parameters.Length == 0 && HasNestedType(type, GetHelperName(DisposerPrefix, definition))) ||
+        ((definition.ReturnsVoid && HasNestedType(type, GetHelperName(DisposerPrefix, definition))) ||
          (definition.Parameters.Length == 1 && HasNestedType(type, GetHelperName(KeyPrefix, definition))) ||
          (definition.Parameters.Length == 2 && HasNestedType(type, GetHelperName(ComparerPrefix, definition))));
 

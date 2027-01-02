@@ -23909,6 +23909,60 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
+"Differential/StackallocAssignmentOrderKernels.cu.cs":
+  "StackallocAssignmentOrderKernels.ObjectInitializerMemberKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrAssignment/Field": {matched: 1, unobservable: 1}
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackallocAssignmentOrderKernels.StackallocIndexOfTargetKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackallocAssignmentOrderKernels.StackallocNestedKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackallocAssignmentOrderKernels.StackallocPointerKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackallocAssignmentOrderKernels.StackallocSpanKernel":
+    "IrAssignment/Element": {unobservable: 1}
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackallocAssignmentOrderKernels.Two":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackallocAssignmentOrderKernels.WriteThrough":
+    "IrAssignment/RefVariable": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "Differential/StringParameterDifferentialKernels.cu.cs":
   "StringParameterDifferentialKernels.Differ":
     "IrBinary/Plain": {unobservable: 1}
@@ -26529,6 +26583,9 @@
     "IrPropertyReference/CheckedArrayLength": {matched: 1}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 3}
+"Differential/UsingDisposePatternKernels.cu.cs":
+  "UsingDisposePatternKernels.DisposePatternKernel":
+    "IrVariableReference/Parameter": {matched: 1}
 "Differential/UsingIteratorExitDifferentialKernels.cu.cs":
   "UsingIteratorExitDifferentialKernels.BreakContinueAndGotoOutsideUsingFromIterator":
     "IrAssignment/Element": {matched: 2}
@@ -66120,6 +66177,12 @@
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/UsingBarrierScope.cu.cs":
   "UsingBarrierScopeKernels.BarrierOutsideUsingKernel":
+    "IrAssignment/Element": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/UsingDisposeParameters.cu.cs":
+  "UsingDisposeParametersKernels.CallerLineKernel":
     "IrAssignment/Element": {matched: 1}
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}

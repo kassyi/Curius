@@ -45,6 +45,21 @@ public class UsingDiagnosticsTests
         Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id).Count);
     }
 
+    // Line 32: a params Dispose; line 41: one that takes the line of the caller. C# binds both, not the interface
+    // mutant: UsingDisposeLookup.HasUnsupportedPattern returning false (the interface is called without a diagnostic)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task UsingOfRefStruct_ParamsOrCallerInfoDispose_ReportsCuri0003AtType(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/UsingDisposeParameters.cu.cs", dialect);
+
+        Assert.Equal(
+            [(Analyzer, 32, 16, 32, 19), (Analyzer, 41, 15, 41, 18)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'params' or a caller-info parameter"));
+    }
+
     // Line 64: the class cannot be created (CURI0001), and the using has no struct to dispose (CURI0003, at 'var')
     [Theory]
     [InlineData("Cpu")]

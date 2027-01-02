@@ -2049,6 +2049,7 @@
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", unsupported: "Managed:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageMembers.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Differential/StackallocAssignmentOrderKernels.cu.cs", method: "StackallocAssignmentOrderKernels.WriteThrough", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.MutateLocalAndReturn", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.MutateLocalAndReturn", unsupported: "Managed:IrAssignment/-", count: 2}
 - {file: "Differential/StructDifferentialKernels.cu.cs", method: "StructDifferentialKernels.MutateLocalAndReturn", unsupported: "Managed:IrFieldReference/-", count: 1}

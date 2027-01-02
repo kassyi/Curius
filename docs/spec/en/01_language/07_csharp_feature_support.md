@@ -408,7 +408,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `@$"..."` assigned to a `string` local | 8 | Not supported: [CURI0002](../03_bcl_api/diagnostics/CURI0002.md) - an interpolated string creates a new string |
 | `using` declaration (`using var x = new S();`) on an `IDisposable` struct: disposal in reverse order, also at an early `return` | 8 | Supported |
 | `using` declaration with `Gpu.SyncThreads()` in its scope | 8 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#928) |
-| Disposable `ref struct` (pattern-based `Dispose`) with `using var` and `using (...)` | 8 | Supported |
+| Disposable `ref struct` (pattern-based `Dispose`) with `using var` and `using (...)` | 8 | Supported, also when the parameters of `Dispose` have default values. A `params` or caller-info parameter reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) |
 | Static local functions (value and `ref` parameters, expression body, called after a barrier) | 8 | Supported |
 | Name shadowing: a lambda or local function parameter hides an outer local | 8 | Supported |
 | Unmanaged constructed types: `UPair<int>*` and `stackalloc UPair<int>[2]` | 8 | Supported |

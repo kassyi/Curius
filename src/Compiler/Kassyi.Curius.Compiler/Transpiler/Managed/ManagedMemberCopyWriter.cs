@@ -142,17 +142,18 @@ internal static class ManagedMemberCopyWriter
         var type = definition.ContainingType.GetFullyQualifiedCsharpName();
         writer.AppendLine(DisableWarnings);
         writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
-        switch (definition.Parameters.Length)
+        // A comparison returns an int. A Dispose may have parameters with default values, which the copy has as well
+        if (definition.ReturnsVoid)
         {
-            case 0:
-                WriteDisposer(writer, definition, type, copy);
-                break;
-            case 1:
-                WriteKey(writer, definition, type, copy);
-                break;
-            default:
-                WriteComparer(writer, definition, type, copy);
-                break;
+            WriteDisposer(writer, definition, type, copy);
+        }
+        else if (definition.Parameters.Length == 1)
+        {
+            WriteKey(writer, definition, type, copy);
+        }
+        else
+        {
+            WriteComparer(writer, definition, type, copy);
         }
 
         return writer.ToString();

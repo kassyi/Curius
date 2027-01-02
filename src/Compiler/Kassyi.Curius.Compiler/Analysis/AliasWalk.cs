@@ -206,8 +206,8 @@ internal sealed class AliasWalk(Compilation compilation)
     private void AddProperty(IPropertySymbol property, ExpressionSyntax expression)
     {
         // new S { P = 1 } writes a new object
-        if (expression.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
-            assignment.Left == expression)
+        if (expression.Parent is AssignmentExpressionSyntax assignment && assignment.Left == expression &&
+            assignment.IsMemberInitializer())
         {
             return;
         }

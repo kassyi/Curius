@@ -10,11 +10,11 @@ internal readonly record struct ClassifiedCallee(IMethodSymbol Method, SyntaxNod
 /// </summary>
 /// <remarks>
 /// [WHY] A walk asks for the effect of a callee in the middle of an expression, which takes several stack frames per
-/// call: a long chain of functions would run out of stack. After <see cref="MaxNestedWalks"/> nested walks the callee is
-/// put off instead. The walks above it end without a result, the callee is classified on an empty stack, and the
-/// function that was asked is walked again, now with the result of the callee in the cache. The path goes along, so that
-/// a cycle longer than the limit is still found. No depth is refused, and the result does not depend on the limit: a
-/// function gets a result that depends on the path only in a cycle.
+/// call: a long chain of functions would run out of stack. After <see cref="MaxNestedWalks"/> nested walks the callee
+/// is put off instead. The walks above it end without a result, the callee is classified on an empty stack, and the
+/// function that was asked is walked again, now with the result of the callee in the cache. The path goes along, so
+/// that a cycle longer than the limit is still found. No depth is refused, and the result does not depend on the limit:
+/// a function gets a result that depends on the path only in a cycle.
 /// </remarks>
 internal sealed class CallPath
 {

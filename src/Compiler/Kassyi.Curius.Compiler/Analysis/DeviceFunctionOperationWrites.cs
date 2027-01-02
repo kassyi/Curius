@@ -105,8 +105,8 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
     }
 
     // [WHY] Every expression asks, and Roslyn finds the binder of the position again each time
-    private static readonly ConditionalWeakTable<Compilation, ConcurrentDictionary<SyntaxNode, StrongBox<IMethodSymbol?>>>
-        s_members = new();
+    private static readonly ConditionalWeakTable<
+        Compilation, ConcurrentDictionary<SyntaxNode, StrongBox<IMethodSymbol?>>> s_members = new();
 
     // The function that runs the code of node, asked once for the body of each function
     private static IMethodSymbol? GetEnclosingMember(SyntaxNode node, SemanticModel model)
@@ -123,7 +123,8 @@ internal readonly struct DeviceFunctionOperationWrites(IMethodSymbol method, Syn
                 FindMember(model.GetEnclosingSymbol(node.SpanStart)))).Value;
     }
 
-    // The body of the innermost function around node; null outside a body (an initializer, a default value, an attribute)
+    // The body of the innermost function around node; null outside a body (an initializer, a default value, an
+    // attribute)
     private static SyntaxNode? GetFunctionBody(SyntaxNode node)
     {
         for (var current = node; current.Parent is { } parent; current = parent)

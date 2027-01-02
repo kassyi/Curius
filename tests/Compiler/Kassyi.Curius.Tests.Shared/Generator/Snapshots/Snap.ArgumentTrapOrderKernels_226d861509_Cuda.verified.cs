@@ -506,6 +506,7 @@ return __curius_id_0_z;
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ArgumentTrapOrderKernels__Rx
 {
 int* __curius_mb_P;
+__device__ void __curius_dispose();
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ArgumentTrapOrderKernels__Rx)==8,""Kassyi.Curius.Tests.Shared.Differential.ArgumentTrapOrderKernels.Rx: size"");
