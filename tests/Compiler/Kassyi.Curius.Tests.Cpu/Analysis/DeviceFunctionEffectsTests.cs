@@ -176,6 +176,8 @@ public class DeviceFunctionEffectsTests
     }
 
     // A cycle longer than the limit of nested walks is found as well: the path goes along with the callee that is put off
+    // mutant: CallPath.Classify returning None for an open function (every depth fails), or giving the callee that is put off
+    // an empty path (the classification never ends)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(31)]
