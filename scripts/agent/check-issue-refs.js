@@ -535,6 +535,9 @@ function readBodyFile(full) {
     }
 }
 
+// The flags that take a text in other commands (-m of git commit, --comment of gh pr close) but none in this one
+const switchesOfGhPr = { review: ['--comment', '-c'], merge: ['-m'] };
+
 // The files the gh issue / pr and git commands of a command line read a message or body from (--body-file, --file, -F),
 // each read from the directory its command runs in (after cd and git -C). "-" is standard input.
 function referencedFiles(command, dialect, cwd) {
@@ -550,8 +553,7 @@ function referencedFiles(command, dialect, cwd) {
             ? words.some(w => ['commit', 'commit-tree', 'tag', 'merge'].includes(w))
             : ['issue', 'pr'].includes(ghArguments(words)[0]);
         if (!reads) return null;
-        // --comment of gh pr review is a switch; that of gh issue / pr close takes the text
-        const isReview = !isGit && ghArguments(words)[1] === 'review';
+        const switches = isGit ? [] : switchesOfGhPr[ghArguments(words)[1]] || [];
         let dir = startDir;
         for (let i = 1; i < words.length; i++) {
             const w = words[i];
@@ -561,7 +563,7 @@ function referencedFiles(command, dialect, cwd) {
             } else if (attached !== null || (/^(?:--(?:body-)?file|-F)$/.test(w) && i + 1 < words.length)) {
                 const file = attached !== null ? attached[1] : words[++i];
                 if (file !== '-') files.push(readBodyFile(reader.resolvePath(dir, file)));
-            } else if (/^(?:--body|-b|--title|-t|--message|-m)$/.test(w) || (!isReview && /^(?:--comment|-c)$/.test(w))) {
+            } else if (/^(?:--body|-b|--title|-t|--message|-m|--comment|-c)$/.test(w) && !switches.includes(w)) {
                 i++; // the text of a flag is no flag
             }
         }
@@ -807,10 +809,10 @@ function selfTest() {
                 assert.match(output.permissionDecisionReason || '', /does not exist/, command);
             }
         });
-        test('the body file of a review is read after --comment, which takes no text there', () => {
-            for (const flag of ['--comment', '-c', '--approve']) {
-                for (const command of ['gh pr review 1 ' + flag + ' -F tmp/body.md',
-                    'gh -R a/b pr review 1 ' + flag + ' --body-file tmp/body.md']) {
+        test('a body file is read after a flag that takes no text in this command', () => {
+            for (const flags of ['review 1 --comment', 'review 1 -c', 'review 1 --approve', 'merge 1 -m', 'merge 1 --merge']) {
+                for (const command of ['gh pr ' + flags + ' -F tmp/body.md',
+                    'gh -R a/b pr ' + flags + ' --body-file tmp/body.md']) {
                     const output = (hook(command) || {}).hookSpecificOutput || {};
                     assert.match(output.permissionDecisionReason || '', /does not exist/, command);
                 }
