@@ -380,6 +380,9 @@ function hookCases({ hookAnswer, fileLog, readOpen, createHistory, judge, runAll
             open[2] = { ...open[2], head: 'n', commits: ['h2', 'n'] };
             assert.match(reasonOf(await answer(bash(`${merge} 9`), open, { log })), /- #2 \(change 2\): h2; not read: HTTP 502\nTry again/);
             open[0] = { ...open[0], commits: ['h1', 'h9'], commitsCut: true, unreadable: 'too long' };
+            const unseen = reasonOf(await answer(bash(`${merge} 9`), [{ ...open[0], commits: ['h1', 'h9'] }, open[1], open[2]], { log }));
+            assert.match(unseen, /no commit that can be seen; not read: HTTP 502\nTry again/);
+            assert.doesNotMatch(unseen, /Build the batch again/);
             const cut = await answer(bash(`${merge} 9`), open, { log, history: readable });
             assert.match(reasonOf(cut), /not read in full \(too long\)[^\n]*\nTry again; if it stays, ask the user\.$/);
         },

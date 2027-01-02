@@ -186,9 +186,10 @@ function draftText(pr, { why, drafts }) {
             + `${entry.unread === undefined ? '' : `; not read: ${entry.unread}`}`),
         ...(drafts.length > 0 && drafts.every(entry => entry.unread === undefined) ? [] : ['Try again; if it stays, ask the user.']),
         ...(drafts.length === 0 ? [] : [
-            'A draft is unfinished, or the user wants to see or hold it. Build the batch again without it, or ask the user. When '
-                + 'the user decides that these commits may go in, the user merges on the page of the pull request on GitHub. Do '
-                + 'not mark the draft ready and do not close it to get past this check.']),
+            `A draft is unfinished, or the user wants to see or hold it. ${drafts.some(entry => entry.shared.length > 0)
+                ? 'Build the batch again without it, or ask the user. ' : ''}When the user decides that the merge may go in, the `
+                + 'user merges on the page of the pull request on GitHub. Do not mark the draft ready and do not close it to get '
+                + 'past this check.']),
     ].join('\n');
 }
 

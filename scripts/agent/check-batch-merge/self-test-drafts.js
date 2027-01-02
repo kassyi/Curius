@@ -468,11 +468,22 @@ const unreadRows = [
         w.broken.gap = 2;
     }, 1],
     ['the last push of a rebased draft is not listed yet', [2], async w => {
-        await readyBatch(w);
-        await w.start(2, { draft: true });
+        await taken(w);
         await w.rebase('b2');
         await w.push('b2');
         w.broken.late = 2;
+    }],
+    ['the first push of a rebased draft that the batch took is missing', [2], async w => {
+        await taken(w);
+        await w.rebase('b2');
+        await w.push('b2');
+        w.broken.gap = 2;
+    }],
+    ['the first push of a draft that has nothing in the merge is missing', [], async w => {
+        await readyBatch(w);
+        await w.start(2, { draft: true });
+        await w.work('b2');
+        w.broken.gap = 2;
     }],
     ['a push of the draft is listed twice', [], async w => {
         await w.start(1);

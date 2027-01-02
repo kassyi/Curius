@@ -55,9 +55,13 @@ async function workOf(draft, pr, open, github) {
     try {
         // Read for every draft: a commit leaves the list of a pull request by a forced push, also by one before it was
         // opened, and by a change of its base
-        const { pushes, gap } = readHistory(await github.activity(draft), draft.head);
+        const activity = await github.activity(draft);
+        // A gap in the history of a draft that has nothing in the merge must not stop every merge: it stays
+        if (listed.length === 0 && !activity.some(({ before, after }) => inMerge.has(before) || inMerge.has(after))) {
+            return { shared: [] };
+        }
+        const { pushes, gap } = readHistory(activity, draft.head);
         if (gap !== null) throw new Error(`the history of its branch is not complete: ${gap}`);
-        if (listed.length === 0 && !pushes.some(push => inMerge.has(push.after))) return { shared: [] };
         const latest = await github.commitsSinceMain(draft.head);
         const brought = await Promise.all(pushes.map(async push => ({
             ...push,

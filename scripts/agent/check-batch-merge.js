@@ -22,11 +22,15 @@
 // A message of the manager (SendMessage) is never denied: it gets a note when it names pull requests that fit together.
 // Exceptions and their use are recorded in tmp/tool-owned/single-merges.jsonl of the main checkout.
 // Not seen: a merge in a script that another command wrote, and one kept as text in a variable or in the arguments of
-// another program (eval "$cmd", node -e); a merge on the pages of GitHub, which is how the user lets work of a draft in;
-// work of a draft that was copied into new commits (cherry-pick, squash), that another branch had as its head before the
-// draft was pushed, or that was taken from the middle of a push and has left the draft since; and work of a draft that merged
-// the pull request which took it, was closed and opened again on a new branch. Of the scripts a command itself writes, only a heredoc of bash is read, when it
+// another program (eval "$cmd", node -e). Of the scripts a command itself writes, only a heredoc of bash is read, when it
 // goes to a file written out as .sh, .bash or .ps1 or to a shell. A payload that cannot be read lets the command through.
+// A merge on the pages of GitHub is not seen either; that is how the user lets work of a draft in.
+// Work of a draft is not seen when
+// - it was copied into new commits (cherry-pick, squash);
+// - another branch had it as its head before the draft was pushed;
+// - it was taken from the middle of a push and has left the draft since;
+// - it has left the draft, and GitHub lacks that push or the fork of the draft is gone;
+// - the draft merged the pull request that took it, was closed and was opened again on a new branch.
 // GitHub counts a renamed file by its changed lines only, so the count can be lower than that of git --no-renames.
 'use strict';
 
