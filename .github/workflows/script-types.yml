@@ -125,6 +125,11 @@ jobs:
           node scripts/agent/evidence.js --self-test
           node scripts/agent/check-evidence-delete.js --self-test
 
+      # Needs yq, which only the Ubuntu image has
+      - name: IR designs self-test
+        if: runner.os == 'Linux'
+        run: node scripts/agent/ir-designs.js --self-test
+
       # The part of review-gate.yml that keeps the provisional diagnostics and their issues in step
       - name: Provisional diagnostics self-test
         run: node scripts/human/check-provisional-diagnostics.js --self-test
