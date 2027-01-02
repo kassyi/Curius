@@ -5,7 +5,8 @@
 // one batch. Titles, branch names and message wording decide nothing.
 //
 // A pull request here is { number, title, draft, mergeable, base, reviewed, failing, head, commits: [oid],
-// files: [[path, lines]] }, with `unreadable` (why) when its commits or files are not complete, and `commitsCut` when its
+// files: [[path, lines]], branch: { repo, ref } (null when its fork is gone), forced (whether a push took commits out of it) },
+// with `unreadable` (why) when its commits or files are not complete, and `commitsCut` when its
 // commits are not.
 
 const { firstCommandProblem, firstGhProblem, ghArguments } = require('../gh-commands.js');
@@ -52,22 +53,6 @@ function areaOf(pr) {
 function containedIn(pr, open) {
     const commits = new Set(pr.commits);
     return open.filter(other => other.number !== pr.number && commits.has(other.head));
-}
-
-// The open drafts whose commits a merge of `pr` would bring into main: unfinished work, or one that the user wants to see
-// or hold. GitHub refuses to merge a draft alone, but not a pull request that contains its commits. A draft that got more
-// commits after the batch took it is found by the commits it shares with `pr`, leaving out those of a contained pull
-// request it is stacked on. A draft stacked on an older head of such a pull request looks the same and is found as well.
-function draftsIn(pr, open) {
-    const contained = containedIn(pr, open);
-    const commits = new Set(pr.commits);
-    const sharesOwnCommit = draft => {
-        const own = new Set(draft.commits);
-        const ofBases = new Set(contained.filter(other => own.has(other.head)).flatMap(other => other.commits));
-        return !own.has(pr.head) && draft.commits.some(oid => commits.has(oid) && !ofBases.has(oid));
-    };
-    return open.filter(other => other.number !== pr.number && other.draft
-        && (contained.includes(other) || sharesOwnCommit(other)));
 }
 
 // Why nobody can tell whether `pr` contains a draft, or null: a list of commits that GitHub did not give in full.
@@ -117,19 +102,24 @@ function partnersOf(pr, open) {
         .sort((a, b) => b.shared.length - a.shared.length || a.pr.number - b.pr.number);
 }
 
-// { allow, why, partners } for a merge of the open pull request `number`, with `drafts` when it contains drafts or nobody
-// can tell (then the list is empty). A recorded exception does not count for a verdict with `drafts`.
-function judgeMerge(number, open) {
+// { allow, why, partners } for a merge of the open pull request `number`. `found` is what findDrafts (drafts.js) says about
+// it; the verdict has it as `drafts` when it contains drafts or nobody can tell (then the list can be empty). A recorded
+// exception does not count for a verdict with `drafts`.
+function judgeMerge(number, open, found) {
     const pr = open.find(p => p.number === number);
     if (pr === undefined) return { allow: false, why: 'it is not an open pull request', partners: [] };
     if (pr.base !== 'main') return { allow: true, why: `it merges into ${pr.base}, not main`, partners: [] };
-    const drafts = draftsIn(pr, open);
-    if (drafts.length > 0) {
-        const why = `it contains commits of ${drafts.map(p => `#${p.number}`).join(', ')}, still a draft`;
-        return { allow: false, why, partners: [], drafts };
+    if (found.length > 0) {
+        const list = entries => entries.map(({ draft }) => `#${draft.number}`).join(', ');
+        const [unread, read] = [true, false].map(wanted => found.filter(entry => (entry.unread !== undefined) === wanted));
+        const why = [
+            ...(read.length === 0 ? [] : [`it contains commits of ${list(read)}, still a draft`]),
+            ...(unread.length === 0 ? [] : [`nobody can tell whether it contains work of the draft ${list(unread)}`]),
+        ].join(', and ');
+        return { allow: false, why, partners: [], drafts: found };
     }
     const unknown = unknownDrafts(pr, open);
-    if (unknown !== null) return { allow: false, why: unknown, partners: [], drafts };
+    if (unknown !== null) return { allow: false, why: unknown, partners: [], drafts: [] };
     if (pr.unreadable !== undefined) return { allow: false, why: `it was not read in full (${pr.unreadable})`, partners: [] };
     const contained = containedIn(pr, open);
     const lines = countedLines(pr);

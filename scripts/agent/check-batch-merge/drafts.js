@@ -1,0 +1,83 @@
+'use strict';
+
+// Which open drafts a merge would bring into main: unfinished work, or work that the user wants to see or hold. GitHub
+// refuses to merge a draft itself, but not a pull request that contains its commits.
+//
+// The one rule: a commit that the merge shares with a draft is work of the draft, unless the draft took it from another
+// open pull request. It did when its first push with that commit also brought a whole head that the other one already had,
+// with the commit in it. So a draft stacked on a pull request is free, whatever that one does later, and a draft does not
+// get free by merging, rebasing or moving after the merge took its work. What cannot be read counts as work of the draft.
+//
+// The lists of commits alone cannot tell a draft that is stacked on #1 from one whose work #1 took before the draft merged
+// #1 back; the pushes of the branches can. The forms are in the table of self-test-drafts.js.
+
+// The pushes of a branch, oldest first, without its deletions; `gap` says why they are not its whole history up to `head`.
+function readHistory(activity, head) {
+    const none = /^0*$/;
+    const gap = activity.length === 0 ? 'it has no pushes'
+        : !none.test(activity[0].before) ? 'its first push is missing'
+            : activity.some((event, i) => i > 0 && event.before !== activity[i - 1].after) ? 'a push in between is missing'
+                : activity[activity.length - 1].after !== head ? 'its last push is missing' : null;
+    return { pushes: activity.filter(event => !none.test(event.after)), gap };
+}
+
+// The part of `commits`, a map of commits to their parents, that `oid` holds: itself and its ancestors.
+function withAncestors(oid, commits) {
+    const found = new Map();
+    for (const next = [oid]; next.length > 0;) {
+        const commit = next.pop();
+        if (!commits.has(commit) || found.has(commit)) continue;
+        found.set(commit, commits.get(commit));
+        next.push(...commits.get(commit));
+    }
+    return found;
+}
+
+// Whether the draft took `commit` from another pull request. `pushes` are those of the draft, each with `commits`, what it
+// brought that is not in main (null when unknown); `others` are the pushes of the other open pull requests.
+function isTaken(commit, pushes, others) {
+    const first = pushes.find(push => push.commits === null || push.commits.has(commit));
+    if (first === undefined || first.commits === null) return false;
+    // At the same time, two branches with the same head may have got it from each other
+    return others.some(({ at, after }) => (after === first.after ? at < first.at : at <= first.at)
+        && withAncestors(after, first.commits).has(commit));
+}
+
+// The commits of `pr` that are work of `draft`: { shared: [oid] }, with `unread` (why) when that is not known. `github` is
+//   activity(pr): the pushes of its branch [{ at, before, after }], oldest first
+//   commitsSinceMain(oid): the commits up to `oid` that main does not have, as a map to their parents
+async function workOf(draft, pr, open, github) {
+    const inMerge = new Set(pr.commits);
+    if (inMerge.has(draft.head)) return { shared: draft.commits.filter(oid => inMerge.has(oid)), whole: true };
+    const listed = draft.commits.filter(oid => inMerge.has(oid));
+    // Only a forced push takes commits out of the list of a pull request, so the pushes of the others need no look
+    if (listed.length === 0 && !draft.forced) return { shared: [] };
+    try {
+        const { pushes, gap } = readHistory(await github.activity(draft), draft.head);
+        if (gap !== null) throw new Error(`the history of its branch is not complete: ${gap}`);
+        if (listed.length === 0 && !pushes.some(push => inMerge.has(push.after))) return { shared: [] };
+        const latest = await github.commitsSinceMain(draft.head);
+        const brought = await Promise.all(pushes.map(async push => ({
+            ...push,
+            commits: latest.has(push.after) ? withAncestors(push.after, latest)
+                : await github.commitsSinceMain(push.after).catch(() => null), // gone after a forced push
+        })));
+        const shared = new Set(brought.flatMap(push => (push.commits === null ? [push.after] : [...push.commits.keys()]))
+            .filter(oid => inMerge.has(oid)));
+        if (shared.size === 0) return { shared: [] };
+        const others = await Promise.all(open.filter(other => other !== draft).map(other => github.activity(other)));
+        return { shared: [...shared].filter(oid => !isTaken(oid, brought, others.flat())) };
+    } catch (error) {
+        return { shared: listed, unread: error.message };
+    }
+}
+
+// The open drafts whose work is in `pr`: [{ draft, shared, whole, unread }].
+async function findDrafts(pr, open, github) {
+    const drafts = open.filter(other => other !== pr && other.draft);
+    const works = await Promise.all(drafts.map(draft => workOf(draft, pr, open, github)));
+    return works.map((work, i) => ({ draft: drafts[i], ...work }))
+        .filter(({ shared, unread }) => shared.length > 0 || unread !== undefined);
+}
+
+module.exports = { findDrafts };
