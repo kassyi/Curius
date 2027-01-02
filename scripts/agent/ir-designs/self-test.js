@@ -13,7 +13,9 @@ started: 2026-12-28
 title: Deconstruction (tuples)
 former: Z
 chat: chat one
-issues: [1, 2]
+issues:
+  - { issue: 1, title: first bug }
+  - { pr: 2, title: its fix }
 decides: how \`(x, y) = t;\` opens | and more
 syntax:
   - '\`(x, y) = …\`'
@@ -81,7 +83,7 @@ function run(designs) {
             t.call('build');
             const text = t.read('README.md');
             for (const part of ['$$\nL_1 \\prec S_1\n$$', '```csharp\nvar t = x;\n```', '[version 19](<../old/v19/design.md>)',
-                'opens \\| and more', '(#deconstruction-tuples)', '- #7: must be merged', '#1, #2']) {
+                'opens \\| and more', '(#deconstruction-tuples)', '- PR #7: must be merged', '#1, PR #2', '- PR #2: its fix']) {
                 assert(text.includes(part), part);
             }
             assert.strictEqual(t.call('check'), 0);
@@ -94,13 +96,16 @@ function run(designs) {
                 '"state" is one of': text => text.replace('state: review', 'state: nearly'),
                 'holds a fence': text => text.replace('Places first.', '"```"'),
                 'exactly one of text, math, code': text => text.replace('  - math:', '    math:'),
-                'old/v20 does not exist': text => text.replace('folder: old/v19', 'folder: old/v20'),
-                'old/v19/none.md does not exist': text => text.replace('entry: design.md', 'entry: none.md'),
+                'old/v20/design.md is not a file': text => text.replace('folder: old/v19', 'folder: old/v20'),
+                'versions 1: old/v19/. is not a file': text => text.replace('entry: design.md', 'entry: .'),
+                'history 1: old/v19 is not a file': text => text.replace('evidence: old/v19/design.md', 'evidence: old/v19'),
+                'old/v19/none.md is not a file': text => text.replace('entry: design.md', 'entry: none.md'),
                 'there is no design "other"': text => text.replace('pr: 7', 'design: other'),
                 'must be a path below tmp/agent-workspace/': text => text.replace('folder: work', 'folder: ../work'),
                 '"date" must be a date': text => text.replace('date: 2027-01-01', 'date: soon'),
                 'must be a file that "body" or "with" copies': text => text.replace('entry: packet/', 'entry: other/'),
-                'issues 1: must be a number': text => text.replace('[1, 2]', '["#1"]'),
+                'issues 1: needs the number': text => text.replace('issue: 1', 'issue: "#1"'),
+                'issues 2: missing "title"': text => text.replace('pr: 2, title: its fix', 'pr: 2'),
             };
             for (const [message, change] of Object.entries(broken)) {
                 const text = change(good);
@@ -187,10 +192,13 @@ function run(designs) {
         },
         'index.yaml gives the words and the related folders': () => {
             const t = setup();
-            t.write('index.yaml', 'labels: { review: under review, heading: Plans }\nrelated:\n  - { text: older, folder: old }\n');
+            t.write('index.yaml', ['labels: { review: under review, heading: Plans }', 'guide: [save at once]',
+                'words:\n  - { word: split, meaning: a wait }', 'related:\n  - { text: older, folder: old }',
+                '  - { text: read this, folder: old, entry: v19/design.md }', ''].join('\n'));
             t.call('build');
             const text = t.read('README.md');
-            for (const part of ['# Plans', '| under review |', '- [old](<../old>): older']) assert(text.includes(part), part);
+            for (const part of ['# Plans', '| under review |', '- `old`: older', '- [old](<../old/v19/design.md>): read this',
+                '- save at once', '| split | a wait |']) assert(text.includes(part), part);
             t.write('index.yaml', 'labels: { nope: x }\n');
             assert.throws(() => t.call('build'), /unknown label "nope"/);
         },

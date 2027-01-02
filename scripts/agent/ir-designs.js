@@ -11,14 +11,17 @@
 //   node scripts/agent/ir-designs.js check           designs whose text is not saved, and a README.md that is out of date
 //   node scripts/agent/ir-designs.js --self-test     runs in a temporary folder
 // design.yaml (? = may be missing; paths of versions and history start at tmp/evidence/):
-//   started: 2027-01-03, title, former?, chat, issues: [n], decides, syntax: [text], firstVersion: n
+//   started: 2027-01-03, title, former?, chat, decides, syntax: [text], firstVersion: n
+//   issues: list of { issue | pr: <number>, title }
 //   rule: list of one of { text | math | code }; the script writes the fences
 //   workspace?: { folder: <below tmp/agent-workspace/>, body: [the files of the design text], with?: [more to copy],
 //     entry: <the file to read first, one of these or below one> }
 //   dependsOn: list of { design | pr, why }
 //   versions: list of { name, date, state, note?, folder, entry }, the newest first
 //   history: list of { option, result, reason, evidence }
-// index.yaml (optional): labels: the words of README.md by key, states included; related: list of { text, folder }
+// Every entry and evidence is a file: an agent cannot open a link to a folder.
+// index.yaml (optional): labels: the words of README.md by key, states included; guide: [text], how to use the page;
+//   words: list of { word, meaning }; related: list of { folder, text, entry? }
 // Exit codes: 0 done or nothing to report, 1 refused or something to report. Needs yq (mikefarah).
 'use strict';
 
@@ -40,8 +43,10 @@ const fields = {
     dependsOn: ['design?', 'pr?', 'why'],
     versions: ['name', 'date', 'state', 'note?', 'folder', 'entry'],
     history: ['option', 'result', 'reason', 'evidence'],
-    index: ['labels?', 'related?'],
-    related: ['text', 'folder'],
+    issues: ['issue?', 'pr?', 'title'],
+    index: ['labels?', 'guide?', 'words?', 'related?'],
+    words: ['word', 'meaning'],
+    related: ['folder', 'text', 'entry?'],
 };
 
 const defaultLabels = {
@@ -49,7 +54,7 @@ const defaultLabels = {
     heading: 'IR designs',
     notice: 'Former letters, version numbers and paths under tmp/ are internal. Never write them in a pull request, an '
         + 'issue, a commit, a branch name or code: give the issue number and its title.',
-    designs: 'Designs', syntaxIndex: 'Find by syntax', related: 'Related folders', design: 'Design', decides: 'Decides',
+    guide: 'How to use this page', words: 'Words', word: 'Word', meaning: 'Meaning', designs: 'Designs', syntaxIndex: 'Find by syntax', related: 'Related folders', design: 'Design', decides: 'Decides',
     latest: 'Latest version', state: 'State', chat: 'Chat', issues: 'Issues', syntax: 'Syntax', folder: 'Folder',
     former: 'Former letter', none: 'none', rule: 'Rule', versions: 'Versions', version: 'Version', date: 'Date',
     note: 'Note', history: 'Why it has this form', option: 'Option', result: 'Result', reason: 'Reason',
@@ -64,6 +69,8 @@ const isDate = value => isText(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
 // A path that stays below the folder it is joined to, and never names sealed evidence
 const isInner = value => isText(value) && !/^([\\/]|[a-z]:)/i.test(value) && !/heldout/i.test(value)
     && !value.split(/[\\/]/).includes('..');
+
+const isFile = file => fs.existsSync(file) && fs.statSync(file).isFile();
 
 function readYaml(file) {
     // JSON.parse keeps the last of two equal keys, so a text would vanish: look for them in the same run
@@ -110,14 +117,19 @@ function loadDesign(context, name) {
     const file = path.join(context.root, name, 'design.yaml');
     const design = readYaml(file);
     const { need, map, list, texts, done } = checker(`${name}/design.yaml`);
-    const inEvidence = (target, where) => need(isInner(target) && fs.existsSync(path.join(context.evidence, target)),
-        where, `${target} does not exist in tmp/evidence/`);
+    const fileInEvidence = (target, where) => need(isInner(target) && isFile(path.join(context.evidence, target)),
+        where, `${target} is not a file in tmp/evidence/`);
     map(design, 'design', 'top');
     done();
     texts(design, ['title', 'former', 'chat', 'decides'], 'top');
     need(isDate(design.started), 'started', 'must be a date such as 2027-01-03');
     need(isCount(design.firstVersion), 'firstVersion', 'must be a number');
-    list(design.issues, 'issues', (issue, where) => need(isCount(issue), where, 'must be a number'));
+    list(design.issues, 'issues', (entry, where) => {
+        if (!map(entry, 'issues', where)) return;
+        texts(entry, ['title'], where);
+        need((entry.issue === undefined) !== (entry.pr === undefined) && isCount(entry.issue ?? entry.pr), where,
+            'needs the number of one of issue, pr');
+    });
     list(design.syntax, 'syntax', (form, where) => need(isText(form), where, 'must be a text'));
     list(design.rule, 'rule', (block, where) => {
         if (!map(block, 'rule', where)) return;
@@ -147,15 +159,14 @@ function loadDesign(context, name) {
         texts(version, ['name', 'note'], where);
         need(isDate(version.date), where, '"date" must be a date such as 2027-01-03');
         need(states.includes(version.state), where, `"state" is one of ${states.join(', ')}`);
-        inEvidence(version.folder, where);
         if (need(isInner(version.entry), where, '"entry" must be a path below its folder')) {
-            inEvidence(`${version.folder}/${version.entry}`, where);
+            fileInEvidence(`${version.folder}/${version.entry}`, where);
         }
     });
     list(design.history, 'history', (entry, where) => {
         if (!map(entry, 'history', where)) return;
         texts(entry, ['option', 'result', 'reason'], where);
-        inEvidence(entry.evidence, where);
+        fileInEvidence(entry.evidence, where);
     });
     done();
     return { ...design, folder: name };
@@ -163,26 +174,32 @@ function loadDesign(context, name) {
 
 function loadIndex(context) {
     const file = path.join(context.root, 'index.yaml');
-    if (!fs.existsSync(file)) return { labels: defaultLabels, related: [] };
+    if (!fs.existsSync(file)) return { labels: defaultLabels, guide: [], words: [], related: [] };
     const index = readYaml(file);
     const { need, map, list, texts, done } = checker('index.yaml');
     map(index, 'index', 'top');
     done();
-    const { labels = {}, related = [] } = index;
+    const { labels = {}, guide = [], words = [], related = [] } = index;
     if (need(isMap(labels), 'labels', 'must be a map')) {
         for (const [key, text] of Object.entries(labels)) {
             need(key in defaultLabels, 'labels', `unknown label "${key}"`);
             need(isText(text), 'labels', `"${key}" must be a text`);
         }
     }
+    list(guide, 'guide', (text, where) => need(isText(text), where, 'must be a text'));
+    list(words, 'words', (entry, where) => {
+        if (map(entry, 'words', where)) texts(entry, ['word', 'meaning'], where);
+    });
     list(related, 'related', (entry, where) => {
         if (!map(entry, 'related', where)) return;
         texts(entry, ['text'], where);
         need(isInner(entry.folder) && fs.existsSync(path.join(context.evidence, entry.folder)), where,
             `${entry.folder} does not exist in tmp/evidence/`);
+        need(entry.entry === undefined || isInner(entry.entry) && isFile(path.join(context.evidence, entry.folder, entry.entry)),
+            where, `${entry.entry} is not a file in ${entry.folder}`);
     });
     done();
-    return { labels: { ...defaultLabels, ...labels }, related };
+    return { labels: { ...defaultLabels, ...labels }, guide, words, related };
 }
 
 // Every design and the index, or one error that names the problems of all files.
@@ -218,12 +235,14 @@ function renderRule({ text, math, code }) {
     return math !== undefined ? `$$\n${math.trim()}\n$$` : `\`\`\`csharp\n${code.trim()}\n\`\`\``;
 }
 
-function render({ index: { labels: l, related }, designs }) {
+function render({ index: { labels: l, guide, words, related }, designs }) {
     const titles = new Map(designs.map(design => [design.folder, `[${design.title}](#${anchor(design.title)})`]));
-    const issues = design => design.issues.map(issue => `#${issue}`).join(', ');
+    const reference = entry => (entry.pr ? `PR #${entry.pr}` : `#${entry.issue}`);
+    const issues = design => design.issues.map(reference).join(', ');
     const overview = ({ versions: [latest], ...design }) => [titles.get(design.folder), design.decides,
         latest ? `${latest.name} (${latest.date})` : l.none, latest ? l[latest.state] : '', design.chat, issues(design)];
-    const out = [`<!-- ${l.generated} -->`, `# ${l.heading}`, `> ${l.notice}`, `## ${l.designs}`,
+    const out = [`<!-- ${l.generated} -->`, `# ${l.heading}`, `> ${l.notice}`,
+        ...guide.length > 0 ? [`## ${l.guide}`, guide.map(text => `- ${text.trim()}`).join('\n')] : [], `## ${l.designs}`,
         table([l.design, l.decides, l.latest, l.state, l.chat, l.issues], designs.map(overview)),
         `## ${l.syntaxIndex}`,
         table([l.syntax, l.design], designs.flatMap(design => design.syntax.map(form => [form, titles.get(design.folder)])))];
@@ -232,16 +251,19 @@ function render({ index: { labels: l, related }, designs }) {
     };
     for (const design of designs) {
         out.push(`## ${design.title}`, `${l.folder}: \`${design.folder}\`, ${l.former}: ${design.former ?? l.none}`);
+        section(l.issues, design.issues, () => design.issues.map(entry => `- ${reference(entry)}: ${entry.title}`).join('\n'));
         section(l.rule, design.rule, () => design.rule.map(renderRule).join('\n\n'));
         section(l.versions, design.versions, () => table([l.version, l.date, l.state, l.note], design.versions.map(version =>
             [link(version.name, `${version.folder}/${version.entry}`), version.date, l[version.state], version.note ?? ''])));
         section(l.history, design.history, () => table([l.option, l.result, l.reason, l.evidence], design.history.map(entry =>
             [entry.option, entry.result, entry.reason, link(l.evidence, entry.evidence)])));
         section(l.dependsOn, design.dependsOn, () => design.dependsOn.map(entry =>
-            `- ${entry.pr ? `#${entry.pr}` : titles.get(entry.design)}: ${entry.why}`).join('\n'));
+            `- ${entry.pr ? `PR #${entry.pr}` : titles.get(entry.design)}: ${entry.why}`).join('\n'));
     }
+    if (words.length > 0) out.push(`## ${l.words}`, table([l.word, l.meaning], words.map(entry => [entry.word, entry.meaning])));
     if (related.length > 0) {
-        out.push(`## ${l.related}`, related.map(entry => `- ${link(entry.folder, entry.folder)}: ${entry.text}`).join('\n'));
+        out.push(`## ${l.related}`, related.map(({ folder, entry, text }) =>
+            `- ${entry ? link(folder, `${folder}/${entry}`) : `\`${folder}\``}: ${text}`).join('\n'));
     }
     return `${out.join('\n\n')}\n`;
 }
