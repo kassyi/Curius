@@ -18,6 +18,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Values that the GC does not choose by itself, for GcActivityTests to read back -->
+    <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="4194304" />
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="3" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- Shorter text of the test cases, which the runner holds until the run ends -->
     <AssemblyAttribute Include="Xunit.TestFrameworkAttribute">
       <_Parameter1>Kassyi.Curius.Tests.Infrastructure.CompactTestFramework</_Parameter1>

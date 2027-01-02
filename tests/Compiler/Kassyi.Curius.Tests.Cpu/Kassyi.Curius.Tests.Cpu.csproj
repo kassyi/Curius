@@ -40,8 +40,8 @@
   <ItemGroup>
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="9" />
     <!-- The GC takes its gen 0 budget from the processor's cache, so the same tests leave more garbage on some machines
-         than on others. With a gen 0 budget of 256 MB every full run exceeded the memory budget; with this limit on top
-         none did. 16 MB is what the GC chooses by itself on a machine where the runs pass. -->
+         than on others. With a gen 0 budget of 256 MB, 3 of 3 full runs exceeded the memory budget; with this limit on
+         top, none of 5 did, but the closest left only 1 MB. 16 MB is what the GC chose by itself on that machine. -->
     <RuntimeHostConfigurationOption Include="System.GC.Gen0MaxBudget" Value="16777216" />
   </ItemGroup>
 

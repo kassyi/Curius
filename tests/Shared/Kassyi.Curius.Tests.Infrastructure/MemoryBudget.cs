@@ -292,9 +292,6 @@ public static class MemoryBudget
         File.AppendAllText(Path.Combine(directory, s_assemblyName + ".collections.tsv"), collections.ToString());
 
         // <dir>/<assembly>.gc.tsv: the GC settings of the host and how much it allocated per collection (GcActivity)
-        File.AppendAllText(
-            Path.Combine(directory, s_assemblyName + ".gc.tsv"),
-            GcActivity.ReadCurrent().ToReportLine() + Environment.NewLine
-        );
+        GcActivity.ReadCurrent().AppendTo(directory, s_assemblyName);
     }
 }
